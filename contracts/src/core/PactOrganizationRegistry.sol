@@ -163,6 +163,9 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
         if (msg.sender != previousAdmin) {
             revert UnauthorizedOrgAdmin(orgId, msg.sender);
         }
+        if (newAdmin == previousAdmin) {
+            return;
+        }
 
         _organizations[orgId].admin = newAdmin;
         _roles[orgId][newAdmin][OrgRole.ORG_ADMIN] = true;

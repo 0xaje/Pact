@@ -190,7 +190,7 @@ struct ReconsiderationState {
 - `IERC20 public immutable usdc;` (`0x036CbD53842c5426634e7929541eC2318f3dCF7e` on Base Sepolia)
 - `IPactOrganizationRegistry public immutable registry;`
 - `address public immutable protocolAdmin;` (set at deployment; distinct from per-org `ORG_ADMIN`s)
-- `address public reactiveGateway;` (`PactDestinationReceiver`; **one-time initialization** by `protocolAdmin` when `reactiveGateway == address(0)` — cannot be replaced once configured, preventing unauthorized gateway substitution)
+- `address public reactiveGateway;` (`PactDestinationReceiver`; **one-time initialization** by `protocolAdmin` when `reactiveGateway == address(0)` — requires `gateway.code.length > 0` and pre-initialization deployment verification on Base Sepolia; cannot be replaced once configured, preventing unauthorized gateway substitution)
 - `uint256 public globalBalance;` — sum of `orgAccounting[orgId].balance` across all organizations.
 - `uint256 public globalReserved;` — sum of `orgAccounting[orgId].reserved` across all organizations (`INV-009`).
 - `mapping(bytes32 orgId => OrgAccounting) public orgAccounting;`
@@ -338,7 +338,7 @@ To prevent permanent skipping, starvation, duplicate queueing, gas DoS, and endl
 | `FR-003` | Treasury accounting | `getOrgAccounting(orgId)` + `globalBalance`/`globalReserved` | Architected (M1.02 pending) |
 | `FR-004`, `FR-018` | AI evaluation & alt provider | Read-only off-chain AI boundary + schema validation | Boundary defined (M3 pending) |
 | `FR-005`, `FR-006` | Multi-chain governance | `PactGovernanceOrigin` + `orgOrigins` allowlist (`84532`,`11155111`,`1301`) | Architected (M1/M2 pending) |
-| `FR-007`, `FR-008` | Atomic reservations & overcommitment | `available >= amount` -> `FUNDED`, else `APPROVED_UNFUNDED` (`0` reserved) | Architected (M1.03+ pending) |
+| `FR-007`, `FR-008` | Atomic reservations & overcommitment | `available >= amount` -> `FUNDED`, else `APPROVED_UNFUNDED` (`0` reserved) | Implemented (M1.03; awaiting review) |
 | `FR-009`, `FR-014` | Reactive coordination & offline | `PactReactiveCoordinator` (`requestCallbackV_1_0`) -> `PactDestinationReceiver` | Boundary defined (M2 pending) |
 | `FR-010`, `FR-011` | Milestone & partial settlement | `settleMilestone` reduces `balance` & `reserved` by `amount` | Architected (M1.03+ pending) |
 | `FR-012` | Cancellation | `cancelCommitment` releases only unpaid remainder (`0` if unfunded) | Architected (M1.03+ pending) |

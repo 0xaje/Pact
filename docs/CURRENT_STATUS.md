@@ -2,8 +2,8 @@
 
 Last updated: 2026-11-29
 Current milestone: M1
-Current checkpoint: M1.02 - Organization registry, custody accounting, and tests (awaiting review)
-Implementation authorization: M1 LOCAL DEVELOPMENT (M1.03 blocked pending M1.02 approval)
+Current checkpoint: M1.03 - Atomic financial reservations (awaiting review)
+Implementation authorization: M1 LOCAL DEVELOPMENT (M1.04 blocked pending M1.03 approval)
 
 ## 1. Project Identity
 
@@ -57,7 +57,7 @@ M0.16: Completed - documentation consolidation.
 M0.17: Completed - initial public repository established.
 M0.18: Technical readiness passed; parallel research approved.
 
-M1: Open - local financial engine implementation.
+M1: In progress — M1.01-M1.03 implemented locally (63/63 Foundry tests passing); M1.04+ pending review.
 M2-M6: Pending.
 
 ## 5. Documentation Status
@@ -107,8 +107,8 @@ Pact currently retains its original minimal ABI.
 
 ## 8. Next Authorized Actions
 
-- Independently review and approve M1.02 (`PactOrganizationRegistry`, `PactTreasury`, and 17 M1.02 unit/fuzz tests).
-- Do not begin M1.03 until M1.02 is approved.
+- Independently review and approve M1.02 fixes and M1.03 (`PactTreasury` atomic reservations and 63/63 Foundry regression suite).
+- Do not begin M1.04 until M1.03 is approved.
 - Continue external research in parallel.
 - Preserve all genuine research feedback.
 - Correct Python test portability.

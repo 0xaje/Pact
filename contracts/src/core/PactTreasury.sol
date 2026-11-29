@@ -10,15 +10,60 @@ import {
 } from "../interfaces/IPactOrganizationRegistry.sol";
 
 /// @title PactTreasury
-/// @notice Authoritative Base Sepolia USDC custody and per-organization accounting engine (M1.02 scope).
+/// @notice Authoritative Base Sepolia USDC custody, per-organization accounting, and atomic financial reservations (M1.02-M1.03).
 contract PactTreasury {
     using SafeERC20Minimal for IERC20Minimal;
+
+    uint256 public constant BASE_SEPOLIA = 84532;
+    uint256 public constant ETHEREUM_SEPOLIA = 11155111;
+    uint256 public constant UNICHAIN_SEPOLIA = 1301;
+    address public constant BASE_SEPOLIA_USDC =
+        0x036CbD53842c5426634e7929541eC2318f3dCF7e;
+
+    enum CommitmentStatus {
+        NONE,
+        APPROVED_UNFUNDED,
+        FUNDED,
+        PARTIALLY_PAID,
+        COMPLETED,
+        CANCELLED
+    }
 
     struct OrgAccounting {
         uint256 balance;
         uint256 reserved;
         uint256 totalPaid;
         uint256 totalReleased;
+    }
+
+    struct Commitment {
+        bytes32 commitmentId;
+        bytes32 orgId;
+        uint256 originChainId;
+        address originContract;
+        bytes32 proposalRef;
+        address recipient;
+        uint256 originalAmount;
+        uint256 paidAmount;
+        uint256 releasedAmount;
+        CommitmentStatus status;
+        bool wasFunded;
+        uint64 createdAt;
+        uint64 updatedAt;
+    }
+
+    struct UnfundedNode {
+        bytes32 prev;
+        bytes32 next;
+        bool queued;
+    }
+
+    struct ReconsiderationState {
+        bytes32 head;
+        bytes32 tail;
+        bytes32 scanCursor;
+        uint256 remainingInPass;
+        uint256 count;
     }
 
     IERC20Minimal public immutable usdc;
@@ -31,11 +76,16 @@ contract PactTreasury {
     uint256 public globalReserved;
 
     mapping(bytes32 => OrgAccounting) private _orgAccounting;
+    mapping(bytes32 => mapping(bytes32 => Commitment)) private _commitments;
+    mapping(bytes32 => ReconsiderationState) private _reconsiderationState;
+    mapping(bytes32 => mapping(bytes32 => UnfundedNode)) private _unfundedNodes;
 
     uint256 private _lockStatus = 1;
 
     error InvalidAddress();
     error InvalidAmount();
+    error InvalidProposalRef();
+    error InvalidCommitmentId();
     error OrganizationNotActive(bytes32 orgId);
     error UnauthorizedRole(
         bytes32 orgId,
@@ -44,8 +94,25 @@ contract PactTreasury {
     );
     error UnauthorizedProtocolAdmin(address caller);
     error GatewayAlreadyConfigured();
+    error GatewayMustBeContract(address gateway);
+    error UnsupportedOriginChain(uint256 chainId);
+    error UnauthorizedOrigin(
+        bytes32 orgId,
+        uint256 chainId,
+        address originContract
+    );
+    error LocalCallerCannotImpersonateRemoteOrigin(
+        uint256 chainId,
+        address caller
+    );
+    error ConflictingCommitment(bytes32 orgId, bytes32 commitmentId);
     error InsufficientAvailableFunds(uint256 requested, uint256 available);
     error DepositAmountMismatch(uint256 expected, uint256 actual);
+    error TransferAmountMismatch(
+        uint256 expected,
+        uint256 treasuryDelta,
+        uint256 recipientDelta
+    );
     error ReentrancyGuardReentrantCall();
 
     event ReactiveGatewayConfigured(address indexed gateway);
@@ -65,6 +132,34 @@ contract PactTreasury {
         uint256 amount,
         uint256 newOrgBalance,
         uint256 newGlobalBalance
+    );
+
+    event CommitmentApprovedAndFunded(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId,
+        uint256 indexed originChainId,
+        address originContract,
+        bytes32 proposalRef,
+        address recipient,
+        uint256 amount,
+        uint256 newOrgReserved,
+        uint256 newOrgAvailable
+    );
+
+    event CommitmentApprovedUnfunded(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId,
+        uint256 indexed originChainId,
+        address originContract,
+        bytes32 proposalRef,
+        address recipient,
+        uint256 amount,
+        uint256 currentAvailable
+    );
+
+    event DuplicateCommitmentIgnored(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId
     );
 
     modifier nonReentrant() {
@@ -90,13 +185,16 @@ contract PactTreasury {
         protocolAdmin = admin;
     }
 
-    /// @notice One-time initialization of the authenticated Reactive destination gateway.
+    /// @notice One-time initialization of the authenticated Reactive destination gateway contract.
     function setReactiveGateway(address gateway) external {
         if (msg.sender != protocolAdmin) {
             revert UnauthorizedProtocolAdmin(msg.sender);
         }
         if (gateway == address(0)) {
             revert InvalidAddress();
+        }
+        if (gateway.code.length == 0) {
+            revert GatewayMustBeContract(gateway);
         }
         if (reactiveGateway != address(0)) {
             revert GatewayAlreadyConfigured();
@@ -175,7 +273,23 @@ contract PactTreasury {
         acct.balance -= amount;
         globalBalance -= amount;
 
+        uint256 treasuryBefore = usdc.balanceOf(address(this));
+        uint256 recipientBefore = usdc.balanceOf(recipient);
+
         usdc.safeTransfer(recipient, amount);
+
+        uint256 treasuryAfter = usdc.balanceOf(address(this));
+        uint256 recipientAfter = usdc.balanceOf(recipient);
+
+        uint256 treasuryDelta = treasuryBefore - treasuryAfter;
+        uint256 recipientDelta = recipientAfter - recipientBefore;
+        if (treasuryDelta != amount || recipientDelta != amount) {
+            revert TransferAmountMismatch(
+                amount,
+                treasuryDelta,
+                recipientDelta
+            );
+        }
 
         emit TreasuryWithdrawn(
             orgId,
@@ -185,6 +299,192 @@ contract PactTreasury {
             acct.balance,
             globalBalance
         );
+    }
+
+    /// @notice Approves a governance commitment and atomically reserves USDC if available, or queues it as APPROVED_UNFUNDED.
+    function approveCommitment(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 originChainId,
+        address originContract,
+        bytes32 proposalRef,
+        address recipient,
+        uint256 amount
+    ) external nonReentrant returns (uint8 resultingStatus) {
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+        if (
+            originChainId != BASE_SEPOLIA &&
+            originChainId != ETHEREUM_SEPOLIA &&
+            originChainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(originChainId);
+        }
+
+        if (msg.sender != reactiveGateway || reactiveGateway == address(0)) {
+            if (originChainId != BASE_SEPOLIA) {
+                revert LocalCallerCannotImpersonateRemoteOrigin(
+                    originChainId,
+                    msg.sender
+                );
+            }
+            if (
+                !registry.checkRole(
+                    orgId,
+                    msg.sender,
+                    IPactOrganizationRegistry.OrgRole.GOVERNANCE_EXECUTOR
+                )
+            ) {
+                revert UnauthorizedRole(
+                    orgId,
+                    msg.sender,
+                    IPactOrganizationRegistry.OrgRole.GOVERNANCE_EXECUTOR
+                );
+            }
+        }
+
+        if (!registry.isAuthorizedOrigin(orgId, originChainId, originContract)) {
+            revert UnauthorizedOrigin(orgId, originChainId, originContract);
+        }
+        if (recipient == address(0)) {
+            revert InvalidAddress();
+        }
+        if (amount == 0) {
+            revert InvalidAmount();
+        }
+        if (proposalRef == bytes32(0)) {
+            revert InvalidProposalRef();
+        }
+        if (
+            commitmentId !=
+            computeCommitmentId(
+                originChainId,
+                originContract,
+                orgId,
+                proposalRef
+            )
+        ) {
+            revert InvalidCommitmentId();
+        }
+
+        Commitment storage existing = _commitments[orgId][commitmentId];
+        if (existing.status != CommitmentStatus.NONE) {
+            if (
+                existing.originChainId == originChainId &&
+                existing.originContract == originContract &&
+                existing.proposalRef == proposalRef &&
+                existing.recipient == recipient &&
+                existing.originalAmount == amount
+            ) {
+                emit DuplicateCommitmentIgnored(orgId, commitmentId);
+                return uint8(existing.status);
+            }
+            revert ConflictingCommitment(orgId, commitmentId);
+        }
+
+        OrgAccounting storage acct = _orgAccounting[orgId];
+        uint256 available = acct.balance - acct.reserved;
+        uint64 nowTs = uint64(block.timestamp);
+
+        if (available >= amount) {
+            acct.reserved += amount;
+            globalReserved += amount;
+
+            _commitments[orgId][commitmentId] = Commitment({
+                commitmentId: commitmentId,
+                orgId: orgId,
+                originChainId: originChainId,
+                originContract: originContract,
+                proposalRef: proposalRef,
+                recipient: recipient,
+                originalAmount: amount,
+                paidAmount: 0,
+                releasedAmount: 0,
+                status: CommitmentStatus.FUNDED,
+                wasFunded: true,
+                createdAt: nowTs,
+                updatedAt: nowTs
+            });
+
+            emit CommitmentApprovedAndFunded(
+                orgId,
+                commitmentId,
+                originChainId,
+                originContract,
+                proposalRef,
+                recipient,
+                amount,
+                acct.reserved,
+                acct.balance - acct.reserved
+            );
+            return uint8(CommitmentStatus.FUNDED);
+        } else {
+            _commitments[orgId][commitmentId] = Commitment({
+                commitmentId: commitmentId,
+                orgId: orgId,
+                originChainId: originChainId,
+                originContract: originContract,
+                proposalRef: proposalRef,
+                recipient: recipient,
+                originalAmount: amount,
+                paidAmount: 0,
+                releasedAmount: 0,
+                status: CommitmentStatus.APPROVED_UNFUNDED,
+                wasFunded: false,
+                createdAt: nowTs,
+                updatedAt: nowTs
+            });
+
+            _enqueueUnfunded(orgId, commitmentId);
+
+            emit CommitmentApprovedUnfunded(
+                orgId,
+                commitmentId,
+                originChainId,
+                originContract,
+                proposalRef,
+                recipient,
+                amount,
+                available
+            );
+            return uint8(CommitmentStatus.APPROVED_UNFUNDED);
+        }
+    }
+
+    function _enqueueUnfunded(bytes32 orgId, bytes32 commitmentId) internal {
+        UnfundedNode storage node = _unfundedNodes[orgId][commitmentId];
+        if (node.queued) {
+            return;
+        }
+
+        ReconsiderationState storage state = _reconsiderationState[orgId];
+        node.queued = true;
+        node.prev = state.tail;
+        node.next = bytes32(0);
+
+        if (state.tail != bytes32(0)) {
+            _unfundedNodes[orgId][state.tail].next = commitmentId;
+        } else {
+            state.head = commitmentId;
+            state.scanCursor = commitmentId;
+        }
+
+        state.tail = commitmentId;
+        state.count += 1;
+    }
+
+    /// @notice Computes the canonical commitment ID for an origin governance instruction.
+    function computeCommitmentId(
+        uint256 originChainId,
+        address originContract,
+        bytes32 orgId,
+        bytes32 proposalRef
+    ) public pure returns (bytes32) {
+        return
+            keccak256(
+                abi.encode(originChainId, originContract, orgId, proposalRef)
+            );
     }
 
     /// @notice Returns the unreserved spendable USDC balance for `orgId`.
@@ -213,6 +513,50 @@ contract PactTreasury {
         available = acct.balance - acct.reserved;
         totalPaid = acct.totalPaid;
         totalReleased = acct.totalReleased;
+    }
+
+    /// @notice Returns stored commitment details for `orgId` and `commitmentId`.
+    function getCommitment(
+        bytes32 orgId,
+        bytes32 commitmentId
+    )
+        external
+        view
+        returns (
+            address recipient,
+            uint256 originalAmount,
+            uint256 paidAmount,
+            uint256 outstandingAmount,
+            uint256 releasedAmount,
+            uint8 status,
+            bool wasFunded
+        )
+    {
+        Commitment storage c = _commitments[orgId][commitmentId];
+        recipient = c.recipient;
+        originalAmount = c.originalAmount;
+        paidAmount = c.paidAmount;
+        releasedAmount = c.releasedAmount;
+        status = uint8(c.status);
+        wasFunded = c.wasFunded;
+        outstandingAmount = c.wasFunded
+            ? c.originalAmount - c.paidAmount - c.releasedAmount
+            : 0;
+    }
+
+    /// @notice Returns the FIFO reconsideration queue state for `orgId`.
+    function getReconsiderationState(
+        bytes32 orgId
+    ) external view returns (ReconsiderationState memory) {
+        return _reconsiderationState[orgId];
+    }
+
+    /// @notice Returns true if `commitmentId` is currently queued in `orgId`'s unfunded queue.
+    function isQueuedUnfunded(
+        bytes32 orgId,
+        bytes32 commitmentId
+    ) external view returns (bool) {
+        return _unfundedNodes[orgId][commitmentId].queued;
     }
 
     /// @notice Returns actual USDC custody held by this contract.

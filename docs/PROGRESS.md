@@ -93,7 +93,7 @@ unsupported completion claims.
 
 ## 8. Implementation Progress
 
-M1: In progress — M1.01 entry conditions resolved; M1.02 (Organization registry, permission isolation, USDC custody accounting, and 17 unit/fuzz tests) implemented and passing (54/54 Foundry tests total). Awaiting independent review before M1.03.
+M1: In progress — M1.02 mandatory fixes and M1.03 (Atomic financial reservations) implemented and passing (63/63 Foundry tests total). Awaiting independent review before M1.04.
 M2: Application implementation not started.
 M3: Application implementation not started.
 M4: Not started.
@@ -137,4 +137,14 @@ Date: 2026-11-29
 - Implemented `IERC20Minimal.sol` (`SafeERC20Minimal`), `IPactOrganizationRegistry.sol`, `PactOrganizationRegistry.sol`, and `PactTreasury.sol` (M1.02 custody scope).
 - Implemented `TestUSDCFixture.sol` and M1.02 unit/fuzz suites (`PactOrganizationRegistry.t.sol` [8 tests], `PactTreasuryCustody.t.sol` [9 tests]).
 - Verified full Foundry suite: 54/54 passed (37 probe tests + 17 M1.02 tests, 0 failed, 0 skipped).
-- Status: M1.02 complete locally and pushed to `main`; M1.03 remains blocked pending independent review.
+- Status: M1.02 mandatory corrections resolved and verified.
+
+## M1.03 - Atomic Financial Reservations
+
+Date: 2026-11-29
+
+- Applied all 7 M1.02 audit fixes: `transferOrgAdmin` self-transfer idempotency, withdrawal reentrancy test, outgoing balance-delta & failed-transfer checks, `gateway.code.length > 0` check, milestone status doc updates, inactive/allowance/balance/revoked/invalid withdrawal tests, and `BASE_SEPOLIA_USDC` constant alignment.
+- Implemented M1.03 in `PactTreasury.sol`: canonical `computeCommitmentId`, authenticated `approveCommitment` (preventing local callers from impersonating remote origins), atomic `FUNDED` / `APPROVED_UNFUNDED` transitions, FIFO unfunded queue registration, and duplicate idempotency / conflicting approval rejection.
+- Added `PactTreasuryReservations.t.sol` (5 unit/fuzz tests including mandatory 100/70/50 USDC scenario).
+- Verified full Foundry regression suite: 63/63 passed (37 probes + 9 registry + 12 custody + 5 reservations, 0 failed, 0 skipped).
+- Status: M1.03 complete locally and pushed to `main`; M1.04 remains blocked pending independent review.

@@ -128,6 +128,37 @@ contract PactOrganizationRegistryTest {
         );
     }
 
+    function testTransferOrgAdminSelfTransferIsSafelyIdempotent() public {
+        bytes32 orgId = registry.createOrganization("Org Alpha", ADMIN_A);
+
+        vm.prank(ADMIN_A);
+        registry.transferOrgAdmin(orgId, ADMIN_A);
+
+        assert(
+            registry.checkRole(
+                orgId,
+                ADMIN_A,
+                IPactOrganizationRegistry.OrgRole.ORG_ADMIN
+            )
+        );
+        assert(registry.getOrganization(orgId).admin == ADMIN_A);
+
+        // Verify ADMIN_A can still perform admin actions after self-transfer
+        vm.prank(ADMIN_A);
+        registry.grantRole(
+            orgId,
+            MANAGER_A,
+            IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+        );
+        assert(
+            registry.checkRole(
+                orgId,
+                MANAGER_A,
+                IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+            )
+        );
+    }
+
     function testCrossOrganizationIsolation() public {
         bytes32 orgA = registry.createOrganization("Org Alpha", ADMIN_A);
         bytes32 orgB = registry.createOrganization("Org Beta", ADMIN_B);

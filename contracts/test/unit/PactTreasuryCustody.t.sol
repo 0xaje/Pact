@@ -18,6 +18,12 @@ interface VmTreasury {
     function expectRevert(bytes calldata) external;
 }
 
+contract DummyGatewayContract {
+    function ping() external pure returns (bool) {
+        return true;
+    }
+}
+
 contract PactTreasuryCustodyTest {
     VmTreasury private constant vm =
         VmTreasury(
@@ -84,6 +90,9 @@ contract PactTreasuryCustodyTest {
     }
 
     function testReactiveGatewayOneTimeConfigurationByProtocolAdmin() public {
+        DummyGatewayContract gw1 = new DummyGatewayContract();
+        DummyGatewayContract gw2 = new DummyGatewayContract();
+
         vm.prank(ADMIN_A);
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -91,20 +100,34 @@ contract PactTreasuryCustodyTest {
                 ADMIN_A
             )
         );
-        treasury.setReactiveGateway(GATEWAY_1);
+        treasury.setReactiveGateway(address(gw1));
 
         vm.prank(PROTOCOL_ADMIN);
         vm.expectRevert(PactTreasury.InvalidAddress.selector);
         treasury.setReactiveGateway(address(0));
 
+        // EOA without deployed code must be rejected
         vm.prank(PROTOCOL_ADMIN);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.GatewayMustBeContract.selector,
+                GATEWAY_1
+            )
+        );
         treasury.setReactiveGateway(GATEWAY_1);
-        assert(treasury.reactiveGateway() == GATEWAY_1);
+
+        vm.prank(PROTOCOL_ADMIN);
+        treasury.setReactiveGateway(address(gw1));
+        assert(treasury.reactiveGateway() == address(gw1));
+        assert(
+            treasury.BASE_SEPOLIA_USDC() ==
+                0x036CbD53842c5426634e7929541eC2318f3dCF7e
+        );
 
         // Cannot replace once configured
         vm.prank(PROTOCOL_ADMIN);
         vm.expectRevert(PactTreasury.GatewayAlreadyConfigured.selector);
-        treasury.setReactiveGateway(GATEWAY_2);
+        treasury.setReactiveGateway(address(gw2));
     }
 
     function testDepositAndAuthoritativeAccounting() public {
@@ -296,6 +319,148 @@ contract PactTreasuryCustodyTest {
         // Only the outer 50_000_000 deposit succeeded
         assert(treasury.availableFunds(orgA) == 50_000_000);
         assert(treasury.globalBalance() == 50_000_000);
+    }
+
+    function testWithdrawalReentrancyBlocked() public {
+        usdc.mint(DEPOSITOR_A, 100_000_000);
+        vm.prank(DEPOSITOR_A);
+        usdc.approve(address(treasury), 100_000_000);
+        vm.prank(DEPOSITOR_A);
+        treasury.deposit(orgA, 100_000_000);
+
+        usdc.setReenterHook(
+            address(treasury),
+            abi.encodeWithSelector(
+                treasury.withdrawAvailable.selector,
+                orgA,
+                MANAGER_A,
+                10_000_000
+            )
+        );
+
+        vm.prank(MANAGER_A);
+        treasury.withdrawAvailable(orgA, MANAGER_A, 25_000_000);
+
+        assert(!usdc.lastReenterSuccess());
+        assert(
+            keccak256(usdc.lastReenterReturnData()) ==
+                keccak256(
+                    abi.encodeWithSelector(
+                        PactTreasury.ReentrancyGuardReentrantCall.selector
+                    )
+                )
+        );
+        assert(treasury.availableFunds(orgA) == 75_000_000);
+        assert(treasury.globalBalance() == 75_000_000);
+    }
+
+    function testRejectOutgoingTransferMismatchAndFailedWithdrawal() public {
+        usdc.mint(DEPOSITOR_A, 100_000_000);
+        vm.prank(DEPOSITOR_A);
+        usdc.approve(address(treasury), 100_000_000);
+        vm.prank(DEPOSITOR_A);
+        treasury.deposit(orgA, 100_000_000);
+
+        // Outgoing balance-delta mismatch
+        usdc.setOutgoingFeeAmount(500);
+        vm.prank(MANAGER_A);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.TransferAmountMismatch.selector,
+                20_000_000,
+                20_000_000,
+                19_999_500
+            )
+        );
+        treasury.withdrawAvailable(orgA, MANAGER_A, 20_000_000);
+        usdc.setOutgoingFeeAmount(0);
+        assert(treasury.availableFunds(orgA) == 100_000_000);
+        assert(treasury.globalBalance() == 100_000_000);
+
+        // Failed transfer preserves accounting
+        usdc.setForceFailTransfer(true);
+        vm.prank(MANAGER_A);
+        vm.expectRevert(SafeERC20Minimal.ERC20TransferFailed.selector);
+        treasury.withdrawAvailable(orgA, MANAGER_A, 20_000_000);
+        usdc.setForceFailTransfer(false);
+        assert(treasury.availableFunds(orgA) == 100_000_000);
+        assert(treasury.globalBalance() == 100_000_000);
+    }
+
+    function testInactiveOrgInsufficientAllowanceBalanceRevokedManagerAndInvalidWithdraw()
+        public
+    {
+        // Insufficient allowance
+        usdc.mint(DEPOSITOR_A, 50_000_000);
+        vm.prank(DEPOSITOR_A);
+        vm.expectRevert(SafeERC20Minimal.ERC20TransferFromFailed.selector);
+        treasury.deposit(orgA, 50_000_000);
+
+        // Insufficient token balance
+        vm.prank(DEPOSITOR_A);
+        usdc.approve(address(treasury), 100_000_000);
+        vm.prank(DEPOSITOR_A);
+        vm.expectRevert(SafeERC20Minimal.ERC20TransferFromFailed.selector);
+        treasury.deposit(orgA, 100_000_000);
+
+        // Valid deposit of 50_000_000
+        vm.prank(DEPOSITOR_A);
+        treasury.deposit(orgA, 50_000_000);
+
+        // Invalid withdrawal parameters
+        vm.prank(MANAGER_A);
+        vm.expectRevert(PactTreasury.InvalidAddress.selector);
+        treasury.withdrawAvailable(orgA, address(0), 10_000_000);
+
+        vm.prank(MANAGER_A);
+        vm.expectRevert(PactTreasury.InvalidAmount.selector);
+        treasury.withdrawAvailable(orgA, MANAGER_A, 0);
+
+        // Revoked treasury manager
+        vm.prank(ADMIN_A);
+        registry.revokeRole(
+            orgA,
+            MANAGER_A,
+            IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+        );
+        vm.prank(MANAGER_A);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.UnauthorizedRole.selector,
+                orgA,
+                MANAGER_A,
+                IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+            )
+        );
+        treasury.withdrawAvailable(orgA, MANAGER_A, 10_000_000);
+
+        // Inactive organization blocks deposit and withdrawal
+        vm.prank(ADMIN_A);
+        registry.grantRole(
+            orgA,
+            MANAGER_A,
+            IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+        );
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgA, false);
+
+        vm.prank(DEPOSITOR_A);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.OrganizationNotActive.selector,
+                orgA
+            )
+        );
+        treasury.deposit(orgA, 10_000_000);
+
+        vm.prank(MANAGER_A);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.OrganizationNotActive.selector,
+                orgA
+            )
+        );
+        treasury.withdrawAvailable(orgA, MANAGER_A, 10_000_000);
     }
 
     function testFuzzMultiOrgAccountingIsolation(

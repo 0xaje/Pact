@@ -14,6 +14,7 @@ contract TestUSDCFixture is IERC20Minimal {
     bool public forceFailTransfer;
     bool public forceFailTransferFrom;
     uint256 public feeOnTransferAmount;
+    uint256 public outgoingFeeAmount;
 
     address public reenterTarget;
     bytes public reenterCalldata;
@@ -41,6 +42,10 @@ contract TestUSDCFixture is IERC20Minimal {
         feeOnTransferAmount = fee;
     }
 
+    function setOutgoingFeeAmount(uint256 fee) external {
+        outgoingFeeAmount = fee;
+    }
+
     function setReenterHook(address target, bytes calldata data) external {
         reenterTarget = target;
         reenterCalldata = data;
@@ -55,7 +60,10 @@ contract TestUSDCFixture is IERC20Minimal {
         }
         require(balanceOf[msg.sender] >= value, "insufficient");
         balanceOf[msg.sender] -= value;
-        balanceOf[to] += value;
+        uint256 credited = value > outgoingFeeAmount
+            ? value - outgoingFeeAmount
+            : 0;
+        balanceOf[to] += credited;
 
         if (reenterTarget != address(0)) {
             address target = reenterTarget;
