@@ -333,4 +333,47 @@ Every completed milestone report must include:
 
 Never advance without required approval.
 
+## Mandatory Product Generalization and Repeatability
+
+The project owner approved these requirements on 2026-11-29.
+They apply to all remaining milestones and final acceptance.
+
+- PG-001: No hardcoded demonstration workflows.
+- PG-002: Financial amounts, beneficiaries, organizations
+  and milestone payments must accept dynamic valid inputs.
+- PG-003: Independent users must be able to create and
+  manage their own isolated organizations.
+- PG-004: No artificial lifetime usage limits or single-use
+  demonstration accounts.
+- PG-005: No prerecorded AI responses, fabricated balances,
+  simulated production transactions or fabricated results.
+- PG-006: Normal product usage must not require source code
+  modifications or developer terminal commands.
+- PG-007: Core financial operations must be repeatable
+  with different valid inputs.
+- PG-008: Judges must independently execute their own
+  financial workflows using supported wallets and testnet funds.
+- PG-009: Reactive automation must execute genuine financial
+  workflows without developer intervention after authorization.
+- PG-010: Demonstration amounts and local test fixtures
+  must never become production restrictions.
+- PG-011: The frontend must read authoritative blockchain
+  state and submit genuine authorized transactions.
+- PG-012: Test multiple independent user journeys with
+  different organizations, amounts and beneficiaries.
+- PG-013: Repeated legitimate usage must remain possible
+  subject to financial, network and security constraints.
+- PG-014: Failure recovery must not require modifying
+  source code or manually editing financial records.
+
+These are mandatory P0 acceptance requirements.
+
+A successful predefined demonstration alone does not
+establish product readiness. Any violation blocks final
+acceptance regardless of the numerical self-assessment score.
+
+Local unit, fuzz and adversarial testing fixtures are
+permitted exclusively for development verification.
+They cannot replace genuine testnet acceptance evidence.
+
 END OF MANDATORY INSTRUCTIONS

@@ -10,7 +10,7 @@ import {
 } from "../interfaces/IPactOrganizationRegistry.sol";
 
 /// @title PactTreasury
-/// @notice Authoritative Base Sepolia USDC custody, per-organization accounting, and atomic financial reservations (M1.02-M1.03).
+/// @notice Authoritative Base Sepolia USDC custody, per-organization accounting, and atomic reservations and milestone settlement (M1.02-M1.04).
 contract PactTreasury {
     using SafeERC20Minimal for IERC20Minimal;
 
@@ -52,6 +52,13 @@ contract PactTreasury {
         uint64 updatedAt;
     }
 
+    struct MilestoneRecord {
+        uint256 amount;
+        address recipient;
+        bool settled;
+        uint64 settledAt;
+    }
+
     struct UnfundedNode {
         bytes32 prev;
         bytes32 next;
@@ -79,6 +86,9 @@ contract PactTreasury {
     mapping(bytes32 => mapping(bytes32 => Commitment)) private _commitments;
     mapping(bytes32 => ReconsiderationState) private _reconsiderationState;
     mapping(bytes32 => mapping(bytes32 => UnfundedNode)) private _unfundedNodes;
+
+    mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => MilestoneRecord)))
+        private _milestones;
 
     uint256 private _lockStatus = 1;
 
@@ -115,6 +125,32 @@ contract PactTreasury {
         uint256 recipientDelta
     );
     error ReentrancyGuardReentrantCall();
+    error CustodyDeficit(uint256 recorded, uint256 actual);
+    error UnauthorizedSettlementGateway(address caller);
+    error GatewayMustUseRemoteSettlement();
+    error CommitmentNotFound();
+    error CommitmentNotFunded();
+    error CommitmentAlreadyFinalized();
+    error InvalidMilestoneSequence();
+    error InvalidBeneficiary();
+    error ConflictingMilestone(bytes32 milestoneId);
+    error ExceedsOutstanding(uint256 requested, uint256 outstanding);
+
+    event MilestoneSettled(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId,
+        bytes32 indexed milestoneId,
+        address beneficiary,
+        uint256 amount,
+        uint256 outstanding,
+        uint8 resultingStatus
+    );
+
+    event DuplicateMilestoneIgnored(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId,
+        bytes32 indexed milestoneId
+    );
 
     event ReactiveGatewayConfigured(address indexed gateway);
 
@@ -293,6 +329,8 @@ contract PactTreasury {
             revert InsufficientAvailableFunds(amount, available);
         }
 
+        _requireSolventCustody();
+
         acct.balance -= amount;
         globalBalance -= amount;
 
@@ -313,6 +351,8 @@ contract PactTreasury {
                 recipientDelta
             );
         }
+
+        _requireSolventCustody();
 
         emit TreasuryWithdrawn(
             orgId,
@@ -418,6 +458,7 @@ contract PactTreasury {
         uint64 nowTs = uint64(block.timestamp);
 
         if (available >= amount) {
+            _requireSolventCustody();
             acct.reserved += amount;
             globalReserved += amount;
 
@@ -480,6 +521,283 @@ contract PactTreasury {
             );
             return uint8(CommitmentStatus.APPROVED_UNFUNDED);
         }
+    }
+
+
+    /// @notice Settles an authorized milestone against a funded commitment.
+    /// @dev Local verifiers and the Reactive gateway share replay protection.
+    /// @notice Settle a milestone through an authorized local verifier.
+    function settleMilestone(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 milestoneSequence,
+        address beneficiary,
+        uint256 amount
+    ) external nonReentrant returns (uint8 resultingStatus) {
+        if (msg.sender == reactiveGateway) {
+            revert GatewayMustUseRemoteSettlement();
+        }
+
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        if (
+            !registry.checkRole(
+                orgId,
+                msg.sender,
+                IPactOrganizationRegistry.OrgRole.MILESTONE_VERIFIER
+            )
+        ) {
+            revert UnauthorizedRole(
+                orgId,
+                msg.sender,
+                IPactOrganizationRegistry.OrgRole.MILESTONE_VERIFIER
+            );
+        }
+
+        return _settleMilestone(
+            orgId,
+            commitmentId,
+            milestoneSequence,
+            beneficiary,
+            amount
+        );
+    }
+
+    /// @notice Settle through the configured Reactive gateway.
+    /// @dev M2 gateway must authenticate the actual source instruction
+    /// before forwarding these origin fields.
+    function settleRemoteMilestone(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 milestoneSequence,
+        address beneficiary,
+        uint256 amount,
+        uint256 sourceChainId,
+        address sourceContract
+    ) external nonReentrant returns (uint8 resultingStatus) {
+        if (
+            reactiveGateway == address(0) ||
+            msg.sender != reactiveGateway
+        ) {
+            revert UnauthorizedSettlementGateway(msg.sender);
+        }
+
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        if (
+            sourceChainId != BASE_SEPOLIA &&
+            sourceChainId != ETHEREUM_SEPOLIA &&
+            sourceChainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(sourceChainId);
+        }
+
+        if (
+            !registry.isAuthorizedOrigin(
+                orgId,
+                sourceChainId,
+                sourceContract
+            )
+        ) {
+            revert UnauthorizedOrigin(
+                orgId,
+                sourceChainId,
+                sourceContract
+            );
+        }
+
+        return _settleMilestone(
+            orgId,
+            commitmentId,
+            milestoneSequence,
+            beneficiary,
+            amount
+        );
+    }
+
+    function _settleMilestone(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 milestoneSequence,
+        address beneficiary,
+        uint256 amount
+    ) internal returns (uint8 resultingStatus) {
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        Commitment storage c = _commitments[orgId][commitmentId];
+
+        if (c.status == CommitmentStatus.NONE) {
+            revert CommitmentNotFound();
+        }
+
+        if (milestoneSequence == 0) {
+            revert InvalidMilestoneSequence();
+        }
+
+        bytes32 milestoneId = computeMilestoneId(
+            commitmentId,
+            milestoneSequence
+        );
+
+        MilestoneRecord storage m =
+            _milestones[orgId][commitmentId][milestoneId];
+
+        // Replay checks precede terminal-state checks.
+        if (m.settled) {
+            if (m.recipient != beneficiary || m.amount != amount) {
+                revert ConflictingMilestone(milestoneId);
+            }
+
+            emit DuplicateMilestoneIgnored(
+                orgId,
+                commitmentId,
+                milestoneId
+            );
+
+            return uint8(c.status);
+        }
+
+        if (
+            c.status == CommitmentStatus.COMPLETED ||
+            c.status == CommitmentStatus.CANCELLED
+        ) {
+            revert CommitmentAlreadyFinalized();
+        }
+
+        if (
+            c.status != CommitmentStatus.FUNDED &&
+            c.status != CommitmentStatus.PARTIALLY_PAID
+        ) {
+            revert CommitmentNotFunded();
+        }
+
+        if (
+            beneficiary == address(0) ||
+            beneficiary == address(this) ||
+            beneficiary != c.recipient
+        ) {
+            revert InvalidBeneficiary();
+        }
+
+        if (amount == 0) {
+            revert InvalidAmount();
+        }
+
+        uint256 outstanding =
+            c.originalAmount - c.paidAmount - c.releasedAmount;
+
+        if (amount > outstanding) {
+            revert ExceedsOutstanding(amount, outstanding);
+        }
+
+        _requireSolventCustody();
+
+        OrgAccounting storage acct = _orgAccounting[orgId];
+
+        // Effects before external token interaction.
+        acct.balance -= amount;
+        acct.reserved -= amount;
+        acct.totalPaid += amount;
+
+        globalBalance -= amount;
+        globalReserved -= amount;
+
+        c.paidAmount += amount;
+        c.updatedAt = uint64(block.timestamp);
+
+        uint256 remaining = outstanding - amount;
+
+        c.status = remaining == 0
+            ? CommitmentStatus.COMPLETED
+            : CommitmentStatus.PARTIALLY_PAID;
+
+        m.amount = amount;
+        m.recipient = beneficiary;
+        m.settled = true;
+        m.settledAt = uint64(block.timestamp);
+
+        _transferExact(beneficiary, amount);
+        _requireSolventCustody();
+
+        emit MilestoneSettled(
+            orgId,
+            commitmentId,
+            milestoneId,
+            beneficiary,
+            amount,
+            remaining,
+            uint8(c.status)
+        );
+
+        return uint8(c.status);
+    }
+
+    function _transferExact(
+        address recipient,
+        uint256 amount
+    ) internal {
+        uint256 treasuryBefore = usdc.balanceOf(address(this));
+        uint256 recipientBefore = usdc.balanceOf(recipient);
+
+        usdc.safeTransfer(recipient, amount);
+
+        uint256 treasuryAfter = usdc.balanceOf(address(this));
+        uint256 recipientAfter = usdc.balanceOf(recipient);
+
+        uint256 treasuryDelta = treasuryBefore >= treasuryAfter
+            ? treasuryBefore - treasuryAfter
+            : 0;
+
+        uint256 recipientDelta = recipientAfter >= recipientBefore
+            ? recipientAfter - recipientBefore
+            : 0;
+
+        if (treasuryDelta != amount || recipientDelta != amount) {
+            revert TransferAmountMismatch(
+                amount,
+                treasuryDelta,
+                recipientDelta
+            );
+        }
+    }
+
+    function _requireSolventCustody() internal view {
+        uint256 actual = usdc.balanceOf(address(this));
+
+        if (actual < globalBalance) {
+            revert CustodyDeficit(globalBalance, actual);
+        }
+    }
+
+    function custodyDeficit() external view returns (uint256) {
+        uint256 actual = usdc.balanceOf(address(this));
+
+        return globalBalance > actual
+            ? globalBalance - actual
+            : 0;
+    }
+
+    function computeMilestoneId(
+        bytes32 commitmentId,
+        uint256 milestoneSequence
+    ) public pure returns (bytes32) {
+        return keccak256(
+            abi.encode(commitmentId, milestoneSequence)
+        );
+    }
+
+    function getMilestone(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        bytes32 milestoneId
+    ) external view returns (MilestoneRecord memory) {
+        return _milestones[orgId][commitmentId][milestoneId];
     }
 
     function _enqueueUnfunded(bytes32 orgId, bytes32 commitmentId) internal {

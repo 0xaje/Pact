@@ -206,11 +206,96 @@ Record remaining limitations honestly.
 
 30 Python AI and tool security tests previously passed.
 
-These tests do not establish the security of
-the unimplemented financial commitment engine.
+M1.02-M1.04 financial functionality is implemented
+and locally tested. The complete financial lifecycle
+and live integration remain unverified.
 
 Full financial security verification is pending.
 
-M1 remains blocked until final M0 approval.
+M1 local development is authorized.
+M1.05 requires final M1.04 approval.
+
+## 10. M1.04 Settlement Security Verification
+
+Local regression: 93/93 Foundry tests passed.
+
+Settlement security coverage:
+- Authorization and organization isolation.
+- Beneficiary and outstanding amount enforcement.
+- Duplicate and conflicting milestone handling.
+- Exact token transfer accounting.
+- Failed transfer rollback.
+- Reentrancy protection.
+- Custody deficit restrictions.
+
+M104-01 - Open integration requirement:
+The actual origin of a remote settlement instruction
+must be authenticated independently of the original
+commitment approval origin.
+
+This is a mandatory M2 acceptance gate.
+
+Cancellation security remains pending M1.05.
+Stateful invariant verification remains pending M1.06.
+Live financial settlement remains unverified.
+
+## 11. M1.04 Settlement Acceptance Mapping
+
+PAY-001: Authorized milestone settlement.
+PAY-002: Registered beneficiary enforcement.
+PAY-003: Partial and complete payments.
+PAY-004: Canonical milestone identifiers.
+PAY-005: Duplicate payment prevention.
+PAY-006: Conflicting milestone rejection.
+PAY-007: Outstanding payment limits.
+PAY-008: Exact token transfer accounting.
+PAY-009: Atomic rollback on transfer failure.
+PAY-010: Cross-organization settlement isolation.
+PAY-011: Completed commitment protection.
+PAY-012: Custody deficit protection.
+
+Verification:
+- 16/16 settlement tests passed locally.
+- 93/93 combined Foundry regression passed.
+- 70,007 reported fuzz executions.
+- Zero failed or skipped tests.
+
+Contract size verification:
+- Treasury runtime: 11,660 bytes.
+- Treasury runtime limit: 24,576 bytes.
+- Remaining runtime capacity: 12,916 bytes.
+- Treasury initcode: 12,373 bytes.
+- Organization registry runtime: 5,327 bytes.
+
+Open acceptance boundaries:
+- Actual remote instruction origin authentication.
+- Canonical gateway executionId and payloadHash.
+- Cancellation and reconsideration.
+- Full stateful financial invariants.
+- Genuine testnet USDC settlement.
+
+Local test success does not establish live financial
+security or complete product acceptance.
+
+## 12. Final Settlement Authorization Verification
+
+AUTH-001 through AUTH-007:
+Implemented and locally verified.
+
+AUTH-008:
+Mandatory M2 integration acceptance gate.
+
+Nine additional authorization tests passed.
+Final settlement suite: 25/25.
+Final combined regression: 102/102.
+
+Treasury-side source validation is implemented.
+Authenticity of forwarded source fields depends on
+the future authenticated Reactive gateway.
+
+The M104-01 treasury-side correction is complete.
+End-to-end remote instruction authentication remains open.
+
+Live financial security is not established by local tests.
 
 END OF SECURITY REQUIREMENTS

@@ -2,8 +2,8 @@
 
 Last updated: 2026-11-29
 Current milestone: M1
-Current checkpoint: M1.03 - Atomic financial reservations (awaiting review)
-Implementation authorization: M1 LOCAL DEVELOPMENT (M1.04 blocked pending M1.03 approval)
+Current checkpoint: M1.04 - Milestone settlement (final review pending)
+Implementation authorization: M1 LOCAL DEVELOPMENT; M1.05 pending M1.04 approval
 
 ## 1. Project Identity
 
@@ -57,7 +57,7 @@ M0.16: Completed - documentation consolidation.
 M0.17: Completed - initial public repository established.
 M0.18: Technical readiness passed; parallel research approved.
 
-M1: In progress — M1.01-M1.03 implemented locally (77/77 Foundry tests passing); M1.04+ pending review.
+M1: In progress — M1.01-M1.04 implemented locally (102/102 Foundry tests passing); M1.04 approved at 98/100; M1.05 authorized.
 M2-M6: Pending.
 
 ## 5. Documentation Status
@@ -80,7 +80,8 @@ Research source verification remains outstanding.
 ## 6. Known Limitations
 
 - Registry, custody and atomic reservations implemented locally.
-- Settlement, cancellation and reconsideration remain pending.
+- Milestone settlement implemented and locally tested.
+- Cancellation and reconsideration remain pending M1.05.
 - No verified USDC settlement.
 - No production application Reactive contracts.
 - No completed application frontend.
@@ -109,8 +110,8 @@ Pact currently retains its original minimal ABI.
 
 ## 8. Next Authorized Actions
 
-- Independently review and approve M1.02 fixes and M1.03 (`PactTreasury` atomic reservations and 77/77 Foundry regression suite).
-- Do not begin M1.04 until M1.03 is approved.
+- Complete M1.04 independent review and owner approval.
+- Do not begin M1.05 until M1.04 is approved.
 - Continue external research in parallel.
 - Preserve all genuine research feedback.
 - Correct Python test portability.
@@ -138,6 +139,6 @@ Permanent test portability remains outstanding.
 - Financial verification remains local-only.
 - Full stateful financial invariants remain pending M1.06.
 - Remote publication remains unverified.
-- M1.04 remains blocked pending final review and owner approval.
+- M1.03 subsequently approved; M1.04 local implementation proceeded.
 
 END OF CURRENT STATUS

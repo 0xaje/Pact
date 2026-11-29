@@ -93,7 +93,7 @@ unsupported completion claims.
 
 ## 8. Implementation Progress
 
-M1: In progress — M1.02 mandatory fixes and M1.03 (Atomic financial reservations) implemented and passing (77/77 Foundry tests total). Awaiting independent review before M1.04.
+M1: In progress — registry, custody, reservations and milestone settlement implemented locally (102/102 Foundry tests passing). M1.04 approved at 98/100; M1.05 authorized.
 M2: Application implementation not started.
 M3: Application implementation not started.
 M4: Not started.
@@ -183,5 +183,117 @@ financial settlement or complete financial invariants.
 Final review and owner approval remain pending.
 No new deployment or spending authorized.
 Remote publication remains unverified.
+
+## M1.04 - Milestone and Partial Settlement
+
+Date: 2026-11-29
+
+Implemented locally:
+- Dynamic milestone identifiers and settlement amounts.
+- Authorized milestone verification.
+- Partial and complete commitment settlement.
+- Fixed beneficiary enforcement.
+- Outstanding payment limits.
+- Duplicate milestone idempotency.
+- Conflicting milestone rejection.
+- Exact treasury and beneficiary token balance checks.
+- Atomic rollback on failed token transfers.
+- Cross-organization settlement isolation.
+- Reentrancy protection.
+- Custody deficit detection and financial outflow restrictions.
+
+Product generalization:
+- PG-001 through PG-014 recorded.
+- No hardcoded demonstration amounts or beneficiaries.
+- No artificial lifetime execution limits.
+- Independent and repeatable organization journeys required.
+
+Regression:
+- Previous tests: 77/77.
+- Settlement tests: 16/16.
+- Total: 93/93.
+- Seven test suites.
+- Seven fuzz tests with 10,001 executions each.
+- Total reported fuzz executions: 70,007.
+- Zero failures.
+- Zero skipped tests.
+- Regression exit code: 0.
+
+Evidence:
+- evidence/m1/m104-full-regression.txt
+- SHA256: ae31866d2d0c16a4da01fd7568731ffbf0f40004eca8c9e9c1b917af080a9e20
+
+Outstanding integration requirement:
+- M104-01: Authenticate the actual settlement instruction
+  origin independently of the original commitment approval
+  origin before accepting M2 integration.
+- Verify canonical executionId and payloadHash binding.
+- Verify callback proxy and Reactive identity authentication.
+- Verify genuine Base Sepolia USDC settlement.
+
+Remaining financial milestones:
+- M1.05: Cancellation and bounded reconsideration.
+- M1.06: Stateful financial invariant verification.
+- M1.07: Final financial engine audit.
+
+Verification boundary:
+All M1.04 results are local automated test evidence.
+No live application settlement is claimed.
+No new deployment or spending authorized.
+Remote publication remains unverified.
+
+Status: Local regression passed.
+Final audit and owner approval pending.
+
+## M1.04 Final Authorization Correction
+
+Date: 2026-11-29
+
+Implemented:
+- Separate local and remote settlement entry points.
+- Local settlement requires MILESTONE_VERIFIER authority.
+- Configured gateway cannot bypass remote authorization.
+- Remote settlement validates supplied source chain and contract.
+- Revoked and unauthorized origins are rejected.
+- Shared internal financial settlement engine preserved.
+- Cross-origin settlement permitted for authorized origins
+  belonging to the same organization.
+- Shared milestone replay protection preserved.
+
+Final local verification:
+- 25/25 settlement tests passed.
+- 102/102 combined Foundry tests passed.
+- Seven test suites.
+- 70,007 reported fuzz executions.
+- Zero failed or skipped tests.
+- Regression exit code: 0.
+
+Contract size:
+- Treasury runtime: 12,331 bytes.
+- Treasury initcode: 13,058 bytes.
+- Remaining runtime capacity: 12,245 bytes.
+- Remaining initcode capacity: 36,094 bytes.
+
+Final evidence:
+- evidence/m1/m104-final-regression.txt
+- SHA256: ce11e2b97ea6b7869fb0146eee976908b0396bac3b28437406ca714c29c5739c
+
+The earlier 93-test regression is retained as
+historical evidence and has not been overwritten.
+
+M104-01 treasury-side correction:
+Implemented and locally verified.
+
+Mandatory M2 acceptance gates:
+- Authenticate actual Reactive source instructions.
+- Enforce action-specific remote milestone authority.
+- Bind canonical executionId and payloadHash.
+- Authenticate callback proxy and Reactive identity.
+- Demonstrate genuine Base Sepolia USDC settlement.
+- Reject forged or mismatched source instructions.
+
+No live financial settlement is claimed.
+No deployment or spending authorized.
+Owner approval and remote synchronization pending.
 
 END OF PROGRESS RECORD
