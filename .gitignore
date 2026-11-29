@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystores/
+secrets/
+
+# Build artifacts
+dist/
+build/
+.next/
+out/
+cache/
+broadcast/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Additional credential protection
+*.p12
+*.pfx
+credentials.json
+secrets.json
+wallet.json
+pact-deployer

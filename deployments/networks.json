@@ -1,0 +1,40 @@
+{
+  "environment": "testnet",
+  "treasuryChainId": 84532,
+  "reactiveChainId": 5318007,
+  "networks": {
+    "baseSepolia": {
+      "chainId": 84532,
+      "rpcUrl": "https://sepolia.base.org",
+      "nativeCurrency": "ETH",
+      "roles": ["governance", "treasury", "settlement"],
+      "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585"
+    },
+    "ethereumSepolia": {
+      "chainId": 11155111,
+      "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+      "nativeCurrency": "ETH",
+      "roles": ["governance"]
+    },
+    "unichainSepolia": {
+      "chainId": 1301,
+      "rpcUrl": "https://sepolia.unichain.org",
+      "nativeCurrency": "ETH",
+      "roles": ["governance"]
+    },
+    "reactiveLasna": {
+      "chainId": 5318007,
+      "rpcUrl": "https://lasna-rpc.rnk.dev",
+      "nativeCurrency": "REACT",
+      "roles": ["reactive-execution"],
+      "systemContract": "0x8888888888888888888888888888888888888888"
+    }
+  },
+  "excludedNetworks": {
+    "arbitrumSepolia": {
+      "chainId": 421614,
+      "reason": "Reactive testnet support unavailable"
+    }
+  }
+}
