@@ -2,8 +2,8 @@
 
 Last updated: 2026-11-29
 Current milestone: M1
-Current checkpoint: M1.01 - Financial contract architecture (v1.1 revised; awaiting review)
-Implementation authorization: M1 LOCAL DEVELOPMENT (M1.02 blocked pending M1.01 approval)
+Current checkpoint: M1.02 - Organization registry, custody accounting, and tests (awaiting review)
+Implementation authorization: M1 LOCAL DEVELOPMENT (M1.03 blocked pending M1.02 approval)
 
 ## 1. Project Identity
 
@@ -107,8 +107,8 @@ Pact currently retains its original minimal ABI.
 
 ## 8. Next Authorized Actions
 
-- Independently review and approve M1.01 (`docs/FINANCIAL_ARCHITECTURE.md`).
-- Do not begin M1.02 until M1.01 is approved.
+- Independently review and approve M1.02 (`PactOrganizationRegistry`, `PactTreasury`, and 17 M1.02 unit/fuzz tests).
+- Do not begin M1.03 until M1.02 is approved.
 - Continue external research in parallel.
 - Preserve all genuine research feedback.
 - Correct Python test portability.

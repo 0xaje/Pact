@@ -93,7 +93,7 @@ unsupported completion claims.
 
 ## 8. Implementation Progress
 
-M1: In progress — M1.01 (Financial Contract Architecture) documented in `docs/FINANCIAL_ARCHITECTURE.md`; awaiting independent review and approval before M1.02.
+M1: In progress — M1.01 entry conditions resolved; M1.02 (Organization registry, permission isolation, USDC custody accounting, and 17 unit/fuzz tests) implemented and passing (54/54 Foundry tests total). Awaiting independent review before M1.03.
 M2: Application implementation not started.
 M3: Application implementation not started.
 M4: Not started.
@@ -128,4 +128,13 @@ Date: 2026-11-29
   - Defined aggregate (`globalReserved <= globalBalance <= actualUsdcCustody`) and per-org accounting with unsolicited transfer protection.
   - Specified full instruction binding, canonical `executionId` / `payloadHash`, and conflicting-payload rejection.
   - Added explicit commitment state-transition table, isolated judge onboarding (`createOrganization`), architecture-vs-implemented distinction (37 M0 probe tests do not prove financial invariants), and full `FR-001`–`FR-020`, `SEC-001`–`SEC-020`, `INV-001`–`INV-010` traceability matrix.
-- Status: Revised architecture committed to `main` for independent review; M1.02 remains blocked pending approval.
+- Status: Revised architecture v1.2 resolved all 5 M1.01 entry conditions.
+
+## M1.02 - Organization Registry & Authoritative Custody Accounting
+
+Date: 2026-11-29
+
+- Implemented `IERC20Minimal.sol` (`SafeERC20Minimal`), `IPactOrganizationRegistry.sol`, `PactOrganizationRegistry.sol`, and `PactTreasury.sol` (M1.02 custody scope).
+- Implemented `TestUSDCFixture.sol` and M1.02 unit/fuzz suites (`PactOrganizationRegistry.t.sol` [8 tests], `PactTreasuryCustody.t.sol` [9 tests]).
+- Verified full Foundry suite: 54/54 passed (37 probe tests + 17 M1.02 tests, 0 failed, 0 skipped).
+- Status: M1.02 complete locally and pushed to `main`; M1.03 remains blocked pending independent review.
