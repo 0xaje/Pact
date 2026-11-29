@@ -87,13 +87,13 @@ unsupported completion claims.
 
 - Complete M0.15 research validation.
 - Maintain completed M0.16 documentation.
-- Complete M0.17 repository security audit.
-- Complete M0.18 final assessment.
-- Obtain explicit project owner approval.
+- Maintain M0.17 repository security controls.
+- Preserve completed M0.18 technical readiness evidence.
+- Complete outstanding research and public release checks.
 
 ## 8. Implementation Progress
 
-M1: In progress — M1.02 mandatory fixes and M1.03 (Atomic financial reservations) implemented and passing (63/63 Foundry tests total). Awaiting independent review before M1.04.
+M1: In progress — M1.02 mandatory fixes and M1.03 (Atomic financial reservations) implemented and passing (77/77 Foundry tests total). Awaiting independent review before M1.04.
 M2: Application implementation not started.
 M3: Application implementation not started.
 M4: Not started.
@@ -103,7 +103,7 @@ M6: Not started.
 Existing technical probes are feasibility evidence,
 not completed application milestones.
 
-END OF PROGRESS RECORD
+
 
 ## M0.18 - Technical Readiness
 
@@ -147,4 +147,41 @@ Date: 2026-11-29
 - Implemented M1.03 in `PactTreasury.sol`: canonical `computeCommitmentId`, authenticated `approveCommitment` (preventing local callers from impersonating remote origins), atomic `FUNDED` / `APPROVED_UNFUNDED` transitions, FIFO unfunded queue registration, and duplicate idempotency / conflicting approval rejection.
 - Added `PactTreasuryReservations.t.sol` (5 unit/fuzz tests including mandatory 100/70/50 USDC scenario).
 - Verified full Foundry regression suite: 63/63 passed (37 probes + 9 registry + 12 custody + 5 reservations, 0 failed, 0 skipped).
-- Status: M1.03 complete locally and pushed to `main`; M1.04 remains blocked pending independent review.
+- Status: Initial M1.03 implementation completed locally; remote publication unverified. M1.04 remains blocked pending independent review.
+
+## M1.03 - Independent Review Corrections
+
+Date: 2026-11-29
+
+- M103-01: Bound direct local approval callers to the registered
+  origin identity and required governance executor role.
+- M103-02: Enforced Base Sepolia USDC address and network
+  restrictions, with chain 31337 reserved for local testing.
+- M103-03: Full gateway authentication remains a mandatory M2 gate.
+- M103-04: Rejected treasury self-recipient operations.
+- M103-05: Added reservation isolation, invalid input, revoked
+  origin, inactive organization and conflicting beneficiary tests.
+- M103-06: Reconciled milestone and architecture documentation.
+- M103-07: Corrected the registry fuzz test's invalid authorization
+  assumption when both organizations share the same administrator.
+
+Latest full offline regression:
+
+- Reactive probes: 17/17.
+- Destination probes: 13/13.
+- Origin probes: 7/7.
+- Organization registry: 9/9.
+- Treasury custody: 17/17.
+- Treasury reservations: 14/14.
+- Total: 77/77.
+- Six fuzz tests: 10,001 executions each.
+- Zero failures and zero skipped.
+
+These results establish local test coverage, not live
+financial settlement or complete financial invariants.
+
+Final review and owner approval remain pending.
+No new deployment or spending authorized.
+Remote publication remains unverified.
+
+END OF PROGRESS RECORD

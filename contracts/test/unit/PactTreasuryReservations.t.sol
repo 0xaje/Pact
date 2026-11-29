@@ -37,7 +37,7 @@ contract PactTreasuryReservationsTest {
     address private constant RECIPIENT_2 = address(0xCAFE);
     address private constant ATTACKER = address(0xDEAD);
 
-    address private constant ORIGIN_BASE = address(0x3001);
+    address private constant ORIGIN_BASE = EXECUTOR_A;
     address private constant ORIGIN_ETH = address(0x3002);
     address private constant ORIGIN_UNI = address(0x3003);
 
@@ -362,9 +362,9 @@ contract PactTreasuryReservationsTest {
         uint64 amt1,
         uint64 amt2
     ) public {
-        if (dep == 0 || amt1 == 0 || amt2 == 0) {
-            return;
-        }
+        if (dep == 0) dep = 1;
+        if (amt1 == 0) amt1 = 1;
+        if (amt2 == 0) amt2 = 1;
         _depositToOrgA(uint256(dep));
 
         bytes32 p1 = keccak256(abi.encode("p1", amt1));
@@ -395,9 +395,350 @@ contract PactTreasuryReservationsTest {
 
         (uint256 bal, uint256 res, uint256 avail, , ) = treasury
             .getOrgAccounting(orgA);
-        assert(res <= bal);
-        assert(avail == bal - res);
-        assert(treasury.globalReserved() <= treasury.globalBalance());
-        assert(treasury.globalBalance() <= treasury.actualUsdcCustody());
+        uint256 expected = amt1 <= dep ? uint256(amt1) : 0;
+        bool funded1 = expected != 0;
+        bool funded2 = uint256(amt2) <= uint256(dep) - expected;
+
+        if (funded2) expected += uint256(amt2);
+
+        assert(bal == uint256(dep));
+        assert(res == expected);
+        assert(avail == uint256(dep) - expected);
+        assert(treasury.globalReserved() == expected);
+        assert(treasury.globalBalance() == uint256(dep));
+        assert(treasury.actualUsdcCustody() == uint256(dep));
+
+        assert(treasury.isQueuedUnfunded(orgA, id1) == !funded1);
+        assert(treasury.isQueuedUnfunded(orgA, id2) == !funded2);
+
+        uint256 expectedCount =
+            (funded1 ? uint256(0) : uint256(1)) +
+            (funded2 ? uint256(0) : uint256(1));
+
+        assert(treasury.getReconsiderationState(orgA).count == expectedCount);
     }
+
+    function testRejectLocalOriginImpersonation() public {
+        _depositToOrgA(100_000_000);
+
+        address otherExecutor = address(0x9001);
+
+        vm.prank(ADMIN_A);
+        registry.grantRole(
+            orgA,
+            otherExecutor,
+            IPactOrganizationRegistry.OrgRole.GOVERNANCE_EXECUTOR
+        );
+
+        bytes32 ref = keccak256("impersonation");
+        bytes32 id = treasury.computeCommitmentId(
+            84532, ORIGIN_BASE, orgA, ref
+        );
+
+        vm.prank(otherExecutor);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.LocalOriginCallerMismatch.selector,
+                otherExecutor,
+                ORIGIN_BASE
+            )
+        );
+
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            ref, RECIPIENT_1, 70_000_000
+        );
+
+        assert(treasury.globalReserved() == 0);
+        assert(treasury.availableFunds(orgA) == 100_000_000);
+    }
+
+    function testRejectTreasuryAsRecipient() public {
+        _depositToOrgA(100_000_000);
+
+        bytes32 ref = keccak256("self-recipient");
+        bytes32 id = treasury.computeCommitmentId(
+            84532, ORIGIN_BASE, orgA, ref
+        );
+
+        vm.prank(EXECUTOR_A);
+        vm.expectRevert(PactTreasury.InvalidAddress.selector);
+
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            ref, address(treasury), 20_000_000
+        );
+
+        vm.prank(MANAGER_A);
+        vm.expectRevert(PactTreasury.InvalidAddress.selector);
+
+        treasury.withdrawAvailable(
+            orgA, address(treasury), 20_000_000
+        );
+
+        assert(treasury.globalReserved() == 0);
+        assert(treasury.globalBalance() == 100_000_000);
+        assert(treasury.actualUsdcCustody() == 100_000_000);
+    }
+
+    function testCrossOrganizationReservationIsolation() public {
+        _depositToOrgA(100_000_000);
+
+        address adminB = address(0x9002);
+        bytes32 orgB = registry.createOrganization(
+            "Org Beta", adminB
+        );
+
+        vm.prank(adminB);
+        registry.configureOrigin(
+            orgB, 11155111, ORIGIN_ETH, true
+        );
+
+        bytes32 ref = keccak256("shared-proposal");
+
+        bytes32 idA = treasury.computeCommitmentId(
+            11155111, ORIGIN_ETH, orgA, ref
+        );
+
+        bytes32 idB = treasury.computeCommitmentId(
+            11155111, ORIGIN_ETH, orgB, ref
+        );
+
+        assert(idA != idB);
+
+        vm.prank(address(gateway));
+        uint8 statusA = treasury.approveCommitment(
+            orgA, idA, 11155111, ORIGIN_ETH,
+            ref, RECIPIENT_1, 70_000_000
+        );
+
+        vm.prank(address(gateway));
+        uint8 statusB = treasury.approveCommitment(
+            orgB, idB, 11155111, ORIGIN_ETH,
+            ref, RECIPIENT_2, 50_000_000
+        );
+
+        assert(statusA == uint8(
+            PactTreasury.CommitmentStatus.FUNDED
+        ));
+
+        assert(statusB == uint8(
+            PactTreasury.CommitmentStatus.APPROVED_UNFUNDED
+        ));
+
+        assert(treasury.availableFunds(orgA) == 30_000_000);
+        assert(treasury.availableFunds(orgB) == 0);
+        assert(treasury.globalReserved() == 70_000_000);
+        assert(treasury.globalBalance() == 100_000_000);
+        assert(treasury.isQueuedUnfunded(orgB, idB));
+        assert(!treasury.isQueuedUnfunded(orgA, idB));
+
+        usdc.mint(DEPOSITOR_A, 60_000_000);
+
+        vm.prank(DEPOSITOR_A);
+        usdc.approve(address(treasury), 60_000_000);
+
+        vm.prank(DEPOSITOR_A);
+        treasury.deposit(orgB, 60_000_000);
+
+        bytes32 refB2 = keccak256("second-proposal");
+
+        bytes32 idB2 = treasury.computeCommitmentId(
+            11155111, ORIGIN_ETH, orgB, refB2
+        );
+
+        vm.prank(address(gateway));
+        uint8 statusB2 = treasury.approveCommitment(
+            orgB, idB2, 11155111, ORIGIN_ETH,
+            refB2, RECIPIENT_2, 40_000_000
+        );
+
+        assert(statusB2 == uint8(
+            PactTreasury.CommitmentStatus.FUNDED
+        ));
+
+        assert(treasury.availableFunds(orgA) == 30_000_000);
+        assert(treasury.availableFunds(orgB) == 20_000_000);
+        assert(treasury.globalReserved() == 110_000_000);
+        assert(treasury.globalBalance() == 160_000_000);
+        assert(treasury.actualUsdcCustody() == 160_000_000);
+    }
+
+
+    function testRejectRevokedOriginApproval() public {
+        _depositToOrgA(100_000_000);
+
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, ORIGIN_ETH, false);
+
+        bytes32 ref = keccak256("revoked");
+        bytes32 id = treasury.computeCommitmentId(
+            11155111, ORIGIN_ETH, orgA, ref
+        );
+
+        vm.prank(address(gateway));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.UnauthorizedOrigin.selector,
+                orgA, uint256(11155111), ORIGIN_ETH
+            )
+        );
+
+        treasury.approveCommitment(
+            orgA, id, 11155111, ORIGIN_ETH,
+            ref, RECIPIENT_1, 20_000_000
+        );
+
+        assert(treasury.globalReserved() == 0);
+        assert(treasury.getReconsiderationState(orgA).count == 0);
+    }
+
+    function testRejectInactiveOrganizationApproval() public {
+        _depositToOrgA(100_000_000);
+
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgA, false);
+
+        bytes32 ref = keccak256("inactive");
+        bytes32 id = treasury.computeCommitmentId(
+            84532, ORIGIN_BASE, orgA, ref
+        );
+
+        vm.prank(EXECUTOR_A);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.OrganizationNotActive.selector, orgA
+            )
+        );
+
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            ref, RECIPIENT_1, 20_000_000
+        );
+
+        assert(treasury.globalReserved() == 0);
+    }
+
+    function testRejectUnsupportedApprovalChain() public {
+        bytes32 ref = keccak256("unsupported");
+        bytes32 id = treasury.computeCommitmentId(
+            421614, ORIGIN_ETH, orgA, ref
+        );
+
+        vm.prank(address(gateway));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.UnsupportedOriginChain.selector,
+                uint256(421614)
+            )
+        );
+
+        treasury.approveCommitment(
+            orgA, id, 421614, ORIGIN_ETH,
+            ref, RECIPIENT_1, 20_000_000
+        );
+
+        assert(treasury.globalReserved() == 0);
+    }
+
+    function testRejectInvalidApprovalInputs() public {
+        _depositToOrgA(100_000_000);
+
+        bytes32 ref = keccak256("invalid-inputs");
+        bytes32 id = treasury.computeCommitmentId(
+            84532, ORIGIN_BASE, orgA, ref
+        );
+
+        vm.prank(EXECUTOR_A);
+        vm.expectRevert(PactTreasury.InvalidAddress.selector);
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            ref, address(0), 20_000_000
+        );
+
+        vm.prank(EXECUTOR_A);
+        vm.expectRevert(PactTreasury.InvalidAmount.selector);
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            ref, RECIPIENT_1, 0
+        );
+
+        vm.prank(EXECUTOR_A);
+        vm.expectRevert(PactTreasury.InvalidProposalRef.selector);
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            bytes32(0), RECIPIENT_1, 20_000_000
+        );
+
+        assert(treasury.globalReserved() == 0);
+        assert(treasury.availableFunds(orgA) == 100_000_000);
+        assert(treasury.getReconsiderationState(orgA).count == 0);
+    }
+
+    function testRejectConflictingBeneficiary() public {
+        _depositToOrgA(100_000_000);
+
+        bytes32 ref = keccak256("beneficiary");
+        bytes32 id = treasury.computeCommitmentId(
+            84532, ORIGIN_BASE, orgA, ref
+        );
+
+        vm.prank(EXECUTOR_A);
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            ref, RECIPIENT_1, 20_000_000
+        );
+
+        vm.prank(EXECUTOR_A);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.ConflictingCommitment.selector,
+                orgA, id
+            )
+        );
+
+        treasury.approveCommitment(
+            orgA, id, 84532, ORIGIN_BASE,
+            ref, RECIPIENT_2, 20_000_000
+        );
+
+        (address recipient,,,,,,) = treasury.getCommitment(orgA, id);
+
+        assert(recipient == RECIPIENT_1);
+        assert(treasury.globalReserved() == 20_000_000);
+        assert(treasury.availableFunds(orgA) == 80_000_000);
+    }
+
+    function testRejectCrossOrganizationExecutor() public {
+        bytes32 orgB = registry.createOrganization(
+            "Org Beta", address(0x9002)
+        );
+
+        vm.prank(address(0x9002));
+        registry.configureOrigin(orgB, 84532, ORIGIN_BASE, true);
+
+        bytes32 ref = keccak256("cross-org-executor");
+        bytes32 id = treasury.computeCommitmentId(
+            84532, ORIGIN_BASE, orgB, ref
+        );
+
+        vm.prank(EXECUTOR_A);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.UnauthorizedRole.selector,
+                orgB,
+                EXECUTOR_A,
+                IPactOrganizationRegistry.OrgRole.GOVERNANCE_EXECUTOR
+            )
+        );
+
+        treasury.approveCommitment(
+            orgB, id, 84532, ORIGIN_BASE,
+            ref, RECIPIENT_1, 20_000_000
+        );
+
+        assert(treasury.globalReserved() == 0);
+        assert(treasury.getReconsiderationState(orgB).count == 0);
+    }
+
 }

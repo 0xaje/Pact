@@ -1,9 +1,9 @@
 # Pact — Financial Contract Architecture (M1.01)
 
-Version: 1.2 (M1.02 Entry Conditions Resolved)  
+Version: 1.3 (M1.03 Review Corrections)
 Date: 2026-11-29  
 Milestone: M1.01 — Financial Contract Architecture (Entry Conditions Resolved)  
-Status: Revised for M1.02 Entry; M1.02 Custody & Registry Implementation Authorized  
+Status: M1.03 local technical review passed; owner approval pending
 Network Scope: Base Sepolia (`84532`), Ethereum Sepolia (`11155111`), Unichain Sepolia (`1301`), Reactive Lasna (`5318007`)
 
 ---
@@ -13,13 +13,13 @@ Network Scope: Base Sepolia (`84532`), Ethereum Sepolia (`11155111`), Unichain S
 This document defines the smart contract architecture for Pact's financial commitment engine (M1) and its integration boundaries with multi-chain governance, Reactive Omni callbacks (M2), and off-chain AI evaluation (M3).
 
 ### Critical Distinction: Architecture vs. Implemented/Tested Functionality
-- **This document is an architecture specification (M1.01) only.** No M1 financial contracts (`PactOrganizationRegistry`, `PactTreasury`, `PactGovernanceOrigin`) have been implemented or tested yet.
+- **This document defines the financial architecture and implementation boundaries.** `PactOrganizationRegistry` and the custody and reservation portions of `PactTreasury` are implemented and locally tested. Governance origin integration and the remaining financial lifecycle are pending.
 - The **37 passing Foundry probe tests** from M0 (`PactOriginProbeTest`, `PactReactiveProbeTest`, `PactDestinationProbeTest`) verify only the M0 integration probes. **They do NOT prove financial invariants (`INV-001`–`INV-010`), USDC custody, organization isolation, replay protection on financial settlements, or M1/M2 security.**
-- Actual financial verification requires M1.02–M1.05 unit, fuzz, and stateful invariant tests, followed by live Base Sepolia / multi-chain testnet execution in M2 and M5.
+- Actual financial verification requires M1.02–M1.06 unit, fuzz, and stateful invariant tests, followed by live Base Sepolia / multi-chain testnet execution in M2 and M5.
 
 ### Scope Boundaries (Preserving `MILESTONE_EXECUTION.md` Sequence)
-- **M1.02 (Current Authorized Scope):** `PactOrganizationRegistry` (permissionless onboarding, per-org RBAC, origin allowlist), `PactTreasury` custody foundation (USDC deposits, withdrawals of unreserved funds, aggregate & per-org accounting, `protocolAdmin`-gated `reactiveGateway` initialization), and M1.02 unit/fuzz tests.
-- **M1.03–M1.05 (Subsequent M1 Checkpoints):** Commitment reservations, approved-but-unfunded commitments, partial/full milestone settlement, cancellation, persistent bounded reconsideration, and full stateful Foundry invariant testing (`INV-001`–`INV-010`).
+- **M1.02 (Implemented Local Scope):** `PactOrganizationRegistry` (permissionless onboarding, per-org RBAC, origin allowlist), `PactTreasury` custody foundation (USDC deposits, withdrawals of unreserved funds, aggregate & per-org accounting, `protocolAdmin`-gated `reactiveGateway` initialization), and M1.02 unit/fuzz tests.
+- **M1.03–M1.06 (Financial Lifecycle Checkpoints):** Commitment reservations, approved-but-unfunded commitments, partial/full milestone settlement, cancellation, persistent bounded reconsideration, and full stateful Foundry invariant testing (`INV-001`–`INV-010`).
 - **M2 / M3 / M4 Boundaries:** Multi-chain `PactGovernanceOrigin` on Ethereum/Unichain Sepolia, `PactReactiveCoordinator` on Reactive Lasna (`5318007`), `PactDestinationReceiver` on Base Sepolia (`84532`), and off-chain Ollama AI evaluation.
 - **Out of scope:** Mainnet deployments, Arbitrum Sepolia (`421614`), native tokens, cross-chain USDC bridging, Privy, and speculative trading.
 
@@ -37,7 +37,7 @@ This document defines the smart contract architecture for Pact's financial commi
 | `PactTreasury` | Base Sepolia (`84532`) | M1 | Authoritative USDC custody, aggregate & per-org accounting, commitment state machine, persistent reconsideration queue. |
 | `PactGovernanceOrigin` | Base (`84532`), Ethereum (`11155111`), Unichain (`1301`) | M1 (Base) / M2 (Remote) | Authorized proposal/milestone/cancellation event emission and local governance execution. |
 | `PactDestinationReceiver` | Base Sepolia (`84532`) | M2 (boundary in M1.01) | Authenticated Reactive callback gateway (`PactCallbackSecurity`), canonical `executionId` replay & conflict protection, invokes `PactTreasury`. |
-| `PactReactiveCoordinator` | Reactive Lasna (`5318007`) | M2 (boundary in M1.01) | Subscribes to origin governance & Base `LiquidityAvailable` / `ReconsiderationContinuationNeeded` events; calls `requestCallbackV_1_0`; manages REACT funding. |
+| `PactReactiveCoordinator` | Reactive Lasna (`5318007`) | M2 (boundary in M1.01) | Subscribes to origin governance & Base `LiquidityAvailable` / `ReconsiderationBatchProcessed` events; calls `requestCallbackV_1_0`; manages REACT funding. |
 
 ### 2.2 Reactive Omni Interface Verification (`IReactiveOmni.sol`)
 - Confirmed against `contracts/src/interfaces/IReactiveOmni.sol` (line 36), `contracts/src/probes/PactReactiveProbe.sol` (line 220), and `evidence/m0/reactive-abi-verification.txt`:
@@ -82,7 +82,7 @@ This document defines the smart contract architecture for Pact's financial commi
                     - Authoritative USDC custody (0x036C...CF7e)
                     - Enforces globalReserved <= globalBalance <= usdc.balanceOf(this)
                     - Enforces INV-001..INV-010 atomically under nonReentrant
-                    - Emits LiquidityAvailable / ReconsiderationContinuationNeeded
+                    - Emits LiquidityAvailable / ReconsiderationBatchProcessed
 ```
 
 ---
@@ -352,12 +352,75 @@ To prevent permanent skipping, starvation, duplicate queueing, gas DoS, and endl
 | `SEC-008`–`SEC-011` | Replay, conflict, cap, cancel guard | Canonical `executionId`/`payloadHash`, `amount <= remaining`, terminal checks | Architected (M1.03+ pending) |
 | `SEC-012`–`SEC-015` | Withdraw cap, CEI, SafeERC20, recovery | `withdrawAvailable <= available`, `nonReentrant`, `maxScan` & bounded retry | `SEC-012`–`014` (M1.02), `SEC-015` (M2) |
 | `SEC-016`–`SEC-020` | AI, keys, RPC, gas isolation, receipts | Read-only AI, no keys, `PactServiceSecurity` separate from `PactTreasury` | Boundary defined (M2/M3/M5) |
-| `INV-001`–`INV-010` | All 10 financial invariants | Single-lock `PactTreasury` state machine + integer 6-decimal USDC | Architected; **Foundry invariant suite required in M1.05** |
+| `INV-001`–`INV-010` | All 10 financial invariants | Single-lock `PactTreasury` state machine + integer 6-decimal USDC | Architected; **Foundry invariant suite required in M1.06** |
 
 ---
 
 ## 11. Next Milestone Gate
 
-M1.02 implements `PactOrganizationRegistry`, USDC custody, permission isolation, and aggregate/per-org accounting. **M1.03+ (Commitment Lifecycle & Invariant Verification)** remains blocked until M1.02 is independently reviewed and approved.
+M1.02 implements `PactOrganizationRegistry`, USDC custody, permission isolation, and aggregate/per-org accounting. M1.03 reservations are implemented locally. M1.04 remains blocked pending final M1.03 review and owner approval.
+
+
+
+## M1.03 Implementation and Security Boundaries
+
+Implemented locally:
+
+- Organization registry and permission isolation.
+- USDC custody and exact transfer accounting.
+- Atomic reservations and approved-unfunded registration.
+- Canonical commitment identifiers and approval idempotency.
+- Direct local origin identity binding.
+- Base Sepolia USDC address enforcement.
+- Rejection of treasury self-recipient operations.
+
+Pending:
+
+- M1.04: Settlement and partial payments.
+- M1.05: Cancellation and bounded reconsideration.
+- M1.06: Complete stateful financial invariant testing.
+- M1.07: Final financial engine review.
+- M2: Authenticated application callbacks and genuine USDC execution.
+
+### Deployment restrictions
+
+Base Sepolia chain 84532 accepts only the configured USDC address:
+
+0x036CbD53842c5426634e7929541eC2318f3dCF7e
+
+Chain 31337 is permitted for local testing only.
+Other chain IDs are rejected by the treasury constructor.
+
+Token and registry dependencies must contain deployed bytecode.
+Bytecode presence alone does not establish dependency authenticity.
+
+Before deployment, verify the network, token identity, registry,
+gateway bytecode and immutable configuration.
+
+### External custody assumptions
+
+USDC is an externally controlled token. Issuer restrictions,
+pausing, freezing, upgrades or exceptional balance changes
+can affect actual custody and transfer availability.
+
+Local accounting tests do not establish immunity to these risks.
+Custody deficit detection and fail-closed financial operations
+must be reviewed before live financial deployment.
+
+### Reconsideration specification
+
+The queue state includes head, tail, scanCursor,
+remainingInPass and count.
+
+ReconsiderationBatchProcessed is the proposed continuation event.
+Reactive continuation must require hasMoreInPass == true.
+Final event ABI and termination behavior require M1.05/M2 verification.
+
+### Verification status
+
+Latest local regression: 77/77 Foundry tests passed.
+Six fuzz tests reported 10,001 executions each.
+
+No genuine application USDC settlement is claimed.
 
 END OF FINANCIAL CONTRACT ARCHITECTURE

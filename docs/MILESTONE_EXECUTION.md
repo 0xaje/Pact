@@ -42,7 +42,7 @@ Required:
 - Initial Git commit.
 - Final self-judging and owner approval.
 
-Status: In progress.
+Status: Technical readiness passed. M0.15 external research remains open under owner-approved parallel execution.
 
 Integration probes do not establish completed
 financial functionality.
@@ -50,7 +50,7 @@ financial functionality.
 ## 3. M1 - Financial Commitment Engine
 
 Entry condition:
-Final M0 approval.
+M0 technical readiness approval with the documented parallel research exception.
 
 Required:
 - Organization and permission model.
@@ -74,6 +74,16 @@ Acceptance:
 
 Live financial verification must be completed
 before final product acceptance.
+
+### M1 checkpoint sequence
+
+- M1.01: Financial architecture.
+- M1.02: Organization registry and custody.
+- M1.03: Atomic financial reservations.
+- M1.04: Milestone and partial settlement.
+- M1.05: Cancellation and bounded reconsideration.
+- M1.06: Full stateful financial invariant verification.
+- M1.07: Final M1 audit and owner approval.
 
 ## 4. M2 - Multi-chain Reactive Integration
 
@@ -261,9 +271,14 @@ the competition deadline.
 - Additional DoraHacks requirements.
 - Approved design asset recovery before M4.
 - Final documentation consistency audit.
-- Repository security audit.
-- Final M0 approval.
+- Public release security review.
 
-M1 remains blocked.
+M1 local development is authorized.
+M1.03 is awaiting final review and owner approval.
+M1.04 remains blocked until that approval.
+
+The historical M0 repository and technical readiness gates
+have passed within their defined scope. Outstanding research,
+source verification and public release checks remain open.
 
 END OF MILESTONE EXECUTION PLAN

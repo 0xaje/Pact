@@ -288,18 +288,52 @@ contract PactOrganizationRegistryTest {
             IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
         );
 
-        vm.prank(judgeAdmin);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                PactOrganizationRegistry.UnauthorizedOrgAdmin.selector,
+        // A wallet may legitimately administer multiple organizations.
+        if (judgeAdmin == ADMIN_A) {
+            vm.prank(judgeAdmin);
+            registry.grantRole(
                 orgA,
-                judgeAdmin
+                judgeAdmin,
+                IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+            );
+
+            assert(
+                registry.checkRole(
+                    orgA,
+                    judgeAdmin,
+                    IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+                )
+            );
+
+            assert(
+                !registry.checkRole(
+                    judgeOrg,
+                    judgeAdmin,
+                    IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+                )
+            );
+        } else {
+            vm.prank(judgeAdmin);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    PactOrganizationRegistry.UnauthorizedOrgAdmin.selector,
+                    orgA,
+                    judgeAdmin
+                )
+            );
+            registry.grantRole(
+                orgA,
+                judgeAdmin,
+                IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+            );
+        }
+
+        assert(
+            !registry.checkRole(
+                judgeOrg,
+                intruder,
+                IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
             )
-        );
-        registry.grantRole(
-            orgA,
-            judgeAdmin,
-            IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
         );
     }
 }

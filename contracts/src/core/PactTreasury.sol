@@ -105,6 +105,7 @@ contract PactTreasury {
         uint256 chainId,
         address caller
     );
+    error LocalOriginCallerMismatch(address caller, address originContract);
     error ConflictingCommitment(bytes32 orgId, bytes32 commitmentId);
     error InsufficientAvailableFunds(uint256 requested, uint256 available);
     error DepositAmountMismatch(uint256 expected, uint256 actual);
@@ -171,6 +172,10 @@ contract PactTreasury {
         _lockStatus = 1;
     }
 
+    error UnsupportedTreasuryChain(uint256 chainId);
+    error IncorrectUsdcAddress(address supplied);
+    error DependencyMustBeContract(address dependency);
+
     constructor(address usdcAddress, address registryAddress, address admin) {
         if (
             usdcAddress == address(0) ||
@@ -178,6 +183,24 @@ contract PactTreasury {
             admin == address(0)
         ) {
             revert InvalidAddress();
+        }
+
+        // Base Sepolia is the authoritative settlement network.
+        // Chain 31337 is reserved for local development and testing.
+        if (block.chainid == 84532) {
+            if (usdcAddress != BASE_SEPOLIA_USDC) {
+                revert IncorrectUsdcAddress(usdcAddress);
+            }
+        } else if (block.chainid != 31337) {
+            revert UnsupportedTreasuryChain(block.chainid);
+        }
+
+        if (usdcAddress.code.length == 0) {
+            revert DependencyMustBeContract(usdcAddress);
+        }
+
+        if (registryAddress.code.length == 0) {
+            revert DependencyMustBeContract(registryAddress);
         }
 
         usdc = IERC20Minimal(usdcAddress);
@@ -257,7 +280,7 @@ contract PactTreasury {
                 IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
             );
         }
-        if (recipient == address(0)) {
+        if (recipient == address(0) || recipient == address(this)) {
             revert InvalidAddress();
         }
         if (amount == 0) {
@@ -344,10 +367,17 @@ contract PactTreasury {
             }
         }
 
+        if (
+            msg.sender != reactiveGateway &&
+            msg.sender != originContract
+        ) {
+            revert LocalOriginCallerMismatch(msg.sender, originContract);
+        }
+
         if (!registry.isAuthorizedOrigin(orgId, originChainId, originContract)) {
             revert UnauthorizedOrigin(orgId, originChainId, originContract);
         }
-        if (recipient == address(0)) {
+        if (recipient == address(0) || recipient == address(this)) {
             revert InvalidAddress();
         }
         if (amount == 0) {

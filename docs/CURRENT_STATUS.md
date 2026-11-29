@@ -57,7 +57,7 @@ M0.16: Completed - documentation consolidation.
 M0.17: Completed - initial public repository established.
 M0.18: Technical readiness passed; parallel research approved.
 
-M1: In progress — M1.01-M1.03 implemented locally (63/63 Foundry tests passing); M1.04+ pending review.
+M1: In progress — M1.01-M1.03 implemented locally (77/77 Foundry tests passing); M1.04+ pending review.
 M2-M6: Pending.
 
 ## 5. Documentation Status
@@ -72,13 +72,15 @@ Judging requirements recorded.
 
 Structural documentation audit passed.
 
-Documentation consistency review completed.
+M0 documentation consistency review completed.
+M1.03 core documentation corrections verified.
 Official competition source verification remains outstanding.
 Research source verification remains outstanding.
 
 ## 6. Known Limitations
 
-- No completed financial commitment engine.
+- Registry, custody and atomic reservations implemented locally.
+- Settlement, cancellation and reconsideration remain pending.
 - No verified USDC settlement.
 - No production application Reactive contracts.
 - No completed application frontend.
@@ -107,7 +109,7 @@ Pact currently retains its original minimal ABI.
 
 ## 8. Next Authorized Actions
 
-- Independently review and approve M1.02 fixes and M1.03 (`PactTreasury` atomic reservations and 63/63 Foundry regression suite).
+- Independently review and approve M1.02 fixes and M1.03 (`PactTreasury` atomic reservations and 77/77 Foundry regression suite).
 - Do not begin M1.04 until M1.03 is approved.
 - Continue external research in parallel.
 - Preserve all genuine research feedback.
@@ -115,7 +117,7 @@ Pact currently retains its original minimal ABI.
 - Review evidence before public release.
 - No new deployments or spending without authorization.
 
-## 9. Final Readiness Regression
+## 9. Historical M0 Readiness Regression
 
 Solidity: 37/37 passed.
 AI response validation: 17/17 passed.
@@ -126,5 +128,16 @@ Total: 67/67 passed.
 The initial Python working-directory error was
 resolved by executing from the repository root.
 Permanent test portability remains outstanding.
+
+## 10. Latest M1.03 Regression
+
+- Solidity: 77/77 passed.
+- Six test suites; zero failures and zero skipped.
+- Six fuzz tests with 10,001 executions each.
+- Total reported fuzz executions: 60,006.
+- Financial verification remains local-only.
+- Full stateful financial invariants remain pending M1.06.
+- Remote publication remains unverified.
+- M1.04 remains blocked pending final review and owner approval.
 
 END OF CURRENT STATUS

@@ -12,6 +12,9 @@ import {SafeERC20Minimal} from "../../src/interfaces/IERC20Minimal.sol";
 import {TestUSDCFixture} from "../fixtures/TestUSDCFixture.sol";
 
 interface VmTreasury {
+    function chainId(uint256) external;
+    function etch(address, bytes calldata) external;
+
     function prank(address) external;
     function deal(address, uint256) external;
     function expectRevert(bytes4) external;
@@ -497,4 +500,81 @@ contract PactTreasuryCustodyTest {
         assert(treasury.globalBalance() == (a - w) + b);
         assert(treasury.globalBalance() <= treasury.actualUsdcCustody());
     }
+
+    function testRejectUnsupportedTreasuryChain() public {
+        vm.chainId(11155111);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.UnsupportedTreasuryChain.selector,
+                uint256(11155111)
+            )
+        );
+
+        new PactTreasury(
+            address(usdc), address(registry), PROTOCOL_ADMIN
+        );
+    }
+
+    function testRejectIncorrectBaseSepoliaUsdc() public {
+        vm.chainId(84532);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.IncorrectUsdcAddress.selector,
+                address(usdc)
+            )
+        );
+
+        new PactTreasury(
+            address(usdc), address(registry), PROTOCOL_ADMIN
+        );
+    }
+
+    function testRejectTokenWithoutBytecode() public {
+        address invalidToken = address(0x9005);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.DependencyMustBeContract.selector,
+                invalidToken
+            )
+        );
+
+        new PactTreasury(
+            invalidToken, address(registry), PROTOCOL_ADMIN
+        );
+    }
+
+    function testRejectRegistryWithoutBytecode() public {
+        address invalidRegistry = address(0x9006);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactTreasury.DependencyMustBeContract.selector,
+                invalidRegistry
+            )
+        );
+
+        new PactTreasury(
+            address(usdc), invalidRegistry, PROTOCOL_ADMIN
+        );
+    }
+
+    function testAcceptConfiguredBaseSepoliaUsdcAddress() public {
+        address approvedUsdc =
+            0x036CbD53842c5426634e7929541eC2318f3dCF7e;
+
+        // Local constructor test only, not live USDC evidence.
+        vm.chainId(84532);
+        vm.etch(approvedUsdc, address(usdc).code);
+
+        PactTreasury configuredTreasury = new PactTreasury(
+            approvedUsdc, address(registry), PROTOCOL_ADMIN
+        );
+
+        assert(address(configuredTreasury.usdc()) == approvedUsdc);
+        assert(address(configuredTreasury.registry()) == address(registry));
+    }
+
 }
