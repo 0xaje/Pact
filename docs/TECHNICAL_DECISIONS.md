@@ -36,7 +36,7 @@ Use the current Omni architecture.
 System contract:
 0x8888888888888888888888888888888888888888
 
-Use requestCallback_V_1_0 for callback requests.
+Use requestCallbackV_1_0 for callback requests.
 
 Do not use deprecated Callback event dispatch.
 

@@ -98,7 +98,7 @@ Reactive must perform indispensable product functions.
 
 Use the verified Reactive Omni callback interface:
 
-requestCallback_V_1_0
+requestCallbackV_1_0
 
 Authenticate origin events, callback proxies
 and Reactive contract identities.

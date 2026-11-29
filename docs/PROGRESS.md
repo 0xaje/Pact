@@ -122,7 +122,7 @@ Date: 2026-11-29
 
 - Reviewed financial requirements, security invariants, and existing M0 contracts/tests.
 - Revised `docs/FINANCIAL_ARCHITECTURE.md` (v1.1) per independent review:
-  - Confirmed `requestCallbackV_1_0` (selector `0x6407b0c1`) against verified `contracts/src/interfaces/IReactiveOmni.sol` and `evidence/m0/reactive-abi-verification.txt` (noting doc-only underscore typo in `AGENTS.md` / `TECHNICAL_DECISIONS.md`).
+  - Confirmed `requestCallbackV_1_0` (selector `0x6407b0c1`) against verified `contracts/src/interfaces/IReactiveOmni.sol` and `evidence/m0/reactive-abi-verification.txt`, and corrected outdated ABI references in `AGENTS.md` and `docs/TECHNICAL_DECISIONS.md`.
   - Removed unsupported 1,000,000 gas guarantee for financial callbacks; defined actual callback gas measurement as an M2 acceptance requirement.
   - Strengthened reconsideration queue with FIFO doubly-linked list, persistent `scanCursor`, duplicate prevention, bounded `maxScan`, continuation event, and anti-loop rules.
   - Defined aggregate (`globalReserved <= globalBalance <= actualUsdcCustody`) and per-org accounting with unsolicited transfer protection.

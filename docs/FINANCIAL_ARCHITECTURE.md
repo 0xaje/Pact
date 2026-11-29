@@ -41,7 +41,7 @@ This document defines the smart contract architecture for Pact's financial commi
 ### 2.2 Reactive Omni Interface Verification (`IReactiveOmni.sol`)
 - Confirmed against `contracts/src/interfaces/IReactiveOmni.sol` (line 36), `contracts/src/probes/PactReactiveProbe.sol` (line 220), and `evidence/m0/reactive-abi-verification.txt`:
   - The verified ABI function name on `IReactiveOmniSystem` (`0x8888888888888888888888888888888888888888`) is **`requestCallbackV_1_0((uint256,address,uint64,bytes))`** with 4-byte selector **`0x6407b0c1`**.
-  - Note: `AGENTS.md` and `docs/TECHNICAL_DECISIONS.md` contain a documentation spelling `requestCallback_V_1_0`. Pact contracts must retain the verified `IReactiveOmni.sol` signature `requestCallbackV_1_0` (`0x6407b0c1`) to preserve live ABI compatibility with Reactive Lasna's system contract.
+  - `AGENTS.md` and `docs/TECHNICAL_DECISIONS.md` have been updated to match this verified `IReactiveOmni.sol` signature `requestCallbackV_1_0` (`0x6407b0c1`).
 
 ### 2.3 Callback Gas Policy (M2 Acceptance Requirement)
 - M0 probes used `CALLBACK_GAS_LIMIT = 1_000_000` only for minimal `PactDestinationProbe` state writes.
