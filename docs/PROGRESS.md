@@ -93,7 +93,7 @@ unsupported completion claims.
 
 ## 8. Implementation Progress
 
-M1: In progress — registry, custody, reservations and milestone settlement implemented locally (102/102 Foundry tests passing). M1.04 approved at 98/100; M1.05 authorized.
+M1: In progress — registry, custody, reservations, settlement, cancellation and bounded reconsideration implemented locally. M1.04 approved at 98/100. M1.05 historical regression: 180/180 passed. M1.05 approved at 98/100.
 M2: Application implementation not started.
 M3: Application implementation not started.
 M4: Not started.
@@ -295,5 +295,98 @@ Mandatory M2 acceptance gates:
 No live financial settlement is claimed.
 No deployment or spending authorized.
 Owner approval and remote synchronization pending.
+
+
+## M1.05 - Cancellation and Bounded Reconsideration
+
+Date: 2026-11-30
+
+### Implemented locally
+
+- Authorized local and remote cancellation.
+- Canonical cancellation identity validation.
+- Cancellation-before-approval tombstones.
+- Idempotent duplicate cancellation.
+- Release of unpaid reservations only.
+- Preservation of previously settled payments.
+- Constant-time unfunded queue removal.
+- Persistent bounded reconsideration.
+- Maximum 25 scanned commitments per batch.
+- Active-pass sequence boundaries.
+- Liquidity version tracking.
+- Revoked origin exclusion.
+- Custody deficit protection.
+- Continuation and liquidity events.
+- Dynamic and repeatable financial journeys.
+
+### Implementation corrections
+
+- M105-01: Corrected active-pass completion following
+  cancellation of pending queue nodes.
+- M105-02: Resolved stack-too-deep compilation error
+  in the dynamic financial test using a test helper.
+- Reconciled current status and milestone authorization.
+- Corrected outdated treasury source comments.
+- Updated financial architecture to version 1.5.
+- Reconciled queue storage and event definitions.
+- Corrected cancellation replay documentation.
+- Retired previously undefined AUTH identifiers.
+- Updated functional and security implementation status.
+
+### Historical regression
+
+Before source comment corrections:
+
+- Previous regression: 102/102.
+- Cancellation and reconsideration: 78/78.
+- Combined regression: 180/180.
+- Eight test suites.
+- Ten fuzz tests reporting 10,002 runs each.
+- Total reported fuzz executions: 100,020.
+- Zero failed tests.
+- Zero skipped tests.
+- Regression exit code: 0.
+
+### Contract size
+
+- Treasury runtime: 18,692 bytes.
+- Runtime limit: 24,576 bytes.
+- Runtime margin: 5,884 bytes.
+- Treasury initcode: 19,517 bytes.
+- Initcode limit: 49,152 bytes.
+- Initcode margin: 29,635 bytes.
+
+### Evidence
+
+- evidence/m1/m105-full-regression.txt
+- evidence/m1/m105-contract-sizes.txt
+
+Historical evidence must remain unchanged.
+
+Final source-bound regression and refreshed
+checksums are required before owner approval.
+
+### Outstanding mandatory gates
+
+- M1.06: Stateful financial invariant verification.
+- M1.07: Final financial engine audit and approval.
+- M2: Genuine authenticated Reactive financial execution.
+- M2: Instruction-level replay and conflict protection.
+- M2: Action-specific remote governance authority.
+- M2: Interrupted callback and continuation recovery.
+- M2: Recovery following origin reauthorization.
+- M2: Actual callback gas measurement.
+- M0.15: Outstanding external research verification.
+- Public release and repository security review.
+
+No genuine application USDC settlement or
+autonomous financial reconsideration is claimed.
+
+Status: Final regression passed.
+M1.05 approved at 98/100 by the project owner.
+M1.06 authorized.
+
+Remote synchronization authorized.
+No new deployment or spending authorized.
 
 END OF PROGRESS RECORD

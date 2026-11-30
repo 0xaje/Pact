@@ -1,9 +1,9 @@
 # Pact - Current Project Status
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 Current milestone: M1
-Current checkpoint: M1.04 - Milestone settlement (final review pending)
-Implementation authorization: M1 LOCAL DEVELOPMENT; M1.05 pending M1.04 approval
+Current checkpoint: M1.05 - Cancellation and bounded reconsideration (final review)
+Implementation authorization: M1.05 LOCAL DEVELOPMENT; M1.06 pending M1.05 approval
 
 ## 1. Project Identity
 
@@ -57,7 +57,7 @@ M0.16: Completed - documentation consolidation.
 M0.17: Completed - initial public repository established.
 M0.18: Technical readiness passed; parallel research approved.
 
-M1: In progress — M1.01-M1.04 implemented locally (102/102 Foundry tests passing); M1.04 approved at 98/100; M1.05 authorized.
+M1: In progress — M1.01-M1.05 implemented locally. M1.04 approved at 98/100. M1.05 pre-comment-correction regression: 180/180 passed. Final review pending.
 M2-M6: Pending.
 
 ## 5. Documentation Status
@@ -81,7 +81,8 @@ Research source verification remains outstanding.
 
 - Registry, custody and atomic reservations implemented locally.
 - Milestone settlement implemented and locally tested.
-- Cancellation and reconsideration remain pending M1.05.
+- Cancellation and bounded reconsideration implemented and locally tested; autonomous Reactive execution pending M2.
+- Full stateful financial invariant verification pending M1.06.
 - No verified USDC settlement.
 - No production application Reactive contracts.
 - No completed application frontend.
@@ -110,8 +111,9 @@ Pact currently retains its original minimal ABI.
 
 ## 8. Next Authorized Actions
 
-- Complete M1.04 independent review and owner approval.
-- Do not begin M1.05 until M1.04 is approved.
+- Complete M1.05 documentation reconciliation, final regression and owner approval.
+- Do not begin M1.06 until M1.05 is approved.
+- Complete M1.06 and M1.07 before M2.
 - Continue external research in parallel.
 - Preserve all genuine research feedback.
 - Correct Python test portability.

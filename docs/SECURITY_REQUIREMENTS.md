@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Milestone: M0.16F
-Status: Security requirements defined
+Status: M1.05 approved; stateful invariant verification pending
 
 ## 1. Security Model
 
@@ -206,14 +206,15 @@ Record remaining limitations honestly.
 
 30 Python AI and tool security tests previously passed.
 
-M1.02-M1.04 financial functionality is implemented
-and locally tested. The complete financial lifecycle
-and live integration remain unverified.
+M1.02-M1.05 financial functionality is implemented
+and locally tested. Full stateful invariant testing
+and genuine financial integration remain pending.
 
 Full financial security verification is pending.
 
 M1 local development is authorized.
-M1.05 requires final M1.04 approval.
+M1.04 and M1.05 are approved.
+M1.06 is authorized.
 
 ## 10. M1.04 Settlement Security Verification
 
@@ -235,7 +236,8 @@ commitment approval origin.
 
 This is a mandatory M2 acceptance gate.
 
-Cancellation security remains pending M1.05.
+At the M1.04 checkpoint, cancellation security was pending M1.05.
+See Section 13 for subsequent local verification.
 Stateful invariant verification remains pending M1.06.
 Live financial settlement remains unverified.
 
@@ -279,11 +281,15 @@ security or complete product acceptance.
 
 ## 12. Final Settlement Authorization Verification
 
-AUTH-001 through AUTH-007:
+Treasury-side settlement authorization:
 Implemented and locally verified.
 
-AUTH-008:
+End-to-end remote instruction authentication:
 Mandatory M2 integration acceptance gate.
+
+Previously undefined AUTH-001 through AUTH-008 labels
+are retired. Existing SEC and PAY requirement identifiers
+remain authoritative.
 
 Nine additional authorization tests passed.
 Final settlement suite: 25/25.
@@ -297,5 +303,69 @@ The M104-01 treasury-side correction is complete.
 End-to-end remote instruction authentication remains open.
 
 Live financial security is not established by local tests.
+
+## 13. M1.05 Cancellation and Reconsideration Security
+
+Implemented and locally tested:
+
+- Authorized local and gateway cancellation.
+- Canonical commitment identity validation.
+- Cancellation-before-approval tombstones.
+- Duplicate cancellation idempotency.
+- Preservation of previously settled payments.
+- Release of unpaid reservations only.
+- Prevention of cancelled commitment restoration.
+- Cross-organization isolation.
+- Persistent bounded reconsideration.
+- Revoked origin exclusion.
+- Custody deficit protection.
+- Active-pass queue mutation safety.
+- Liquidity version preservation.
+- Dynamic financial journey repeatability.
+
+Local regression before source comment corrections:
+
+- 180/180 Foundry tests passed.
+- Eight test suites.
+- 78 cancellation and reconsideration tests.
+- Zero failed or skipped tests.
+- Treasury runtime: 18,692 bytes.
+- Runtime capacity remaining: 5,884 bytes.
+- Treasury initcode: 19,517 bytes.
+
+Historical regression results in earlier sections
+remain unchanged.
+
+## 14. Remaining Mandatory Security Gates
+
+M1.06:
+
+- Stateful financial invariant verification.
+- Adversarial sequences across financial operations.
+- Aggregate and per-organization conservation checks.
+
+M1.07:
+
+- Final financial engine audit.
+- Requirement and evidence reconciliation.
+- Project owner approval.
+
+M2:
+
+- Actual remote instruction source authentication.
+- Action-specific governance authority.
+- Callback proxy and Reactive identity authentication.
+- Canonical execution identity and payload binding.
+- Instruction-level replay and conflict protection.
+- Bounded failure and continuation recovery.
+- Recovery of pending liquidity opportunities.
+- Actual callback gas measurement.
+- Genuine unattended USDC financial execution.
+
+The treasury's liquidity version protection does not
+replace gateway instruction-level replay protection.
+
+Local tests do not establish live financial security
+or complete product acceptance.
 
 END OF SECURITY REQUIREMENTS

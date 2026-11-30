@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Milestone: M0.16D
-Status: Requirements defined; implementation pending
+Status: M1.05 implemented locally; full product acceptance pending
 
 ## 1. Priority Definitions
 
@@ -174,15 +174,71 @@ No full DAO framework replacement.
 
 ## 7. Implementation Status
 
-All requirements are currently specifications.
+Updated: 2026-11-30.
+
+### Implemented and locally tested
+
+- FR-001: Organization registry and permission isolation.
+- FR-002: Treasury deposit and custody logic.
+- FR-003: Per-organization and aggregate accounting.
+- FR-007: Atomic reservations.
+- FR-008: Approved-unfunded commitment handling.
+- FR-011: Partial settlement accounting.
+- FR-012: Cancellation and unpaid reservation release.
+
+### Partially implemented
+
+- FR-005: Treasury-side authorization implemented;
+  complete governance origin integration pending.
+- FR-010: Settlement engine implemented;
+  genuine authenticated USDC execution pending.
+- FR-013: Treasury-side replay protection implemented;
+  gateway instruction-level replay protection pending.
+- FR-016: Bounded reconsideration implemented;
+  genuine autonomous Reactive execution pending.
+- FR-019: Isolated organization onboarding and dynamic
+  financial journeys tested locally;
+  independent end-to-end judge journeys pending.
+
+### Application implementation and acceptance pending
+
+- FR-004: Genuine AI financial evaluation.
+- FR-006: Multi-chain governance application integration.
+- FR-009: Reactive financial coordination.
+- FR-014: Unattended financial execution.
+- FR-015: Execution monitoring.
+- FR-017: End-to-end bounded failure recovery.
+- FR-018: Alternative AI provider.
+- FR-020: Public responsive application.
+
+### Financial acceptance boundary
+
+The signature financial journey has passed locally
+using test fixtures and direct treasury calls.
+
+AT-001 through AT-007 remain subject to genuine
+testnet acceptance, including unattended Reactive
+execution and automatic reconsideration.
+
+Local fixtures are not production data.
 
 Existing integration probes establish technical
 feasibility, not completed financial functionality.
 
-No financial requirement may be marked passed
-solely because a related probe succeeded.
+No financial requirement may be marked fully accepted
+solely because a related probe or local test succeeded.
 
-M1 remains blocked until final M0 approval.
+### Current milestone gate
+
+M1.04 is approved.
+M1.05 implementation and local regression are complete.
+M1.05 final review passed and owner approval recorded.
+
+M1.06 requires M1.05 approval.
+M2 requires M1.07 approval.
+
+All original requirement priorities, acceptance tests
+and product generalization requirements remain mandatory.
 
 ## Mandatory Product Generalization and Repeatability
 

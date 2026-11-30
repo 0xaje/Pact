@@ -274,9 +274,11 @@ the competition deadline.
 - Public release security review.
 
 M1 local development is authorized.
-M1.04 implementation and local regression completed.
-M1.04 final review and owner approval remain pending.
-M1.05 remains blocked until that approval.
+M1.04 approved at 98/100.
+M1.05 implementation and local regression completed.
+M1.05 final documentation review and owner approval remain pending.
+M1.06 remains blocked until M1.05 approval.
+M2 remains blocked until M1.07 final approval.
 
 The historical M0 repository and technical readiness gates
 have passed within their defined scope. Outstanding research,

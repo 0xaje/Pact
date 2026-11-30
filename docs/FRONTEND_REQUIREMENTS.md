@@ -222,6 +222,7 @@ The approved visual direction is documented.
 Individual screen approvals and reference
 asset availability require verification.
 
-M1 remains blocked until final M0 approval.
+M1.05 approved. M1.06 local development is authorized.
+Frontend implementation remains scheduled for M4.
 
 END OF FRONTEND REQUIREMENTS

@@ -10,9 +10,11 @@ import {
 } from "../interfaces/IPactOrganizationRegistry.sol";
 
 /// @title PactTreasury
-/// @notice Authoritative Base Sepolia USDC custody, per-organization accounting, and atomic reservations and milestone settlement (M1.02-M1.04).
+/// @notice Authoritative Base Sepolia USDC custody, isolated accounting, atomic reservations, settlement, cancellation and bounded reconsideration (M1.02-M1.05).
 contract PactTreasury {
     using SafeERC20Minimal for IERC20Minimal;
+
+    uint256 public constant MAX_RECONSIDER_SCAN = 25;
 
     uint256 public constant BASE_SEPOLIA = 84532;
     uint256 public constant ETHEREUM_SEPOLIA = 11155111;
@@ -63,6 +65,7 @@ contract PactTreasury {
         bytes32 prev;
         bytes32 next;
         bool queued;
+        uint256 sequence;
     }
 
     struct ReconsiderationState {
@@ -71,6 +74,11 @@ contract PactTreasury {
         bytes32 scanCursor;
         uint256 remainingInPass;
         uint256 count;
+        uint256 lastSequence;
+        uint256 passEndSequence;
+        uint256 liquidityVersion;
+        uint256 passLiquidityVersion;
+        uint256 completedLiquidityVersion;
     }
 
     IERC20Minimal public immutable usdc;
@@ -126,6 +134,25 @@ contract PactTreasury {
     );
     error ReentrancyGuardReentrantCall();
     error CustodyDeficit(uint256 recorded, uint256 actual);
+    error UnauthorizedCancellationCaller(
+        bytes32 orgId,
+        address caller
+    );
+    error UnauthorizedReconsiderationCaller(
+        bytes32 orgId,
+        address caller
+    );
+
+    error UnauthorizedReconsiderationGateway(address caller);
+    error GatewayMustUseRemoteReconsideration();
+
+    error InvalidReconsiderationScanLimit(
+        uint256 requested,
+        uint256 maximum
+    );
+
+    error UnauthorizedCancellationGateway(address caller);
+    error GatewayMustUseRemoteCancellation();
     error UnauthorizedSettlementGateway(address caller);
     error GatewayMustUseRemoteSettlement();
     error CommitmentNotFound();
@@ -135,6 +162,56 @@ contract PactTreasury {
     error InvalidBeneficiary();
     error ConflictingMilestone(bytes32 milestoneId);
     error ExceedsOutstanding(uint256 requested, uint256 outstanding);
+
+    event CommitmentCancelled(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId,
+        uint256 paidAmount,
+        uint256 releasedAmount,
+        bool wasFunded
+    );
+
+    event CancellationTombstoneRecorded(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId
+    );
+
+    event DuplicateCancellationIgnored(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId
+    );
+
+    event LateApprovalRejected(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId
+    );
+
+    event LiquidityAvailable(
+        bytes32 indexed orgId,
+        uint256 available
+    );
+
+    event CommitmentReconsideredAndFunded(
+        bytes32 indexed orgId,
+        bytes32 indexed commitmentId,
+        uint256 amount,
+        uint256 newOrgReserved,
+        uint256 newOrgAvailable
+    );
+
+    event ReconsiderationBatchProcessed(
+        bytes32 indexed orgId,
+        uint256 scanned,
+        uint256 funded,
+        uint256 remainingInPass,
+        bool continuationRequired
+    );
+
+    event ReconsiderationContinuationRequired(
+        bytes32 indexed orgId,
+        uint256 remainingInPass,
+        uint256 liquidityVersion
+    );
 
     event MilestoneSettled(
         bytes32 indexed orgId,
@@ -292,6 +369,8 @@ contract PactTreasury {
             acct.balance,
             globalBalance
         );
+
+        _notifyLiquidityAvailable(orgId);
     }
 
     /// @notice Withdraws unreserved USDC from `orgId` to `recipient`. Restricted to `orgId`'s TREASURY_MANAGER.
@@ -439,6 +518,17 @@ contract PactTreasury {
         }
 
         Commitment storage existing = _commitments[orgId][commitmentId];
+
+        // A cancellation-before-approval tombstone has no
+        // original amount or beneficiary. It must never fund.
+        if (
+            existing.status == CommitmentStatus.CANCELLED &&
+            existing.originalAmount == 0
+        ) {
+            emit LateApprovalRejected(orgId, commitmentId);
+            return uint8(CommitmentStatus.CANCELLED);
+        }
+
         if (existing.status != CommitmentStatus.NONE) {
             if (
                 existing.originChainId == originChainId &&
@@ -524,9 +614,8 @@ contract PactTreasury {
     }
 
 
-    /// @notice Settles an authorized milestone against a funded commitment.
-    /// @dev Local verifiers and the Reactive gateway share replay protection.
-    /// @notice Settle a milestone through an authorized local verifier.
+    /// @notice Settles a milestone through an authorized local verifier.
+    /// @dev Local and remote settlement share the same financial engine and replay protection.
     function settleMilestone(
         bytes32 orgId,
         bytes32 commitmentId,
@@ -738,6 +827,661 @@ contract PactTreasury {
         return uint8(c.status);
     }
 
+    /// @dev Local cancellation authority is isolated per organization.
+    /// The Reactive gateway cannot use this local authorization path.
+    /// @notice Cancel a commitment using local organization authority.
+    function cancelCommitment(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 originChainId,
+        address originContract,
+        bytes32 proposalRef
+    ) external nonReentrant returns (uint8) {
+        _authorizeLocalCancellation(orgId);
+
+        return _cancelCommitment(
+            orgId,
+            commitmentId,
+            originChainId,
+            originContract,
+            proposalRef
+        );
+    }
+
+    /// @notice Cancel through the authenticated Reactive gateway.
+    /// @dev M2 must authenticate the actual instruction and authority.
+    function cancelRemoteCommitment(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 originChainId,
+        address originContract,
+        bytes32 proposalRef,
+        uint256 sourceChainId,
+        address sourceContract
+    ) external nonReentrant returns (uint8) {
+        _authorizeRemoteCancellation(
+            orgId,
+            sourceChainId,
+            sourceContract
+        );
+
+        return _cancelCommitment(
+            orgId,
+            commitmentId,
+            originChainId,
+            originContract,
+            proposalRef
+        );
+    }
+
+    function _cancelCommitment(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 originChainId,
+        address originContract,
+        bytes32 proposalRef
+    ) internal returns (uint8) {
+        _validateCancellationIdentity(
+            orgId,
+            commitmentId,
+            originChainId,
+            originContract,
+            proposalRef
+        );
+
+        Commitment storage c =
+            _commitments[orgId][commitmentId];
+
+        if (c.status == CommitmentStatus.NONE) {
+            if (
+                !registry.isAuthorizedOrigin(
+                    orgId,
+                    originChainId,
+                    originContract
+                )
+            ) {
+                revert UnauthorizedOrigin(
+                    orgId,
+                    originChainId,
+                    originContract
+                );
+            }
+
+            c.commitmentId = commitmentId;
+            c.orgId = orgId;
+            c.originChainId = originChainId;
+            c.originContract = originContract;
+            c.proposalRef = proposalRef;
+            c.status = CommitmentStatus.CANCELLED;
+            c.createdAt = uint64(block.timestamp);
+            c.updatedAt = uint64(block.timestamp);
+
+            emit CancellationTombstoneRecorded(
+                orgId,
+                commitmentId
+            );
+
+            return uint8(CommitmentStatus.CANCELLED);
+        }
+
+        if (c.status == CommitmentStatus.CANCELLED) {
+            emit DuplicateCancellationIgnored(
+                orgId,
+                commitmentId
+            );
+
+            return uint8(c.status);
+        }
+
+        if (c.status == CommitmentStatus.COMPLETED) {
+            revert CommitmentAlreadyFinalized();
+        }
+
+        OrgAccounting storage acct =
+            _orgAccounting[orgId];
+
+        uint256 released;
+
+        if (c.status == CommitmentStatus.APPROVED_UNFUNDED) {
+            _unlinkUnfunded(orgId, commitmentId);
+        } else {
+            released =
+                c.originalAmount -
+                c.paidAmount -
+                c.releasedAmount;
+
+            acct.reserved -= released;
+            globalReserved -= released;
+
+            acct.totalReleased += released;
+            c.releasedAmount += released;
+        }
+
+        c.status = CommitmentStatus.CANCELLED;
+        c.updatedAt = uint64(block.timestamp);
+
+        emit CommitmentCancelled(
+            orgId,
+            commitmentId,
+            c.paidAmount,
+            released,
+            c.wasFunded
+        );
+
+        if (
+            released > 0 &&
+            _reconsiderationState[orgId].count > 0
+        ) {
+            _notifyLiquidityAvailable(orgId);
+        }
+
+        return uint8(c.status);
+    }
+
+    function _authorizeLocalCancellation(
+        bytes32 orgId
+    ) internal view {
+        if (msg.sender == reactiveGateway) {
+            revert GatewayMustUseRemoteCancellation();
+        }
+
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        bool isAdmin = registry.checkRole(
+            orgId,
+            msg.sender,
+            IPactOrganizationRegistry.OrgRole.ORG_ADMIN
+        );
+
+        if (isAdmin) {
+            return;
+        }
+
+        bool isExecutor = registry.checkRole(
+            orgId,
+            msg.sender,
+            IPactOrganizationRegistry.OrgRole.GOVERNANCE_EXECUTOR
+        );
+
+        if (
+            !isExecutor ||
+            !registry.isAuthorizedOrigin(
+                orgId,
+                BASE_SEPOLIA,
+                msg.sender
+            )
+        ) {
+            revert UnauthorizedCancellationCaller(
+                orgId,
+                msg.sender
+            );
+        }
+    }
+
+    /// @dev M2 must authenticate the actual cancellation instruction
+    /// and its action-specific authority before forwarding it.
+    function _authorizeRemoteCancellation(
+        bytes32 orgId,
+        uint256 sourceChainId,
+        address sourceContract
+    ) internal view {
+        if (
+            reactiveGateway == address(0) ||
+            msg.sender != reactiveGateway
+        ) {
+            revert UnauthorizedCancellationGateway(msg.sender);
+        }
+
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        if (
+            sourceChainId != BASE_SEPOLIA &&
+            sourceChainId != ETHEREUM_SEPOLIA &&
+            sourceChainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(sourceChainId);
+        }
+
+        if (
+            !registry.isAuthorizedOrigin(
+                orgId,
+                sourceChainId,
+                sourceContract
+            )
+        ) {
+            revert UnauthorizedOrigin(
+                orgId,
+                sourceChainId,
+                sourceContract
+            );
+        }
+    }
+
+    /// @dev Validate the original proposal identity independently
+    /// of the source issuing the cancellation instruction.
+    function _validateCancellationIdentity(
+        bytes32 orgId,
+        bytes32 commitmentId,
+        uint256 originChainId,
+        address originContract,
+        bytes32 proposalRef
+    ) internal pure {
+        if (
+            originChainId != BASE_SEPOLIA &&
+            originChainId != ETHEREUM_SEPOLIA &&
+            originChainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(originChainId);
+        }
+
+        if (originContract == address(0)) {
+            revert InvalidAddress();
+        }
+
+        if (proposalRef == bytes32(0)) {
+            revert InvalidProposalRef();
+        }
+
+        if (
+            commitmentId != computeCommitmentId(
+                originChainId,
+                originContract,
+                orgId,
+                proposalRef
+            )
+        ) {
+            revert InvalidCommitmentId();
+        }
+    }
+
+    /// @notice Authorized local reconsideration and recovery.
+    function reconsiderCommitments(
+        bytes32 orgId,
+        uint256 maxScan
+    ) external nonReentrant returns (
+        uint256 scanned,
+        uint256 funded,
+        bool continuationRequired
+    ) {
+        _authorizeLocalReconsideration(orgId);
+        _validateReconsiderationScanLimit(maxScan);
+
+        return _reconsiderCommitments(orgId, maxScan);
+    }
+
+    /// @notice Reconsideration through the configured Reactive gateway.
+    /// @dev M2 must authenticate the originating instruction.
+    function reconsiderRemoteCommitments(
+        bytes32 orgId,
+        uint256 maxScan
+    ) external nonReentrant returns (
+        uint256 scanned,
+        uint256 funded,
+        bool continuationRequired
+    ) {
+        _authorizeRemoteReconsideration(orgId);
+        _validateReconsiderationScanLimit(maxScan);
+
+        _requireSolventCustody();
+
+        ReconsiderationState storage state =
+            _reconsiderationState[orgId];
+
+        if (
+            state.remainingInPass == 0 &&
+            state.liquidityVersion <=
+                state.completedLiquidityVersion
+        ) {
+            return (0, 0, false);
+        }
+
+        return _reconsiderCommitments(orgId, maxScan);
+    }
+
+    function _reconsiderCommitments(
+        bytes32 orgId,
+        uint256 maxScan
+    ) internal returns (
+        uint256 scanned,
+        uint256 funded,
+        bool continuationRequired
+    ) {
+        _requireSolventCustody();
+
+        ReconsiderationState storage state =
+            _reconsiderationState[orgId];
+
+        OrgAccounting storage acct =
+            _orgAccounting[orgId];
+
+        if (
+            state.count == 0 ||
+            acct.balance == acct.reserved
+        ) {
+            _finishReconsiderationPass(orgId);
+        } else if (state.remainingInPass == 0) {
+            state.scanCursor = state.head;
+            state.remainingInPass = state.count;
+            state.passEndSequence = state.lastSequence;
+            state.passLiquidityVersion =
+                state.liquidityVersion;
+        }
+
+        while (
+            scanned < maxScan &&
+            state.remainingInPass > 0 &&
+            acct.balance > acct.reserved
+        ) {
+            bytes32 id = state.scanCursor;
+
+            UnfundedNode storage node =
+                _unfundedNodes[orgId][id];
+
+            Commitment storage c =
+                _commitments[orgId][id];
+
+            assert(id != bytes32(0));
+            assert(node.queued);
+            assert(node.sequence <= state.passEndSequence);
+            assert(
+                c.status ==
+                CommitmentStatus.APPROVED_UNFUNDED
+            );
+
+            scanned += 1;
+
+            bool eligible =
+                registry.isAuthorizedOrigin(
+                    orgId,
+                    c.originChainId,
+                    c.originContract
+                ) &&
+                c.originalAmount <=
+                    acct.balance - acct.reserved;
+
+            if (eligible) {
+                _fundReconsideredCommitment(orgId, id);
+
+                funded += 1;
+
+                // Unlink owns the cursor advancement
+                // and remaining-count decrement.
+            } else {
+                state.scanCursor = node.next;
+                state.remainingInPass -= 1;
+            }
+        }
+
+        if (
+            state.remainingInPass == 0 ||
+            state.count == 0 ||
+            acct.balance == acct.reserved
+        ) {
+            _finishReconsiderationPass(orgId);
+        }
+
+        continuationRequired =
+            state.count > 0 &&
+            acct.balance > acct.reserved &&
+            (
+                state.remainingInPass > 0 ||
+                state.liquidityVersion >
+                    state.completedLiquidityVersion
+            );
+
+        _requireSolventCustody();
+
+        emit ReconsiderationBatchProcessed(
+            orgId,
+            scanned,
+            funded,
+            state.remainingInPass,
+            continuationRequired
+        );
+
+        if (continuationRequired) {
+            emit ReconsiderationContinuationRequired(
+                orgId,
+                state.remainingInPass,
+                state.liquidityVersion
+            );
+        }
+    }
+
+    function _fundReconsideredCommitment(
+        bytes32 orgId,
+        bytes32 commitmentId
+    ) internal {
+        Commitment storage c =
+            _commitments[orgId][commitmentId];
+
+        OrgAccounting storage acct =
+            _orgAccounting[orgId];
+
+        uint256 amount = c.originalAmount;
+
+        assert(
+            c.status ==
+            CommitmentStatus.APPROVED_UNFUNDED
+        );
+
+        assert(!c.wasFunded);
+        assert(c.paidAmount == 0);
+        assert(c.releasedAmount == 0);
+        assert(amount > 0);
+        assert(amount <= acct.balance - acct.reserved);
+
+        acct.reserved += amount;
+        globalReserved += amount;
+
+        c.wasFunded = true;
+        c.status = CommitmentStatus.FUNDED;
+        c.updatedAt = uint64(block.timestamp);
+
+        _unlinkUnfunded(orgId, commitmentId);
+
+        emit CommitmentReconsideredAndFunded(
+            orgId,
+            commitmentId,
+            amount,
+            acct.reserved,
+            acct.balance - acct.reserved
+        );
+    }
+
+    function _finishReconsiderationPass(
+        bytes32 orgId
+    ) internal {
+        ReconsiderationState storage state =
+            _reconsiderationState[orgId];
+
+        OrgAccounting storage acct =
+            _orgAccounting[orgId];
+
+        if (
+            state.count == 0 ||
+            acct.balance == acct.reserved
+        ) {
+            state.completedLiquidityVersion =
+                state.liquidityVersion;
+        } else if (
+            state.passLiquidityVersion >
+            state.completedLiquidityVersion
+        ) {
+            state.completedLiquidityVersion =
+                state.passLiquidityVersion;
+        }
+
+        state.remainingInPass = 0;
+        state.passEndSequence = 0;
+        state.passLiquidityVersion = 0;
+        state.scanCursor = state.head;
+    }
+
+    function _authorizeLocalReconsideration(
+        bytes32 orgId
+    ) internal view {
+        if (msg.sender == reactiveGateway) {
+            revert GatewayMustUseRemoteReconsideration();
+        }
+
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        bool isAdmin = registry.checkRole(
+            orgId,
+            msg.sender,
+            IPactOrganizationRegistry.OrgRole.ORG_ADMIN
+        );
+
+        bool isManager = registry.checkRole(
+            orgId,
+            msg.sender,
+            IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+        );
+
+        bool isExecutor =
+            registry.checkRole(
+                orgId,
+                msg.sender,
+                IPactOrganizationRegistry.OrgRole.GOVERNANCE_EXECUTOR
+            ) &&
+            registry.isAuthorizedOrigin(
+                orgId,
+                BASE_SEPOLIA,
+                msg.sender
+            );
+
+        if (!isAdmin && !isManager && !isExecutor) {
+            revert UnauthorizedReconsiderationCaller(
+                orgId,
+                msg.sender
+            );
+        }
+    }
+
+    function _authorizeRemoteReconsideration(
+        bytes32 orgId
+    ) internal view {
+        if (
+            reactiveGateway == address(0) ||
+            msg.sender != reactiveGateway
+        ) {
+            revert UnauthorizedReconsiderationGateway(
+                msg.sender
+            );
+        }
+
+        if (!registry.isActiveOrg(orgId)) {
+            revert OrganizationNotActive(orgId);
+        }
+    }
+
+    function _validateReconsiderationScanLimit(
+        uint256 maxScan
+    ) internal pure {
+        if (
+            maxScan == 0 ||
+            maxScan > MAX_RECONSIDER_SCAN
+        ) {
+            revert InvalidReconsiderationScanLimit(
+                maxScan,
+                MAX_RECONSIDER_SCAN
+            );
+        }
+    }
+
+    /// @dev Records a new liquidity opportunity for queued commitments.
+    /// Does not reserve funds or execute reconsideration itself.
+    function _notifyLiquidityAvailable(bytes32 orgId) internal {
+        ReconsiderationState storage state =
+            _reconsiderationState[orgId];
+
+        if (state.count == 0) {
+            return;
+        }
+
+        OrgAccounting storage acct = _orgAccounting[orgId];
+        uint256 available = acct.balance - acct.reserved;
+
+        if (available == 0) {
+            return;
+        }
+
+        state.liquidityVersion += 1;
+
+        emit LiquidityAvailable(orgId, available);
+    }
+
+    /// @dev Constant-time removal preserving queue order,
+    /// active-pass progress and unprocessed liquidity versions.
+    function _unlinkUnfunded(
+        bytes32 orgId,
+        bytes32 commitmentId
+    ) internal {
+        UnfundedNode storage node =
+            _unfundedNodes[orgId][commitmentId];
+
+        if (!node.queued) {
+            return;
+        }
+
+        ReconsiderationState storage state =
+            _reconsiderationState[orgId];
+
+        bytes32 prev = node.prev;
+        bytes32 next = node.next;
+
+        if (prev == bytes32(0)) {
+            state.head = next;
+        } else {
+            _unfundedNodes[orgId][prev].next = next;
+        }
+
+        if (next == bytes32(0)) {
+            state.tail = prev;
+        } else {
+            _unfundedNodes[orgId][next].prev = prev;
+        }
+
+        // Determine whether this node belongs to the
+        // unprocessed portion of the active pass.
+        bool pendingInPass =
+            state.remainingInPass > 0 &&
+            state.scanCursor != bytes32(0) &&
+            node.sequence >=
+                _unfundedNodes[orgId][state.scanCursor].sequence &&
+            node.sequence <= state.passEndSequence;
+
+        if (pendingInPass) {
+            state.remainingInPass -= 1;
+        }
+
+        if (state.scanCursor == commitmentId) {
+            state.scanCursor = next;
+        }
+
+        delete _unfundedNodes[orgId][commitmentId];
+
+        state.count -= 1;
+
+        if (state.count == 0) {
+            state.head = bytes32(0);
+            state.tail = bytes32(0);
+
+            _finishReconsiderationPass(orgId);
+        } else if (state.remainingInPass == 0) {
+            // Finalize cursor and liquidity metadata together.
+            // Preserve any newer, unprocessed liquidity version.
+            _finishReconsiderationPass(orgId);
+        }
+    }
+
     function _transferExact(
         address recipient,
         uint256 amount
@@ -810,6 +1554,9 @@ contract PactTreasury {
         node.queued = true;
         node.prev = state.tail;
         node.next = bytes32(0);
+
+        state.lastSequence += 1;
+        node.sequence = state.lastSequence;
 
         if (state.tail != bytes32(0)) {
             _unfundedNodes[orgId][state.tail].next = commitmentId;
@@ -892,7 +1639,8 @@ contract PactTreasury {
             : 0;
     }
 
-    /// @notice Returns the FIFO reconsideration queue state for `orgId`.
+    /// @notice Returns the ordered reconsideration queue state for `orgId`.
+    /// @dev Scans in insertion order but may skip ineligible or unaffordable commitments.
     function getReconsiderationState(
         bytes32 orgId
     ) external view returns (ReconsiderationState memory) {

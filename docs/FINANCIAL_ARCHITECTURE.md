@@ -1,9 +1,9 @@
 # Pact — Financial Contract Architecture (M1.01)
 
-Version: 1.4 (M1.04 Settlement Implementation)
-Date: 2026-11-29  
+Version: 1.5 (M1.05 Cancellation and Reconsideration)
+Date: 2026-11-30
 Milestone: M1.01 — Financial Contract Architecture (Entry Conditions Resolved)  
-Status: M1.04 local regression passed; final review pending
+Status: M1.05 implemented and locally tested; final review pending
 Network Scope: Base Sepolia (`84532`), Ethereum Sepolia (`11155111`), Unichain Sepolia (`1301`), Reactive Lasna (`5318007`)
 
 ---
@@ -13,7 +13,7 @@ Network Scope: Base Sepolia (`84532`), Ethereum Sepolia (`11155111`), Unichain S
 This document defines the smart contract architecture for Pact's financial commitment engine (M1) and its integration boundaries with multi-chain governance, Reactive Omni callbacks (M2), and off-chain AI evaluation (M3).
 
 ### Critical Distinction: Architecture vs. Implemented/Tested Functionality
-- **This document defines the financial architecture and implementation boundaries.** `PactOrganizationRegistry` and the custody, reservation and settlement portions of `PactTreasury` are implemented and locally tested. Governance origin integration and the remaining financial lifecycle are pending.
+- **This document defines the financial architecture and implementation boundaries.** `PactOrganizationRegistry` and the custody, reservation and settlement portions of `PactTreasury` are implemented and locally tested. Cancellation and bounded reconsideration are also implemented and locally tested. Stateful invariant verification and live governance integration remain pending.
 - The **37 passing Foundry probe tests** from M0 (`PactOriginProbeTest`, `PactReactiveProbeTest`, `PactDestinationProbeTest`) verify only the M0 integration probes. **They do NOT prove financial invariants (`INV-001`–`INV-010`), USDC custody, organization isolation, replay protection on financial settlements, or M1/M2 security.**
 - Actual financial verification requires M1.02–M1.06 unit, fuzz, and stateful invariant tests, followed by live Base Sepolia / multi-chain testnet execution in M2 and M5.
 
@@ -176,6 +176,7 @@ struct UnfundedNode {
     bytes32 prev;
     bytes32 next;
     bool queued;
+    uint256 sequence;
 }
 
 struct ReconsiderationState {
@@ -184,21 +185,26 @@ struct ReconsiderationState {
     bytes32 scanCursor;    // Persistent cursor across bounded batches
     uint256 remainingInPass;
     uint256 count;
+    uint256 lastSequence;
+    uint256 passEndSequence;
+    uint256 liquidityVersion;
+    uint256 passLiquidityVersion;
+    uint256 completedLiquidityVersion;
 }
 ```
 
 #### Aggregate & Per-Org Storage
-- `IERC20 public immutable usdc;` (`0x036CbD53842c5426634e7929541eC2318f3dCF7e` on Base Sepolia)
+- `IERC20Minimal public immutable usdc;` (`0x036CbD53842c5426634e7929541eC2318f3dCF7e` on Base Sepolia)
 - `IPactOrganizationRegistry public immutable registry;`
 - `address public immutable protocolAdmin;` (set at deployment; distinct from per-org `ORG_ADMIN`s)
 - `address public reactiveGateway;` (`PactDestinationReceiver`; **one-time initialization** by `protocolAdmin` when `reactiveGateway == address(0)` — requires `gateway.code.length > 0` and pre-initialization deployment verification on Base Sepolia; cannot be replaced once configured, preventing unauthorized gateway substitution)
 - `uint256 public globalBalance;` — sum of `orgAccounting[orgId].balance` across all organizations.
 - `uint256 public globalReserved;` — sum of `orgAccounting[orgId].reserved` across all organizations (`INV-009`).
-- `mapping(bytes32 orgId => OrgAccounting) public orgAccounting;`
-- `mapping(bytes32 orgId => mapping(bytes32 commitmentId => Commitment)) public commitments;`
-- `mapping(bytes32 orgId => mapping(bytes32 commitmentId => mapping(bytes32 milestoneId => MilestoneRecord))) public milestones;`
-- `mapping(bytes32 orgId => ReconsiderationState) public reconsiderationState;`
-- `mapping(bytes32 orgId => mapping(bytes32 commitmentId => UnfundedNode)) private unfundedNodes;`
+- `mapping(bytes32 => OrgAccounting) private _orgAccounting;`
+- `mapping(bytes32 => mapping(bytes32 => Commitment)) private _commitments;`
+- `mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => MilestoneRecord))) private _milestones;`
+- `mapping(bytes32 => ReconsiderationState) private _reconsiderationState;`
+- `mapping(bytes32 => mapping(bytes32 => UnfundedNode)) private _unfundedNodes;`
 
 ---
 
@@ -254,10 +260,13 @@ Every authenticated financial instruction (local governance or M2 Reactive callb
    - If `completed && existing.payloadHash != payloadHash`: revert `ConflictingExecution(executionId)`.
 2. **Delayed & Revoked-Origin Instructions:**
    - `registry.isAuthorizedOrigin(orgId, originChainId, originContract)` is evaluated at **execution time** on Base Sepolia. If an origin emitter was deactivated (`active == false`) before a delayed cross-chain callback arrives, the callback reverts (`UnauthorizedOrigin`).
-   - Existing funded commitments remain settleable by an authorized local `MILESTONE_VERIFIER` while the organization is active. Cancellation authorization remains subject to M1.05 implementation.
+   - Existing funded commitments remain settleable by an authorized local `MILESTONE_VERIFIER` while the organization is active. Authorized local administrators can cancel existing commitments after origin revocation. Remote cancellation requires a currently authorized instruction source.
 3. **Cross-Chain Ordering & Cancellation-Before-Approval Handling:**
-   - If `cancelCommitment(orgId, commitmentId)` arrives *before* `approveCommitment` (cross-chain race where `status == NONE`), `PactTreasury` records a terminal `CANCELLED` tombstone (`wasFunded = false`, `paidAmount = 0`, `releasedAmount = 0`).
-   - If the delayed `approveCommitment` subsequently arrives for that `commitmentId`, it observes `status == CANCELLED` and rejects/ignores funding (`LateApprovalRejected`), preventing out-of-order funding of a cancelled commitment.
+   - If `cancelCommitment(orgId, commitmentId, originChainId, originContract, proposalRef)` arrives *before* `approveCommitment` (cross-chain race where `status == NONE`), `PactTreasury` records a terminal `CANCELLED` tombstone (`wasFunded = false`, `paidAmount = 0`, `releasedAmount = 0`).
+   - Creating a cancellation tombstone requires a valid canonical commitment identity and an authorized original origin.
+   - A subsequent valid approval against a pre-approval tombstone returns CANCELLED and emits LateApprovalRejected without reserving funds.
+   - Existing cancelled commitments retain their original approval data. Exact approval replays remain idempotent; conflicting approval data is rejected.
+   - Cancellation never reverses previously completed milestone payments.
 4. **Unified Replay Protection Across Direct & Reactive Paths:**
    - Local callers (`GOVERNANCE_EXECUTOR`, `MILESTONE_VERIFIER`, `ORG_ADMIN` authenticated via `registry.checkRole`) and `reactiveGateway` execute through the **same** `PactTreasury` commitment and milestone state checks.
    - `approveCommitment`: If `commitments[orgId][commitmentId].status != NONE`:
@@ -284,41 +293,126 @@ Every authenticated financial instruction (local governance or M2 Reactive callb
 |---|---|---|---|---|---|
 | `NONE` | `approveCommitment` | `amount > 0`, `recipient != 0`, `available >= amount` | `FUNDED` | `wasFunded = true`; `org.reserved += amount`; `globalReserved += amount` | Reverts on invalid params or unauthorized caller |
 | `NONE` | `approveCommitment` | `amount > 0`, `recipient != 0`, `available < amount` | `APPROVED_UNFUNDED` | `wasFunded = false`; `org.reserved` unchanged; enqueued in `unfundedNodes` | Reverts on invalid params or unauthorized caller |
-| `APPROVED_UNFUNDED` | `reconsiderCommitment` | `available >= originalAmount` | `FUNDED` | `wasFunded = true`; `org.reserved += originalAmount`; `globalReserved += originalAmount`; unlinked from queue | If `available < originalAmount`, returns `false` (no-op, stays queued) |
+| `APPROVED_UNFUNDED` | Bounded reconsideration | Authorized origin and sufficient available liquidity | `FUNDED` | `wasFunded = true`; `org.reserved += originalAmount`; `globalReserved += originalAmount`; unlinked from queue | Unaffordable or unauthorized-origin commitments remain queued; batch returns scanned count, funded count and continuation status |
 | `APPROVED_UNFUNDED` | `cancelCommitment` | Authorized caller | `CANCELLED` | `releasedAmount = 0`; `org.reserved` unchanged; unlinked from queue | Reverts if unauthorized |
 | `APPROVED_UNFUNDED` | `settleMilestone` | Any | *Reverts* | None | Reverts `CommitmentNotFunded()` |
 | `FUNDED` | `settleMilestone` | `0 < amount < originalAmount`, `recipient == commitment.recipient` | `PARTIALLY_PAID` | `paidAmount += amount`; `org.balance -= amount`; `org.reserved -= amount`; `globalBalance -= amount`; `globalReserved -= amount`; `org.totalPaid += amount`; `safeTransfer(recipient, amount)` | Reverts `ExceedsOutstanding()` if `amount > originalAmount`; reverts on transfer fail (`INV-007`) |
 | `FUNDED` | `settleMilestone` | `amount == originalAmount`, `recipient == commitment.recipient` | `COMPLETED` | Same as above; `outstanding == 0` | Same as above |
-| `FUNDED` | `cancelCommitment` | Authorized caller | `CANCELLED` | `releasedAmount = originalAmount`; `org.reserved -= originalAmount`; `globalReserved -= originalAmount`; `org.totalReleased += originalAmount`; emits `LiquidityAvailable` | Reverts if unauthorized |
+| `FUNDED` | `cancelCommitment` | Authorized caller | `CANCELLED` | `releasedAmount = originalAmount`; `org.reserved -= originalAmount`; `globalReserved -= originalAmount`; `org.totalReleased += originalAmount`; emits `LiquidityAvailable` when queued work and available liquidity exist | Reverts if unauthorized |
 | `PARTIALLY_PAID` | `settleMilestone` | `0 < amount < remaining` (`remaining = original - paid`) | `PARTIALLY_PAID` | `paidAmount += amount`; `org.balance -= amount`; `org.reserved -= amount`; `globalBalance -= amount`; `globalReserved -= amount`; `org.totalPaid += amount`; `safeTransfer` | Reverts `ExceedsOutstanding()` if `amount > remaining` |
 | `PARTIALLY_PAID` | `settleMilestone` | `amount == remaining` | `COMPLETED` | Same as above; `outstanding == 0` | Same as above |
-| `PARTIALLY_PAID` | `cancelCommitment` | Authorized caller | `CANCELLED` | `releasedAmount = remaining`; `org.reserved -= remaining`; `globalReserved -= remaining`; `org.totalReleased += remaining`; emits `LiquidityAvailable` | Reverts if unauthorized |
+| `PARTIALLY_PAID` | `cancelCommitment` | Authorized caller | `CANCELLED` | `releasedAmount = remaining`; `org.reserved -= remaining`; `globalReserved -= remaining`; `org.totalReleased += remaining`; emits `LiquidityAvailable` when queued work and available liquidity exist | Reverts if unauthorized |
 | `FUNDED` / `PARTIALLY_PAID` / `COMPLETED` | `approveCommitment` (same `commitmentId`) | Identical tuple | *Unchanged* | None; emits `DuplicateCommitmentIgnored` | Reverts `ConflictingCommitment()` if any field differs |
 | Any | `settleMilestone` (same `milestoneId`) | `settled == true` and identical `(recipient, amount)` | *Unchanged* | None; emits `DuplicateMilestoneIgnored` | Reverts `ConflictingMilestone()` if `(recipient, amount)` differs |
-| `COMPLETED` / `CANCELLED` | `settleMilestone` / `cancelCommitment` / `reconsiderCommitment` | Any (except duplicate settled milestone) | *Reverts* | None | Reverts `CommitmentAlreadyFinalized()` (`SEC-011`, `AT-013`) |
+| `CANCELLED` | Duplicate cancellation | Valid authorization and identity | Unchanged | No additional release | Idempotent return |
+| `COMPLETED` | Cancellation | Valid authorization | Reverts | None | Terminal protection |
+| `COMPLETED` / `CANCELLED` | New settlement | Not an existing exact milestone replay | Reverts | None | Terminal protection |
+| `CANCELLED` | Reconsideration | Terminal commitment | Unchanged | Not eligible for funding | Cannot restore cancelled commitment |
 
 ---
 
-## 8. Persistent, Bounded Unfunded Reconsideration Queue (`FR-016`, `AT-007`)
+## 8. Persistent, Bounded Unfunded Reconsideration Queue
 
-To prevent permanent skipping, starvation, duplicate queueing, gas DoS, and endless callback loops:
+Requirements: FR-016, AT-007.
 
-1. **Deterministic FIFO Doubly-Linked List:** `unfundedNodes[orgId][commitmentId]` stores `{prev, next, queued}` alongside `ReconsiderationState {head, tail, scanCursor, remainingInPass, count}`.
-   - **Duplicate Prevention:** Enqueueing checks `if (unfundedNodes[orgId][id].queued) return;` (never enqueued twice).
-   - **O(1) Unlinking:** When a commitment transitions to `FUNDED` or `CANCELLED`, it is unlinked in O(1) while preserving the exact FIFO order of all remaining commitments. If `scanCursor == id`, `scanCursor` advances to `next[id]`.
-2. **Bounded Full-Pass Progress Tracking & Zero-Funded Continuation:**
-   - `reconsiderEligibleCommitments(bytes32 orgId, uint256 maxScan)` enforces `0 < maxScan <= MAX_RECONSIDER_SCAN` (e.g., `20`).
-   - If `state.remainingInPass == 0` (start of a new pass), `state.remainingInPass = state.count` and `curr = state.head`. Otherwise, resumes from persistent `curr = state.scanCursor` (falling back to `state.head` if `curr` was unlinked).
-   - Iterates `steps = min(maxScan, state.remainingInPass)` nodes:
-     - If `available(orgId) >= commitment.originalAmount`: funds the commitment (`FUNDED`, `reserved += amount`), unlinks `curr`, increments `fundedCount`.
-     - If `available(orgId) < commitment.originalAmount`: leaves `curr` in the queue (never permanently skipped) and advances `curr = next[curr]`.
-     - Decrements `state.remainingInPass -= 1`.
-   - Persists `state.scanCursor = curr`.
-   - **Critical Guarantee:** Even if `fundedCount == 0` in a batch (e.g., the first 20 commitments are unaffordable while the 21st is affordable), `state.remainingInPass > 0` signals `hasMoreInPass = true`, allowing continuation to inspect the 21st commitment!
-3. **Explicit Termination Conditions & Anti-Loop Protection:**
-   - A pass **terminates** when `state.remainingInPass == 0` (every queued commitment visited once in this pass), `available(orgId) == 0`, or `state.count == 0`.
-   - `reconsiderEligibleCommitments` **never** emits `LiquidityAvailable`. Only `deposit()` and `cancelCommitment()` emit `LiquidityAvailable` (and only when `available > 0 && state.count > 0`).
-   - Continuation emits `ReconsiderationBatchProcessed(orgId, fundedCount, state.remainingInPass, hasMoreInPass)` **only** when `hasMoreInPass == true` (`state.remainingInPass > 0 && available(orgId) > 0`), guaranteeing finite bounded passes and zero infinite callback loops.
+### 8.1 Implemented treasury entry points
+
+- reconsiderCommitments(bytes32 orgId, uint256 maxScan)
+- reconsiderRemoteCommitments(bytes32 orgId, uint256 maxScan)
+
+Both use the same bounded financial engine.
+
+MAX_RECONSIDER_SCAN is 25.
+Valid batch limits are 1 through 25.
+This is a per-call limit, not a lifetime capacity limit.
+
+The local path requires an active organization and an authorized administrator, treasury manager or governance executor. A governance executor must also satisfy the registered local origin requirement.
+The remote path requires the configured gateway and an active organization.
+The gateway cannot bypass remote restrictions by using the local path.
+
+Actual remote instruction authentication remains an M2 requirement.
+
+### 8.2 Persistent queue and pass tracking
+
+The ordered doubly linked queue maintains:
+
+- Head and tail.
+- Persistent scan cursor.
+- Queue count.
+- Monotonically increasing node sequences.
+- Remaining nodes in the active pass.
+- Active pass sequence boundary.
+- Current, active-pass and completed liquidity versions.
+
+Funding and cancellation remove nodes in constant time.
+Removal preserves active-pass progress and pending liquidity versions.
+
+Newly appended commitments do not extend an existing pass indefinitely.
+
+### 8.3 Funding policy
+
+Commitments are inspected in insertion order.
+
+An unaffordable commitment does not block later affordable commitments.
+
+Funding requires:
+
+- Active organization.
+- Authorized original commitment origin.
+- Sufficient available liquidity.
+- Valid custody accounting.
+- Approved-unfunded commitment status.
+
+Successful funding reserves the full original commitment amount.
+No partial reservation is created.
+
+### 8.4 Continuation and termination
+
+A batch processes no more than maxScan nodes.
+
+A batch may require continuation even when it funds zero commitments.
+
+A pass ends when its remaining work is exhausted,
+the queue becomes empty, or available liquidity becomes zero.
+
+New liquidity received during an active pass remains
+eligible for a subsequent pass.
+
+The remote entry point prevents unnecessary restarts
+after the relevant liquidity version has been processed.
+
+This does not replace instruction-level replay protection.
+
+### 8.5 Implemented treasury event signatures
+
+- LiquidityAvailable(bytes32,uint256)
+- CommitmentReconsideredAndFunded(bytes32,bytes32,uint256,uint256,uint256)
+- ReconsiderationBatchProcessed(bytes32,uint256,uint256,uint256,bool)
+- ReconsiderationContinuationRequired(bytes32,uint256,uint256)
+
+The batch event reports scanned count, funded count,
+remaining pass work and whether continuation is required.
+
+The continuation event carries organization identity,
+remaining pass work and liquidity version.
+
+Liquidity notifications are conditional on available
+liquidity and outstanding queued commitments.
+
+### 8.6 Mandatory M2 integration boundaries
+
+- Authenticate the actual event source and action authority.
+- Verify callback proxy and Reactive contract identity.
+- Bind canonical instruction identity and payload.
+- Distinguish dispatch, execution, temporary failure and permanent rejection.
+- Recover interrupted or failed continuation callbacks.
+- Preserve newer liquidity opportunities during queue mutations.
+- Support safe recovery following origin reauthorization.
+- Measure actual callback gas consumption.
+- Prove unattended execution through genuine Reactive transactions.
+
+Treasury-side reconsideration is locally verified.
+Autonomous Reactive reconsideration is not yet verified.
 
 ---
 
@@ -342,15 +436,15 @@ To prevent permanent skipping, starvation, duplicate queueing, gas DoS, and endl
 | `FR-007`, `FR-008` | Atomic reservations & overcommitment | `available >= amount` -> `FUNDED`, else `APPROVED_UNFUNDED` (`0` reserved) | Implemented and locally tested (M1.03) |
 | `FR-009`, `FR-014` | Reactive coordination & offline | `PactReactiveCoordinator` (`requestCallbackV_1_0`) -> `PactDestinationReceiver` | Boundary defined (M2 pending) |
 | `FR-010`, `FR-011` | Milestone & partial settlement | `settleMilestone` reduces `balance` & `reserved` by `amount` | Implemented and locally tested (M1.04) |
-| `FR-012` | Cancellation | `cancelCommitment` releases only unpaid remainder (`0` if unfunded) | Pending M1.05 |
+| `FR-012` | Cancellation | Local and remote cancellation release only unpaid reservations | Implemented and locally tested (M1.05); live integration pending |
 | `FR-013` | Replay protection | `executionId`/`payloadHash` + `milestones[...].settled` + `commitments` | Treasury replay protection locally tested; M2 gateway verification pending |
 | `FR-015`, `FR-017` | Monitoring & bounded recovery | Lifecycle events + bounded `executionId` retry (`PACT-001`/`002`/`010` safe) | Boundary defined (M2/M4 pending) |
-| `FR-016` | Autonomous reconsideration | Persistent FIFO linked-list + `scanCursor` + `remainingInPass` + `maxScan` | Queue foundation implemented; bounded reconsideration pending M1.05 and automation pending M2 |
+| `FR-016` | Autonomous reconsideration | Persistent ordered linked-list + cursor + sequence boundaries + liquidity versions + bounded scan | Bounded reconsideration implemented and locally tested (M1.05); autonomous execution pending M2 |
 | `FR-019` | Repeatable judge testing | Permissionless isolated `createOrganization` | Local onboarding tested; end-to-end judge testing pending |
 | `FR-020` | Public responsive app | Read-only view functions + traditional wallet flows | Boundary defined (M4 pending) |
 | `SEC-001`–`SEC-002` | Custody & atomic solvency | `globalReserved <= globalBalance <= usdc.balanceOf(this)`; unsolicited ignored | `SEC-001` (M1.02), `SEC-002` (M1.03+) |
 | `SEC-003`–`SEC-007` | Auth, isolation, origin, proxy, Reactive | `PactOrganizationRegistry` + `PactCallbackSecurity` | `SEC-004` (M1.02), others (M1.03+/M2) |
-| `SEC-008`–`SEC-011` | Replay, conflict, cap, cancel guard | Canonical `executionId`/`payloadHash`, `amount <= remaining`, terminal checks | Settlement replay, conflict and amount limits locally tested; cancellation and M2 authentication pending |
+| `SEC-008`–`SEC-011` | Replay, conflict, cap, cancel guard | Canonical `executionId`/`payloadHash`, `amount <= remaining`, terminal checks | Settlement and cancellation protection locally tested; M2 authentication pending |
 | `SEC-012`–`SEC-015` | Withdraw cap, CEI, SafeERC20, recovery | `withdrawAvailable <= available`, `nonReentrant`, `maxScan` & bounded retry | `SEC-012`–`014` (M1.02), `SEC-015` (M2) |
 | `SEC-016`–`SEC-020` | AI, keys, RPC, gas isolation, receipts | Read-only AI, no keys, `PactServiceSecurity` separate from `PactTreasury` | Boundary defined (M2/M3/M5) |
 | `INV-001`–`INV-010` | All 10 financial invariants | Single-lock `PactTreasury` state machine + integer 6-decimal USDC | Architected; **Foundry invariant suite required in M1.06** |
@@ -359,7 +453,7 @@ To prevent permanent skipping, starvation, duplicate queueing, gas DoS, and endl
 
 ## 11. Next Milestone Gate
 
-M1.02 implements `PactOrganizationRegistry`, USDC custody, permission isolation, and aggregate/per-org accounting. M1.03 reservations are implemented locally. M1.04 settlement is implemented locally. M1.05 requires M1.04 final approval.
+M1.02 implements `PactOrganizationRegistry`, USDC custody, permission isolation, and aggregate/per-org accounting. M1.03 reservations are implemented locally. M1.04 settlement is implemented locally. M1.05 is implemented and locally tested. M1.06 requires M1.05 final approval. M2 requires M1.07 approval.
 
 
 
@@ -377,8 +471,7 @@ Implemented locally:
 
 Pending:
 
-- M1.04: Final review and owner approval.
-- M1.05: Cancellation and bounded reconsideration.
+- M1.05: Final documentation review and owner approval.
 - M1.06: Complete stateful financial invariant testing.
 - M1.07: Final financial engine review.
 - M2: Authenticated application callbacks and genuine USDC execution.
@@ -410,17 +503,14 @@ must be reviewed before live financial deployment.
 
 ### Reconsideration specification
 
-The queue state includes head, tail, scanCursor,
-remainingInPass and count.
-
-ReconsiderationBatchProcessed is the proposed continuation event.
-Reactive continuation must require hasMoreInPass == true.
-Final event ABI and termination behavior require M1.05/M2 verification.
+Section 8 defines the implemented M1.05 queue,
+entry points, event signatures and M2 recovery boundaries.
 
 ### Verification status
 
-Latest local regression: 102/102 Foundry tests passed.
-Seven fuzz tests reported 10,001 executions each.
+Historical M1.04 final regression: 102/102 Foundry tests passed.
+
+M1.05 regression before source comment corrections: 180/180 Foundry tests passed, with zero failures or skips. Final source-bound regression pending.
 
 No genuine application USDC settlement is claimed.
 

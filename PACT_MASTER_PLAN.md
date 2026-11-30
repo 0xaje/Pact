@@ -35,7 +35,8 @@ All four target network RPC connections have been verified.
 Live Reactive event delivery and callback execution
 have been verified at the integration-probe level
 across Ethereum, Unichain and Base Sepolia origins.
-Financial settlement remains unimplemented.
+The financial settlement engine is implemented and locally tested.
+Genuine Reactive-driven USDC settlement remains pending M2.
 
 Arbitrum Sepolia is excluded following Garcia's clarification.
 Arbitrum One is reserved for future mainnet expansion.
@@ -58,8 +59,13 @@ Available = Treasury Balance - Outstanding Reservations
 
 Outstanding Reservations must never exceed Treasury Balance.
 
+For ever-funded commitments:
+
 Original Commitment =
 Amount Paid + Outstanding Obligation + Released Amount
+
+Never-funded commitments contribute zero reservations,
+payments, released amounts and funded outstanding obligations.
 
 Governance approval must not bypass solvency checks.
 
@@ -270,47 +276,79 @@ over unnecessary feature expansion.
 
 ## 16. Current Status
 
-Phase: M0
-Status: IN PROGRESS
+Last updated: 2026-11-30.
 
-Verified:
-- Independent Ubuntu workspace.
-- Native Linux Node.js installation.
-- Four-network target RPC connectivity.
-- Selected Reactive infrastructure bytecode.
-- Base Sepolia USDC contract metadata.
-- Dedicated encrypted deployment wallet creation.
-- Initial Qwen3.5 structured inference.
-- Initial Qwen3.5 tool-call generation.
-- Git repository initialization on main.
-- Solidity 0.8.29 compiler compatibility.
+Phase: M1
+Current checkpoint: M1.05
+Status: M1.05 APPROVED AT 98/100; M1.06 AUTHORIZED
 
-Additional verified achievements:
-- Testnet deployment and operational funding.
-- Reactive Omni ABI and callback interface validation.
-- Three genuine cross-chain execution routes.
+### M0 achievements
+
+- Independent Ubuntu development environment.
+- Four-network RPC connectivity verified.
+- Reactive Omni ABI and callback interfaces verified.
+- Three genuine integration-probe execution routes.
 - Nine successful canonical execution receipts.
-- Network-reported finality and commitment verification.
-- 37 passing Solidity security tests.
-- 30 passing Python AI and tool security tests.
 - Genuine Ollama read-only blockchain tool integration.
 - Structured deterministic AI response validation.
-- Upstream technical issue reporting.
-- Reported library permission received.
-- Documentary problem and competitor research recorded.
+- 37 Solidity probe tests passed.
+- 30 Python AI and tool security tests passed.
+- Initial public repository established.
+- Technical readiness gate passed.
+- Parallel external research approved.
 
-Pending:
+### M1 achievements
+
+- M1.01: Financial architecture approved.
+- M1.02: Organization registry and custody implemented.
+- M1.03: Atomic reservations approved.
+- M1.04: Milestone settlement approved at 98/100.
+- M1.05: Cancellation and bounded reconsideration
+  implemented and locally tested.
+
+Historical M1.05 regression before comment corrections:
+
+- 180/180 Foundry tests passed.
+- Eight test suites.
+- Zero failed or skipped tests.
+- Treasury runtime: 18,692 bytes.
+- Treasury initcode: 19,517 bytes.
+
+Final source-bound regression passed: 180/180 tests.
+
+### Remaining implementation gates
+
+- M1.05: Completed and approved at 98/100.
+- M1.06: Stateful financial invariant verification.
+- M1.07: Final financial engine audit and approval.
+- M2: Genuine authenticated Reactive financial execution.
+- M3: Genuine AI financial integration.
+- M4: Public responsive application.
+- M5: Security and end-to-end verification.
+- M6: Deployment, demonstration and submission.
+
+### Outstanding research and release obligations
+
 - Direct user feedback and poll results.
-- Final research source verification.
-- Master plan consolidation.
-- Repository security and secret-exposure audit.
-- Initial Git commit.
-- Final M0 acceptance.
+- Independent external source verification.
+- Official competition requirement verification.
+- Permanent Python test portability correction.
+- Public release security review.
+- Remote repository synchronization.
+- Approved frontend design asset consolidation.
 
-The integration probes record numerical values.
-They do not reserve or settle actual USDC.
-M1 financial engine implementation remains blocked.
+### Verification boundary
 
+Integration probes establish cross-chain technical feasibility.
+Local financial tests establish tested treasury behavior.
+
+Neither establishes genuine application USDC settlement
+or unattended financial execution.
+
+M1.06 requires M1.05 owner approval.
+M2 requires M1.07 owner approval.
+
+No new deployment or spending is authorized.
 
 ## Authoritative Requirements Documents
 

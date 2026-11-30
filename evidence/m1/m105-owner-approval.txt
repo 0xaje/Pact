@@ -1,0 +1,43 @@
+PACT M1.05 FINAL APPROVAL
+
+Date: 2026-11-30
+Milestone: Cancellation and Bounded Reconsideration
+
+Owner approval: APPROVED
+Internal assessment: 98/100
+Minimum required: 95/100
+
+Financial correctness: 25/25
+Security and authorization: 24/25
+Dynamic functionality: 20/20
+Testing and reproducibility: 20/20
+Documentation and evidence: 9/10
+
+Final regression: 180/180
+Cancellation and reconsideration: 78/78
+Reported fuzz executions: 100020
+Failed tests: 0
+Skipped tests: 0
+Regression exit code: 0
+Build exit code: 0
+
+Treasury runtime: 18692 bytes
+Treasury initcode: 19517 bytes
+
+Outstanding:
+Stateful financial invariants.
+Final financial engine audit.
+Genuine Reactive financial integration.
+External research verification.
+Public release security review.
+
+M1.06: AUTHORIZED
+Remote synchronization: AUTHORIZED
+New deployment and spending: NOT AUTHORIZED
+
+This is an internal engineering assessment,
+not an official hackathon judging result.
+ec0905d4c507576158e15d07d92504b31ac33a69fab9c840140adfd4edeb1e07  contracts/src/core/PactTreasury.sol
+2dce7f9f01c1914d32d9048e29493e0b27a5daaf2fb824d21431454e770b9ebc  contracts/test/unit/PactTreasuryCancellation.t.sol
+4ad0f2d531254bd61ff46a18bd2605d61c7f67fbfa252d470ded3e14fd9fd13e  evidence/m1/m105-final-regression.txt
+99657da36b08a263f675557019a3c719b80ca48d7e0b5c259b0716553c79aa96  evidence/m1/m105-final-contract-sizes.txt
