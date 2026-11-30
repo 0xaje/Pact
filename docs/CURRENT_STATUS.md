@@ -132,13 +132,14 @@ The initial Python working-directory error was
 resolved by executing from the repository root.
 Permanent test portability remains outstanding.
 
-## 10. Latest Completed M1.06 Regression & Invariant Verification
+## 10. Latest Completed M1.06 & M1.07 Verification Status
 
-- Combined Foundry regression: **193/193 passed** across 10 suites (180 existing tests + 7 stateful invariants + 6 deterministic adversarial/recovery/coverage tests; 0 failed, 0 skipped, exit code 0).
-- Elevated fuzz baseline (`--fuzz-runs 10001`): **180/180 passed** across 8 non-invariant suites (`10,002` runs reported per fuzz test, 0 failed, 0 skipped).
-- Stateful invariant verification (`fail-on-revert = true`, `runs = 256`, `depth = 64`): **7/7 invariants passed** across 3 distinct seeds (`0x1111`, `0x2222`, `0x3333`) with `16,384` calls per invariant per seed (`344,064` total invariant calls, `0` unexpected reverts).
-- Evidence: `evidence/m1/m106-final-closeout-regression.txt`, `evidence/m1/m106-v3-elevated-fuzz-regression.txt`, `evidence/m1/m106-v3-invariant-seeds.txt`, `evidence/m1/m106-v3-deterministic-coverage.txt`, `evidence/m1/m106-v3-contract-sizes.txt`, `evidence/m1/M106_INDEPENDENT_REVIEW_PACKAGE_V3.md`, `evidence/m1/m106-owner-approval.txt`.
-- Production `PactTreasury` size unchanged: `18,692` B runtime (`5,884` B margin), `19,517` B initcode.
-- M1.06 approved at 98/100; M1.07 final financial engine audit is authorized and in progress; M2 remains blocked.
+- Approved M1.06 baseline (`1eb42148da096222f124c8fca36488fcfc02dc37`, 98/100): 193/193 passed across 10 suites, 3-seed invariants passed, production contracts unchanged from `c44adacb`.
+- M1.07 Combined Foundry regression (`evidence/m1/m107-final-regression.txt`): **201/201 passed** across 16 suites (180 existing tests + 7 stateful invariants + 6 deterministic adversarial/recovery/coverage tests + 8 scenario gas profile tests; 0 failed, 0 skipped, exit code 0).
+- M1.07 Elevated fuzz regression (`--fuzz-runs 10001 --no-match-path "test/invariant/*"`, `evidence/m1/m107-elevated-fuzz-regression.txt`): **188/188 passed** across 14 non-invariant suites (`10,002` runs reported per fuzz test, 0 failed, 0 skipped).
+- M1.07 Stateful invariant verification (`fail-on-revert = true`, `runs = 256`, `depth = 64`, `evidence/m1/m107-invariant-seeds.txt`): **7/7 invariants passed** across 3 distinct seeds (`0x1111`, `0x2222`, `0x3333`) with `16,384` calls per invariant per seed (`344,064` total invariant calls, `0` unexpected reverts).
+- Production `PactTreasury` size unchanged (`evidence/m1/m107-contract-sizes.txt`): `18,692` B runtime (`5,884` B margin), `19,517` B initcode; `PactOrganizationRegistry`: `5,327` B runtime (`19,249` B margin), `5,355` B initcode.
+- M1.07 audit deliverables: `evidence/m1/m107-final-audit.md`, `contracts/test/unit/PactTreasuryGasProfile.t.sol`, `evidence/m1/m107-gas-report.txt`, `evidence/m1/m107-checksums.txt`, `evidence/m1/m107-owner-approval.txt`, `evidence/m1/M107_INDEPENDENT_REVIEW_PACKAGE.md`, `evidence/m1/M107_INDEPENDENT_REVIEW_PACKAGE_V2.md`.
+- M1.07 approved at **96/100** (`>= 95/100`) and published (`1,356,173`-gas cold 25-item reconsideration carried forward as mandatory M2 integration consideration). M1 is closed out locally; M2 remains blocked until M2 execution authorization. (Unresolved M0 obligations — M0.15 research, competition cutoff verification, and Python test portability — remain open above.)
 
 END OF CURRENT STATUS

@@ -1,0 +1,23 @@
+PACT — M1.07 OWNER APPROVAL AND M1 CLOSURE RECORD
+Date: 2026-11-30
+Milestone: M1.07 — Final Financial Engine Audit (and M1 Closure)
+Base Checkpoint: 1eb42148da096222f124c8fca36488fcfc02dc37
+Independent Assessment: 96/100 (Minimum Acceptance: 95/100)
+Owner Decision: APPROVED FOR FINAL PUBLICATION AND M1 CLOSURE
+
+Verified Scope:
+- All seven M1 financial engine sub-milestones (M1.01–M1.07) have passed local technical acceptance gates.
+- Production contracts unchanged from approved baseline:
+  - PactTreasury.sol: ec0905d4c507576158e15d07d92504b31ac33a69fab9c840140adfd4edeb1e07 (18,692 B runtime)
+  - PactOrganizationRegistry.sol: 1fddb7bd9ef308542c8200a8f15a4a15a97eddad2308583132b4ce2a777f0134 (5,327 B runtime)
+  - TestUSDCFixture.sol: 93a95cf5197a16d74393980d191b217f8464bf4a5a04a367469bc7df80661262
+- Final Foundry Regression (evidence/m1/m107-final-regression.txt): 201/201 passed across 16 suites (0 failed, 0 skipped).
+- Elevated Fuzz Regression (evidence/m1/m107-elevated-fuzz-regression.txt): 188/188 passed across 14 suites (10,001+ runs per fuzz test).
+- Three-Seed Stateful Invariants (evidence/m1/m107-invariant-seeds.txt): 7/7 invariants passed across seeds 0x1111, 0x2222, 0x3333 (344,064 total invariant calls, 0 unexpected reverts).
+- Scenario Gas Profiling (contracts/test/unit/PactTreasuryGasProfile.t.sol, evidence/m1/m107-gas-report.txt): cold 25-item reconsideration measured locally at 1,356,173 gas (carried forward as a mandatory M2 integration consideration).
+- Package Integrity: V1 (132,816 B, 7bba94e2...) and V2 (295,068 B, 1de205a1...) verified byte-for-byte after CRLF-to-LF normalization.
+
+Distinction & Remaining Obligations:
+- Local financial engine acceptance does NOT establish genuine Reactive Network Lasna / Base Sepolia cross-chain execution, live USDC settlement, or live callback gas calibration (deferred to M2).
+- Outstanding M0 obligations (M0.15 research, official competition cutoff verification, and Python test portability) remain open.
+- No deployment, spending, or M2 implementation is authorized until the M2 execution plan is reviewed and approved.

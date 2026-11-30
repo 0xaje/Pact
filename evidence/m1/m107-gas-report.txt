@@ -1,0 +1,460 @@
+=== ScenarioGas Measurements (forge test --match-path test/unit/PactTreasuryGasProfile.t.sol -vvvv | grep ScenarioGas) ===
+    ├─ emit ScenarioGas(scenario: "freshTx_activePass_cancelReleasesLiquidity", reverted: false, gasUsed: 97976 [9.797e4])
+    ├─ emit ScenarioGas(scenario: "freshTx_activePass_cursorRemoval", reverted: false, gasUsed: 72900 [7.29e4])
+    ├─ emit ScenarioGas(scenario: "freshTx_activePass_continuationAfterMutation", reverted: false, gasUsed: 190804 [1.908e5])
+    ├─ emit ScenarioGas(scenario: "freshTx_reconsiderRemote_25_affordable", reverted: false, gasUsed: 1356173 [1.356e6])
+    ├─ emit ScenarioGas(scenario: "freshTx_reconsiderRemote_25_unaffordable_cont", reverted: false, gasUsed: 583063 [5.83e5])
+    ├─ emit ScenarioGas(scenario: "reconsiderRemote_25_affordable", reverted: false, gasUsed: 458499 [4.584e5])
+    ├─ emit ScenarioGas(scenario: "reconsiderRemote_25_unaffordable_cont", reverted: false, gasUsed: 184489 [1.844e5])
+    ├─ emit ScenarioGas(scenario: "reconsiderRemote_1_affordable_cont", reverted: false, gasUsed: 48003 [4.8e4])
+    ├─ emit ScenarioGas(scenario: "approveRemote_funded_cold", reverted: false, gasUsed: 245138 [2.451e5])
+    ├─ emit ScenarioGas(scenario: "approveRemote_unfunded_cold", reverted: false, gasUsed: 353108 [3.531e5])
+    ├─ emit ScenarioGas(scenario: "settleRemote_partial_cold", reverted: false, gasUsed: 135740 [1.357e5])
+    ├─ emit ScenarioGas(scenario: "settleRemote_duplicate_noop", reverted: false, gasUsed: 11830 [1.183e4])
+    ├─ emit ScenarioGas(scenario: "settleRemote_conflicting_revert", reverted: true, gasUsed: 9558)
+    ├─ emit ScenarioGas(scenario: "settleRemote_complete_warm", reverted: false, gasUsed: 70180 [7.018e4])
+    ├─ emit ScenarioGas(scenario: "cancelRemote_funded_unpaid", reverted: false, gasUsed: 79990 [7.999e4])
+    ├─ emit ScenarioGas(scenario: "cancelRemote_partially_paid", reverted: false, gasUsed: 36190 [3.619e4])
+    ├─ emit ScenarioGas(scenario: "cancelRemote_unfunded", reverted: false, gasUsed: 44083 [4.408e4])
+    ├─ emit ScenarioGas(scenario: "cancelRemote_tombstone", reverted: false, gasUsed: 144594 [1.445e5])
+    ├─ emit ScenarioGas(scenario: "freshTx_reconsiderRemote_25_mixed", reverted: false, gasUsed: 824215 [8.242e5])
+
+=== Foundry Gas Report (non-invariant suites) ===
+No files changed, compilation skipped
+
+Ran 2 tests for test/unit/PactTreasuryGasProfile.t.sol:PactTreasuryGasProfile_ActivePassMutationsTest
+[PASS] testGas_FreshTx_ActivePassCancellationReleasesLiquidity() (gas: 144839)
+[PASS] testGas_FreshTx_ActivePassCursorRemoval() (gas: 108273)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 5.55ms (893.47µs CPU time)
+
+Ran 1 test for test/unit/PactTreasuryGasProfile.t.sol:PactTreasuryGasProfile_FreshContinuationAfterMutationTest
+[PASS] testGas_FreshTx_ContinuationAfterActivePassMutation() (gas: 154589)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 5.20ms (499.79µs CPU time)
+
+Ran 1 test for test/unit/PactTreasuryGasProfile.t.sol:PactTreasuryGasProfile_FreshReconsider25UnaffordableTest
+[PASS] testGas_FreshTx_Reconsider25Unaffordable() (gas: 617941)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.15ms (1.98ms CPU time)
+
+Ran 1 test for test/unit/PactTreasuryGasProfile.t.sol:PactTreasuryGasProfile_FreshReconsider25AffordableTest
+[PASS] testGas_FreshTx_Reconsider25Affordable() (gas: 892134)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.72ms (2.17ms CPU time)
+
+Ran 1 test for test/unit/PactTreasuryGasProfile.t.sol:PactTreasuryGasProfile_FreshReconsiderMixedTest
+[PASS] testGas_FreshTx_ReconsiderMixed() (gas: 560656)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 13.03ms (2.48ms CPU time)
+
+Ran 17 tests for test/unit/PactReactiveProbe.t.sol:PactReactiveProbeTest
+[PASS] testConfigureDestination() (gas: 51225)
+[PASS] testFuzzRejectUnauthorizedAdministrator(address) (runs: 1001, μ: 30300, ~: 30300)
+[PASS] testInitialConfiguration() (gas: 13081)
+[PASS] testRejectDestinationReplacement() (gas: 77398)
+[PASS] testRejectExcessivePayment() (gas: 28516)
+[PASS] testRejectInvalidAdministrator() (gas: 152724)
+[PASS] testRejectReactionBeforeDestination() (gas: 35257)
+[PASS] testRejectRegistrationBeforeDestination() (gas: 32536)
+[PASS] testRejectUnauthorizedConfiguration() (gas: 30120)
+[PASS] testRejectUnauthorizedOriginRegistration() (gas: 76102)
+[PASS] testRejectUnauthorizedPayment() (gas: 28480)
+[PASS] testRejectUnauthorizedReaction() (gas: 78905)
+[PASS] testRejectUnregisteredOriginEvent() (gas: 83010)
+[PASS] testRejectUnsupportedOrigin() (gas: 75926)
+[PASS] testRejectZeroDestination() (gas: 29789)
+[PASS] testRejectZeroOperator() (gas: 75976)
+[PASS] testRejectZeroOriginAddress() (gas: 75862)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 114.89ms (114.25ms CPU time)
+
+Ran 13 tests for test/unit/PactDestinationProbe.t.sol:PactDestinationProbeTest
+[PASS] testAuthorizedServicePayment() (gas: 39202)
+[PASS] testDuplicateCallbackIsIdempotent() (gas: 298674)
+[PASS] testFuzzDuplicateProtection(uint128) (runs: 1001, μ: 298996, ~: 298943)
+[PASS] testRejectConflictingDuplicate() (gas: 296374)
+[PASS] testRejectExcessivePayment() (gas: 28439)
+[PASS] testRejectIncorrectReactiveSender() (gas: 32883)
+[PASS] testRejectInvalidExecutionId() (gas: 32429)
+[PASS] testRejectUnauthorizedPayment() (gas: 28370)
+[PASS] testRejectUnauthorizedProxy() (gas: 32771)
+[PASS] testRejectUnsupportedOrigin() (gas: 32715)
+[PASS] testRejectWrongDestinationChain() (gas: 131747)
+[PASS] testRejectZeroAmount() (gas: 32771)
+[PASS] testValidCallback() (gas: 262072)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 278.06ms (277.50ms CPU time)
+
+Ran 9 tests for test/unit/PactOrganizationRegistry.t.sol:PactOrganizationRegistryTest
+[PASS] testCannotRevokePrimaryAdminWithoutTransfer() (gas: 232823)
+[PASS] testConfigureSupportedOriginsAndRejectArbitrum() (gas: 377386)
+[PASS] testCreateOrganizationAndInitialAdmin() (gas: 152496)
+[PASS] testCrossOrganizationIsolation() (gas: 355827)
+[PASS] testFuzzIsolatedOnboardingAndUnauthorizedRoleMutation(address,address) (runs: 1001, μ: 332173, ~: 332425)
+[PASS] testGrantAndRevokeRoles() (gas: 230379)
+[PASS] testInactiveOrganizationDisablesRolesAndOrigins() (gas: 288901)
+[PASS] testRejectInvalidOrganizationCreation() (gas: 54438)
+[PASS] testTransferOrgAdminSelfTransferIsSafelyIdempotent() (gas: 235219)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 477.27ms (476.53ms CPU time)
+
+Ran 7 tests for test/unit/PactOriginProbe.t.sol:PactOriginProbeTest
+[PASS] testAuthorizedRequest() (gas: 51827)
+[PASS] testFuzzPositiveAmount(uint256) (runs: 1001, μ: 52062, ~: 52010)
+[PASS] testRejectInvalidOperator() (gas: 96560)
+[PASS] testRejectUnauthorizedOperator() (gas: 227704)
+[PASS] testRejectZeroAmount() (gas: 29788)
+[PASS] testRequestIdDerivation() (gas: 51356)
+[PASS] testUniqueRequestIds() (gas: 81110)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 116.79ms (116.53ms CPU time)
+
+Ran 2 tests for test/unit/PactTreasuryGasProfile.t.sol:PactTreasuryGasProfileTest
+[PASS] testGasProfile_Reconsideration25AffordableAndSkippedAndMixed() (gas: 19136669)
+[PASS] testGasProfile_RemoteApprovalSettlementAndCancellation() (gas: 2521141)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 32.85ms (29.93ms CPU time)
+
+Ran 14 tests for test/unit/PactTreasuryReservations.t.sol:PactTreasuryReservationsTest
+[PASS] testCompetingApprovalsReverseOrderRemainsSolvent() (gas: 883988)
+[PASS] testCrossOrganizationReservationIsolation() (gas: 1518417)
+[PASS] testFuzzCompetingApprovalsPreserveSolvency(uint64,uint64,uint64) (runs: 1001, μ: 889608, ~: 910451)
+[PASS] testLocalCallerCannotImpersonateRemoteOrigin() (gas: 247208)
+[PASS] testMandatoryReservationScenario() (gas: 1150836)
+[PASS] testRejectConflictingApprovalAndInvalidIds() (gas: 641277)
+[PASS] testRejectConflictingBeneficiary() (gas: 554315)
+[PASS] testRejectCrossOrganizationExecutor() (gas: 258015)
+[PASS] testRejectInactiveOrganizationApproval() (gas: 282955)
+[PASS] testRejectInvalidApprovalInputs() (gas: 376969)
+[PASS] testRejectLocalOriginImpersonation() (gas: 313335)
+[PASS] testRejectRevokedOriginApproval() (gas: 316108)
+[PASS] testRejectTreasuryAsRecipient() (gas: 299412)
+[PASS] testRejectUnsupportedApprovalChain() (gas: 52874)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 1.11s (1.11s CPU time)
+
+Ran 17 tests for test/unit/PactTreasuryCustody.t.sol:PactTreasuryCustodyTest
+[PASS] testAcceptConfiguredBaseSepoliaUsdcAddress() (gas: 4171808)
+[PASS] testConstructorRejectsZeroAddresses() (gas: 1231179)
+[PASS] testDepositAndAuthoritativeAccounting() (gas: 391901)
+[PASS] testFuzzMultiOrgAccountingIsolation(uint96,uint96,uint96) (runs: 1001, μ: 451092, ~: 469533)
+[PASS] testInactiveOrgInsufficientAllowanceBalanceRevokedManagerAndInvalidWithdraw() (gas: 609064)
+[PASS] testReactiveGatewayOneTimeConfigurationByProtocolAdmin() (gas: 379732)
+[PASS] testReentrancyBlockedOnDepositAndWithdraw() (gas: 397528)
+[PASS] testRejectIncorrectBaseSepoliaUsdc() (gas: 417723)
+[PASS] testRejectInvalidDeposits() (gas: 400004)
+[PASS] testRejectOutgoingTransferMismatchAndFailedWithdrawal() (gas: 494301)
+[PASS] testRejectRegistryWithoutBytecode() (gas: 420203)
+[PASS] testRejectTokenWithoutBytecode() (gas: 417543)
+[PASS] testRejectUnsupportedTreasuryChain() (gas: 417606)
+[PASS] testTreasuryRejectsNativeEthTransfers() (gas: 36103)
+[PASS] testUnsolicitedTransferCannotBeSpentByOrganizations() (gas: 340877)
+[PASS] testWithdrawAvailableAuthorizationAndIsolation() (gas: 379626)
+[PASS] testWithdrawalReentrancyBlocked() (gas: 492676)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 1.03s (1.03s CPU time)
+
+Ran 25 tests for test/unit/PactTreasurySettlement.t.sol:PactTreasurySettlementTest
+[PASS] testAcceptDifferentAuthorizedSettlementOrigin() (gas: 1107239)
+[PASS] testCrossOrganizationSettlementIsolation() (gas: 1713316)
+[PASS] testCustodyDeficitBlocksFinancialOutflows() (gas: 983839)
+[PASS] testFuzzDynamicSettlement(uint96,uint96,uint96,uint256) (runs: 1001, μ: 900657, ~: 906728)
+[PASS] testGatewayAndLocalReplayProtection() (gas: 1222145)
+[PASS] testMandatorySettlementScenario() (gas: 1363096)
+[PASS] testMultipleDynamicMilestones() (gas: 999267)
+[PASS] testRejectConflictingLocalRemoteReplay() (gas: 862225)
+[PASS] testRejectConflictingMilestoneReplay() (gas: 806822)
+[PASS] testRejectCrossOrganizationSettlementOrigin() (gas: 726661)
+[PASS] testRejectGatewayLocalSettlementBypass() (gas: 536470)
+[PASS] testRejectIncorrectActualSourceContract() (gas: 601894)
+[PASS] testRejectInvalidSettlementInputs() (gas: 808748)
+[PASS] testRejectNewPaymentAfterCompletion() (gas: 735815)
+[PASS] testRejectPrivilegedGatewayLocalBypass() (gas: 591884)
+[PASS] testRejectRevokedActualSettlementOrigin() (gas: 639468)
+[PASS] testRejectRevokedVerifier() (gas: 575758)
+[PASS] testRejectSettlementTransferMismatch() (gas: 989964)
+[PASS] testRejectUnauthorizedRemoteCaller() (gas: 535368)
+[PASS] testRejectUnauthorizedSettlement() (gas: 720751)
+[PASS] testRejectUnfundedSettlement() (gas: 665895)
+[PASS] testRejectUnknownCommitment() (gas: 77938)
+[PASS] testRejectUnsupportedSettlementSourceChain() (gas: 542922)
+[PASS] testSettlementReentrancyBlocked() (gas: 1010701)
+[PASS] testSettlementTransferFailureRollsBackCompletely() (gas: 966733)
+Suite result: ok. 25 passed; 0 failed; 0 skipped; finished in 1.98s (2.00s CPU time)
+
+Ran 78 tests for test/unit/PactTreasuryCancellation.t.sol:PactTreasuryCancellationTest
+[PASS] testActivePassAppendNewCommitment() (gas: 1884543)
+[PASS] testActivePassCancellationCompletesPass() (gas: 1362293)
+[PASS] testActivePassCancellationReleasesLiquidity() (gas: 1753630)
+[PASS] testActivePassNewLiquidityRevisitsHead() (gas: 1532429)
+[PASS] testActivePassRemoveCursor() (gas: 1590158)
+[PASS] testActivePassRemoveInspectedNode() (gas: 1680977)
+[PASS] testActivePassRemoveNewlyAppendedNode() (gas: 1943834)
+[PASS] testActivePassRemovePendingTail() (gas: 1584481)
+[PASS] testAdminCancellationAfterOriginRevocation() (gas: 681131)
+[PASS] testAuthorizedExecutorCancellation() (gas: 600796)
+[PASS] testAuthorizedExecutorReconsideration() (gas: 932101)
+[PASS] testAuthorizedManagerReconsideration() (gas: 942430)
+[PASS] testCancelFullyFundedCommitment() (gas: 596473)
+[PASS] testCancelPartiallyPaidCommitment() (gas: 802379)
+[PASS] testCancelUnfundedCommitment() (gas: 682394)
+[PASS] testCancellationBeforeApproval() (gas: 463249)
+[PASS] testCancellationDuringCustodyDeficit() (gas: 960913)
+[PASS] testCancellationPreservesNewLiquidity() (gas: 1660832)
+[PASS] testCancellationPreservesOtherCommitments() (gas: 1482794)
+[PASS] testCrossOrganizationCancellationIsolation() (gas: 1398267)
+[PASS] testCrossOrganizationReconsiderationIsolation() (gas: 1820826)
+[PASS] testDuplicateCancellationIsIdempotent() (gas: 879373)
+[PASS] testDynamicBeneficiaryIsolation() (gas: 1596752)
+[PASS] testEventCancellationLiquidity() (gas: 1209252)
+[PASS] testEventCompletedPassNoContinuation() (gas: 1644721)
+[PASS] testEventDepositLiquidity() (gas: 774829)
+[PASS] testEventNoLiquidityWithoutQueue() (gas: 210993)
+[PASS] testEventReconsiderationFunding() (gas: 932062)
+[PASS] testEventZeroFundedContinuation() (gas: 1627973)
+[PASS] testFuzzDynamicCancellation(uint96,uint96,uint96) (runs: 1001, μ: 840254, ~: 840219)
+[PASS] testFuzzDynamicFinancialJourney(uint64,uint64,uint64,uint64,uint8,bytes32) (runs: 1001, μ: 1695871, ~: 1697554)
+[PASS] testFuzzRandomizedQueueFunding(bytes32,uint8,uint8,uint64) (runs: 1001, μ: 2849893, ~: 2608001)
+[PASS] testLateFundedApprovalAfterCancellation() (gas: 854851)
+[PASS] testLateUnfundedApprovalAfterCancellation() (gas: 880094)
+[PASS] testLocalAndRemoteCancellationReplay() (gas: 882718)
+[PASS] testManualRecoveryAfterCompletedPass() (gas: 1732071)
+[PASS] testMeasureMaximumFundedBatchGas() (gas: 9617766)
+[PASS] testMeasureMaximumSkippedBatchGas() (gas: 9286973)
+[PASS] testQueueDuplicateApproval() (gas: 1354041)
+[PASS] testQueueDuplicateRemoval() (gas: 1453952)
+[PASS] testQueueRemoveHead() (gas: 1376322)
+[PASS] testQueueRemoveMiddle() (gas: 1491799)
+[PASS] testQueueRemoveTail() (gas: 1428475)
+[PASS] testQueueReuseAfterEmpty() (gas: 12579498)
+[PASS] testReconsiderAfterDeposit() (gas: 943743)
+[PASS] testReconsiderAfterOriginReauthorization() (gas: 1111922)
+[PASS] testReconsiderEmptyQueue() (gas: 295031)
+[PASS] testReconsiderMoreThanMaximumBatch() (gas: 22949872)
+[PASS] testReconsiderRejectsCustodyDeficit() (gas: 1136326)
+[PASS] testReconsiderRepeatedCallNoDoubleReservation() (gas: 1304803)
+[PASS] testReconsiderSignatureJourney() (gas: 1398587)
+[PASS] testReconsiderSkipsRevokedOrigin() (gas: 980169)
+[PASS] testReconsiderSkipsUnaffordableHead() (gas: 1300013)
+[PASS] testReconsiderStopsAtZeroAvailable() (gas: 1288289)
+[PASS] testReconsiderZeroFundedContinuation() (gas: 1625006)
+[PASS] testReconsiderationCannotRestoreCancelled() (gas: 1014814)
+[PASS] testRejectCancellationAfterCompletion() (gas: 732628)
+[PASS] testRejectConflictingAmountAfterCancellation() (gas: 654302)
+[PASS] testRejectConflictingBeneficiaryAfterCancellation() (gas: 654197)
+[PASS] testRejectGatewayLocalCancellationBypass() (gas: 537152)
+[PASS] testRejectInactiveOrgReconsideration() (gas: 1578556)
+[PASS] testRejectIncorrectCancellationIdentity() (gas: 544634)
+[PASS] testRejectIncorrectRemoteCancellationSource() (gas: 547397)
+[PASS] testRejectInvalidReconsiderationLimits() (gas: 1380121)
+[PASS] testRejectNewSettlementAfterCancellation() (gas: 885425)
+[PASS] testRejectPrivilegedGatewayCancellationBypass() (gas: 592496)
+[PASS] testRejectPrivilegedGatewayReconsiderationBypass() (gas: 1380837)
+[PASS] testRejectRevokedRemoteCancellationOrigin() (gas: 637909)
+[PASS] testRejectUnauthorizedCancellation() (gas: 690143)
+[PASS] testRejectUnauthorizedReconsideration() (gas: 1354544)
+[PASS] testRejectUnauthorizedRemoteCancellation() (gas: 535905)
+[PASS] testRejectUnauthorizedRemoteReconsideration() (gas: 1323756)
+[PASS] testRejectVerifierOnlyReconsideration() (gas: 1340390)
+[PASS] testRemoteCompletedPassCannotRestart() (gas: 2059008)
+[PASS] testRemoteNewLiquidityRestartsPass() (gas: 1232184)
+[PASS] testRepeatedIndependentFinancialJourneys() (gas: 14061130)
+[PASS] testSettlementBeforeApprovalThenRetry() (gas: 818834)
+[PASS] testSettlementBeforeFundingThenRetry() (gas: 1261764)
+Suite result: ok. 78 passed; 0 failed; 0 skipped; finished in 9.23s (9.40s CPU time)
+
+╭-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| src/core/PactOrganizationRegistry.sol:PactOrganizationRegistry Contract |                 |        |        |        |         |
++================================================================================================================================+
+| Deployment Cost                                                         | Deployment Size |        |        |        |         |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| 1205377                                                                 | 5355            |        |        |        |         |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                                         |                 |        |        |        |         |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                                           | Min             | Avg    | Median | Max    | # Calls |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| checkRole                                                               | 752             | 3175   | 3178   | 3178   | 6900    |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| configureOrigin                                                         | 27170           | 50687  | 51806  | 51822  | 181     |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| createOrganization                                                      | 22114           | 132414 | 139517 | 167568 | 687     |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getOrganization                                                         | 2022            | 2022   | 2022   | 2022   | 1       |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| grantRole                                                               | 26878           | 37846  | 27118  | 52215  | 905     |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| isActiveOrg                                                             | 483             | 2176   | 2483   | 2483   | 12209   |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| isAuthorizedOrigin                                                      | 745             | 2741   | 3184   | 3184   | 5913    |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| orgNonce                                                                | 382             | 382    | 382    | 382    | 1       |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| revokeRole                                                              | 27238           | 29454  | 30193  | 30193  | 4       |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| setOrganizationActive                                                   | 26678           | 30283  | 31185  | 31185  | 5       |
+|-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| transferOrgAdmin                                                        | 26962           | 42039  | 42039  | 57116  | 2       |
+╰-------------------------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+╭-------------------------------------------------+-----------------+--------+--------+---------+---------╮
+| src/core/PactTreasury.sol:PactTreasury Contract |                 |        |        |         |         |
++=========================================================================================================+
+| Deployment Cost                                 | Deployment Size |        |        |         |         |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| 4120208                                         | 19613           |        |        |         |         |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+|                                                 |                 |        |        |         |         |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| Function Name                                   | Min             | Avg    | Median | Max     | # Calls |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| BASE_SEPOLIA_USDC                               | 260             | 260    | 260    | 260     | 1       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| actualUsdcCustody                               | 1228            | 1540   | 1228   | 5728    | 3695    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| approveCommitment                               | 34343           | 331286 | 339573 | 392886  | 3667    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| availableFunds                                  | 742             | 1784   | 2742   | 4742    | 518     |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| cancelCommitment                                | 30608           | 76754  | 78619  | 176027  | 1112    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| cancelRemoteCommitment                          | 31223           | 85808  | 90669  | 174666  | 13      |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| computeCommitmentId                             | 743             | 743    | 743    | 743     | 3659    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| computeMilestoneId                              | 503             | 503    | 503    | 503     | 7       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| custodyDeficit                                  | 1331            | 1331   | 1331   | 1499    | 3186    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| deposit                                         | 32478           | 113542 | 115144 | 157794  | 1956    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| fallback                                        | 21043           | 21043  | 21043  | 21043   | 1       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| getCommitment                                   | 1539            | 2009   | 2003   | 9539    | 1268    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| getMilestone                                    | 1268            | 3668   | 5268   | 5268    | 5       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| getOrgAccounting                                | 1036            | 2157   | 1036   | 9036    | 3448    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| getReconsiderationState                         | 2176            | 8827   | 12176  | 22176   | 908     |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| globalBalance                                   | 350             | 479    | 350    | 2350    | 3954    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| globalReserved                                  | 352             | 563    | 352    | 2352    | 3455    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| isQueuedUnfunded                                | 658             | 945    | 658    | 2658    | 5366    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| reactiveGateway                                 | 423             | 423    | 423    | 423     | 1       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| reconsiderCommitments                           | 29281           | 122547 | 106746 | 227049  | 50      |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| reconsiderRemoteCommitments                     | 29478           | 132781 | 105013 | 1096512 | 1412    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| registry                                        | 304             | 304    | 304    | 304     | 1       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| setReactiveGateway                              | 21720           | 47252  | 48000  | 48000   | 130     |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| settleMilestone                                 | 30209           | 146179 | 164276 | 247788  | 1866    |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| settleRemoteMilestone                           | 30826           | 92320  | 47534  | 208744  | 17      |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| unallocatedUsdcCustody                          | 1311            | 1393   | 1393   | 1476    | 2       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| usdc                                            | 305             | 305    | 305    | 305     | 1       |
+|-------------------------------------------------+-----------------+--------+--------+---------+---------|
+| withdrawAvailable                               | 32782           | 91375  | 93527  | 128865  | 254     |
+╰-------------------------------------------------+-----------------+--------+--------+---------+---------╯
+
+╭-------------------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| src/probes/PactDestinationProbe.sol:PactDestinationProbe Contract |                 |        |        |        |         |
++==========================================================================================================================+
+| Deployment Cost                                                   | Deployment Size |        |        |        |         |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| 588090                                                            | 2864            |        |        |        |         |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                                   |                 |        |        |        |         |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                                     | Min             | Avg    | Median | Max    | # Calls |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| executeCommitment                                                 | 23583           | 142612 | 38290  | 249062 | 522     |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| executionCount                                                    | 349             | 349    | 349    | 349    | 258     |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| executions                                                        | 1491            | 1491   | 1491   | 1491   | 1       |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| pay                                                               | 21681           | 24495  | 21737  | 30067  | 3       |
+|-------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| totalRecordedAmount                                               | 350             | 350    | 350    | 350    | 258     |
+╰-------------------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+╭---------------------------------------------------------+-----------------+-------+--------+-------+---------╮
+| src/probes/PactOriginProbe.sol:PactOriginProbe Contract |                 |       |        |       |         |
++==============================================================================================================+
+| Deployment Cost                                         | Deployment Size |       |        |       |         |
+|---------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| 170515                                                  | 733             |       |        |       |         |
+|---------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                         |                 |       |        |       |         |
+|---------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                           | Min             | Avg   | Median | Max   | # Calls |
+|---------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| requestCommitment                                       | 21526           | 45728 | 45927  | 46227 | 262     |
+|---------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| sequence                                                | 260             | 275   | 260    | 2260  | 260     |
+╰---------------------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭-------------------------------------------------------------+-----------------+-------+--------+-------+---------╮
+| src/probes/PactReactiveProbe.sol:PactReactiveProbe Contract |                 |       |        |       |         |
++==================================================================================================================+
+| Deployment Cost                                             | Deployment Size |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| 892913                                                      | 4155            |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                             |                 |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                               | Min             | Avg   | Median | Max   | # Calls |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| DESTINATION_CHAIN                                           | 251             | 251   | 251    | 251   | 1       |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| administrator                                               | 325             | 325   | 325    | 325   | 1       |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| configureDestination                                        | 21620           | 22330 | 21620  | 45055 | 267     |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| destination                                                 | 379             | 1379  | 1379   | 2379  | 2       |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| dispatchCount                                               | 2328            | 2328  | 2328   | 2328  | 1       |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| pay                                                         | 21681           | 21709 | 21709  | 21737 | 2       |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| react                                                       | 23617           | 25787 | 25733  | 28013 | 3       |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| registerOrigin                                              | 22100           | 22631 | 22217  | 24401 | 5       |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| serviceProvider                                             | 304             | 304   | 304    | 304   | 1       |
+╰-------------------------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭------------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| test/fixtures/TestUSDCFixture.sol:TestUSDCFixture Contract |                 |        |        |        |         |
++===================================================================================================================+
+| Deployment Cost                                            | Deployment Size |        |        |        |         |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| 792029                                                     | 3444            |        |        |        |         |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                            |                 |        |        |        |         |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                              | Min             | Avg    | Median | Max    | # Calls |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| approve                                                    | 44281           | 44322  | 44305  | 44425  | 1950    |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| balanceOf                                                  | 553             | 1170   | 553    | 2553   | 25621   |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| lastReenterReturnData                                      | 1145            | 1145   | 1145   | 1145   | 3       |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| lastReenterSuccess                                         | 375             | 375    | 375    | 375    | 3       |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| mint                                                       | 27157           | 44050  | 44041  | 44161  | 1952    |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| setFeeOnTransferAmount                                     | 21669           | 32625  | 32625  | 43581  | 2       |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| setForceFailTransfer                                       | 21783           | 32739  | 32739  | 43695  | 4       |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| setForceFailTransferFrom                                   | 43688           | 43688  | 43688  | 43688  | 1       |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| setOutgoingFeeAmount                                       | 21669           | 32634  | 32631  | 43605  | 4       |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| setReenterHook                                             | 134338          | 164236 | 156675 | 201697 | 3       |
+|------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| transfer                                                   | 34377           | 47387  | 56061  | 56061  | 5       |
+╰------------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+
+Ran 14 test suites in 10.07s (14.42s CPU time): 188 tests passed, 0 failed, 0 skipped (188 total tests)

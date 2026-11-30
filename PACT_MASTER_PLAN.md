@@ -278,9 +278,9 @@ over unnecessary feature expansion.
 
 Last updated: 2026-11-30.
 
-Phase: M1
+Phase: M1 (Complete Locally) -> M2 Entry
 Current checkpoint: M1.07
-Status: M1.06 APPROVED AT 98/100; M1.07 AUTHORIZED AND IN PROGRESS
+Status: M1.07 APPROVED AT 96/100; M1 CLOSED OUT; M2 ENTRY PLAN PENDING AUTHORIZATION
 
 ### M0 achievements
 
@@ -320,8 +320,8 @@ Final source-bound regression passed: 180/180 tests.
 
 - M1.05: Completed and approved at 98/100.
 - M1.06: Completed and approved at 98/100 (193/193 Foundry tests; 344,064 multi-seed invariant calls).
-- M1.07: Final financial engine audit and approval (in progress).
-- M2: Genuine authenticated Reactive financial execution.
+- M1.07: Completed and approved at 96/100 (201/201 Foundry tests across 16 suites; 188/188 elevated fuzz tests; 344,064 multi-seed invariant calls; M1 closed out locally).
+- M2: Genuine authenticated Reactive financial execution (entry plan prepared; awaiting M2 execution authorization).
 - M3: Genuine AI financial integration.
 - M4: Public responsive application.
 - M5: Security and end-to-end verification.

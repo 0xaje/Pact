@@ -277,8 +277,8 @@ M1 local development is authorized.
 M1.04 approved at 98/100.
 M1.05 approved at 98/100 (180/180 Foundry tests across eight suites).
 M1.06 approved at 98/100 (193/193 Foundry tests across 10 suites; 344,064 multi-seed invariant calls).
-M1.07 (Final financial engine audit) is authorized and in progress.
-M2 remains blocked until M1.07 final approval.
+M1.07 approved at 96/100 (201/201 Foundry tests across 16 suites; 188/188 elevated fuzz tests; 344,064 multi-seed invariant calls; M1 closed out locally).
+M2 entry plan prepared; M2 implementation and deployment remain blocked until explicit M2 execution authorization.
 
 The historical M0 repository and technical readiness gates
 have passed within their defined scope. Outstanding research,

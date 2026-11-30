@@ -1,9 +1,9 @@
 # Pact — Financial Contract Architecture (M1.01)
 
-Version: 1.5 (M1.05 Cancellation and Reconsideration)
+Version: 1.6 (M1.07 Final Financial Engine Audit Reconciliation)
 Date: 2026-11-30
-Milestone: M1.01 — Financial Contract Architecture (Entry Conditions Resolved)  
-Status: M1.06 approved at 98/100 (193/193 Foundry tests across 10 suites); M1.07 final financial engine audit in progress
+Milestone: M1.01–M1.07 — Financial Contract Architecture & Audit
+Status: M1.06 approved at 98/100; M1.07 approved at 96/100 and published (M1 closed out locally; M2 pending M2 execution authorization)
 Network Scope: Base Sepolia (`84532`), Ethereum Sepolia (`11155111`), Unichain Sepolia (`1301`), Reactive Lasna (`5318007`)
 
 ---
@@ -13,7 +13,7 @@ Network Scope: Base Sepolia (`84532`), Ethereum Sepolia (`11155111`), Unichain S
 This document defines the smart contract architecture for Pact's financial commitment engine (M1) and its integration boundaries with multi-chain governance, Reactive Omni callbacks (M2), and off-chain AI evaluation (M3).
 
 ### Critical Distinction: Architecture vs. Implemented/Tested Functionality
-- **This document defines the financial architecture and implementation boundaries.** `PactOrganizationRegistry` and the custody, reservation and settlement portions of `PactTreasury` are implemented and locally tested. Cancellation and bounded reconsideration are also implemented and locally tested. Stateful invariant verification and live governance integration remain pending.
+- **This document defines the financial architecture and implementation boundaries.** `PactOrganizationRegistry` and `PactTreasury` (custody, reservations, partial/full milestone settlement, cancellation, cancellation tombstones, and bounded reconsideration) are implemented, locally unit/fuzz-tested, and verified with 3-seed stateful invariants (`INV-001`–`INV-010`). Live multi-chain governance and Reactive integration remain pending M2.
 - The **37 passing Foundry probe tests** from M0 (`PactOriginProbeTest`, `PactReactiveProbeTest`, `PactDestinationProbeTest`) verify only the M0 integration probes. **They do NOT prove financial invariants (`INV-001`–`INV-010`), USDC custody, organization isolation, replay protection on financial settlements, or M1/M2 security.**
 - Actual financial verification requires M1.02–M1.06 unit, fuzz, and stateful invariant tests, followed by live Base Sepolia / multi-chain testnet execution in M2 and M5.
 
@@ -37,7 +37,7 @@ This document defines the smart contract architecture for Pact's financial commi
 | `PactTreasury` | Base Sepolia (`84532`) | M1 | Authoritative USDC custody, aggregate & per-org accounting, commitment state machine, persistent reconsideration queue. |
 | `PactGovernanceOrigin` | Base (`84532`), Ethereum (`11155111`), Unichain (`1301`) | M1 (Base) / M2 (Remote) | Authorized proposal/milestone/cancellation event emission and local governance execution. |
 | `PactDestinationReceiver` | Base Sepolia (`84532`) | M2 (boundary in M1.01) | Authenticated Reactive callback gateway (`PactCallbackSecurity`), canonical `executionId` replay & conflict protection, invokes `PactTreasury`. |
-| `PactReactiveCoordinator` | Reactive Lasna (`5318007`) | M2 (boundary in M1.01) | Subscribes to origin governance & Base `LiquidityAvailable` / `ReconsiderationBatchProcessed` events; calls `requestCallbackV_1_0`; manages REACT funding. |
+| `PactReactiveCoordinator` | Reactive Lasna (`5318007`) | M2 (boundary in M1.01) | Proposed: subscribes to origin governance & Base `LiquidityAvailable` / `ReconsiderationContinuationRequired` events; calls `requestCallbackV_1_0`; manages REACT funding. |
 
 ### 2.2 Reactive Omni Interface Verification (`IReactiveOmni.sol`)
 - Confirmed against `contracts/src/interfaces/IReactiveOmni.sol` (line 36), `contracts/src/probes/PactReactiveProbe.sol` (line 220), and `evidence/m0/reactive-abi-verification.txt`:
@@ -217,7 +217,7 @@ Pact maintains two synchronized accounting tiers in `PactTreasury`:
    - `0 <= org.reserved <= org.balance` (`INV-002`).
 2. **Aggregate Treasury Tier (`globalBalance`, `globalReserved`, `actualUsdcCustody`):**
    - `actualUsdcCustody = usdc.balanceOf(address(PactTreasury))`.
-   - **Aggregate Invariant:** `0 <= globalReserved <= globalBalance <= actualUsdcCustody`.
+   - **Normal-Operation Custody Condition & Fail-Closed Deficit Behavior:** Under normal ERC-20 custody, `0 <= globalReserved <= globalBalance <= actualUsdcCustody`. However, external token events (e.g., issuer freeze/seize/burn or external balance reduction) can cause `actualUsdcCustody < globalBalance`. `PactTreasury` does **not** assume unconditional custody solvency: `_requireSolventCustody()` enforces `actualUsdcCustody >= globalBalance` fail-closed before `withdrawAvailable`, `approveCommitment`, `settleMilestone`/`settleRemoteMilestone`, and `reconsiderCommitments`/`reconsiderRemoteCommitments`, reverting with `CustodyDeficit(globalBalance, actualCustody)`. `cancelCommitment`/`cancelRemoteCommitment` remain permitted during a deficit so organizations can still release reservations; recovery requires restoring external USDC custody to at least `globalBalance`.
    - `globalReserved == sum(org.reserved)` and `globalBalance == sum(org.balance)` (`INV-009`).
 3. **Unsolicited Transfer Protection (`SEC-001`, `SEC-014`):**
    - Direct `usdc.transfer(address(PactTreasury), x)` increases `actualUsdcCustody` **without** incrementing `globalBalance` or any `orgAccounting[orgId].balance`.
@@ -234,7 +234,7 @@ Pact maintains two synchronized accounting tiers in `PactTreasury`:
    - Cannot touch, shadow, or overwrite any existing `orgId`.
 2. **Strict Role Scoping:** Every role (`ORG_ADMIN`, `TREASURY_MANAGER`, `GOVERNANCE_EXECUTOR`, `MILESTONE_VERIFIER`) is stored under `hasRole[orgId][account][role]`.
    - `ORG_ADMIN` of `orgA` has zero privileges on `orgB`.
-   - `TREASURY_MANAGER` of `orgA` can only deposit/withdraw unreserved funds of `orgA`.
+   - `TREASURY_MANAGER` of `orgA` can only withdraw unreserved funds of `orgA` (`deposit(orgId, amount)` is permissionless for any active `orgId` with exact `balanceAfter - balanceBefore == amount` verification).
 3. **Judge Testing Isolation (`FR-019`):** Judges onboard their own `orgId`, deposit their own testnet USDC, and execute the full financial lifecycle (`AT-001`–`AT-007`) with zero access to any other organization's funds or administrative roles.
 
 ---
@@ -249,8 +249,13 @@ Every authenticated financial instruction (local governance or M2 Reactive callb
 - `originContract`: Must satisfy `registry.isAuthorizedOrigin(orgId, originChainId, originContract)`.
 - `commitmentId = keccak256(abi.encode(originChainId, originContract, orgId, proposalRef))`.
 - `milestoneId = keccak256(abi.encode(commitmentId, milestoneSequence))` (for `SETTLE_MILESTONE`; `bytes32(0)` otherwise).
-- `executionId = keccak256(abi.encode(originChainId, originContract, orgId, actionType, proposalRef, milestoneId))`.
-- `payloadHash = keccak256(abi.encode(orgId, actionType, commitmentId, milestoneId, beneficiary, amount))`.
+- `executionId` (Proposed M2 Gateway Design):
+  - For governance instructions (`APPROVE_COMMITMENT`, `SETTLE_MILESTONE`, `CANCEL_COMMITMENT`): proposed `executionId = keccak256(abi.encode(originChainId, originContract, orgId, actionType, proposalRef, milestoneId))` (exact final M2 derivation to be verified in M2).
+  - For `RECONSIDER_BATCH` (proposed M2 design, deferred to M2 for finalization): `LiquidityAvailable(bytes32 indexed orgId, uint256 available)` and `ReconsiderationContinuationRequired(bytes32 indexed orgId, uint256 remainingInPass, uint256 liquidityVersion)` do not emit `proposalRef` or `milestoneId`. M2 must derive reconsideration `executionId` only from available `LogRecord` fields (such as `(sourceChainId, emitter, txHash, logIndex)` or `(orgId, eventTopic, remainingInPass, liquidityVersion)`), distinguishing:
+    1. **Legitimate successive batches:** Distinct continuation/liquidity events (`txHash`/`logIndex` or updated `(remainingInPass, liquidityVersion)`) yield distinct `executionId`s.
+    2. **Duplicate deliveries:** Redelivery of the same `LogRecord` produces the same `(executionId, payloadHash)` and is ignored idempotently by `PactDestinationReceiver`.
+    3. **Stale callbacks:** Delayed callbacks for an already-completed `liquidityVersion` are safely no-op'd by `PactTreasury.reconsiderRemoteCommitments` (`completedLiquidityVersion == liquidityVersion && remainingInPass == 0`).
+- `payloadHash = keccak256(abi.encode(orgId, actionType, commitmentId, milestoneId, beneficiary, amount))` (proposed M2 gateway payload binding).
 
 ### 6.2 Replay, Cross-Chain Ordering, Revoked Origins, and Conflicting-Payload Protection (`SEC-008`, `SEC-009`)
 1. **At `PactDestinationReceiver` (M2 Callback Gateway):**
@@ -264,8 +269,8 @@ Every authenticated financial instruction (local governance or M2 Reactive callb
 3. **Cross-Chain Ordering & Cancellation-Before-Approval Handling:**
    - If `cancelCommitment(orgId, commitmentId, originChainId, originContract, proposalRef)` arrives *before* `approveCommitment` (cross-chain race where `status == NONE`), `PactTreasury` records a terminal `CANCELLED` tombstone (`wasFunded = false`, `paidAmount = 0`, `releasedAmount = 0`).
    - Creating a cancellation tombstone requires a valid canonical commitment identity and an authorized original origin.
-   - A subsequent valid approval against a pre-approval tombstone returns CANCELLED and emits LateApprovalRejected without reserving funds.
-   - Existing cancelled commitments retain their original approval data. Exact approval replays remain idempotent; conflicting approval data is rejected.
+   - A subsequent valid approval against a pre-approval tombstone (`status == CANCELLED && originalAmount == 0`) returns `CANCELLED` and emits `LateApprovalRejected` without reserving funds and without requiring a match on `recipient` or `amount` (since no prior approval fields were recorded).
+   - Existing previously approved and cancelled commitments (`status == CANCELLED && originalAmount != 0`) retain their original approval data: exact approval replays emit `DuplicateCommitmentIgnored` and return `CANCELLED`, whereas any differing field reverts `ConflictingCommitment`.
    - Cancellation never reverses previously completed milestone payments.
 4. **Unified Replay Protection Across Direct & Reactive Paths:**
    - Local callers (`GOVERNANCE_EXECUTOR`, `MILESTONE_VERIFIER`, `ORG_ADMIN` authenticated via `registry.checkRole`) and `reactiveGateway` execute through the **same** `PactTreasury` commitment and milestone state checks.
@@ -432,28 +437,28 @@ Autonomous Reactive reconsideration is not yet verified.
 | `FR-002` | Treasury funding | `PactTreasury.deposit(orgId, amount)` with `balanceBefore/After` | Implemented and locally tested (M1.02) |
 | `FR-003` | Treasury accounting | `getOrgAccounting(orgId)` + `globalBalance`/`globalReserved` | Implemented and locally tested (M1.02) |
 | `FR-004`, `FR-018` | AI evaluation & alt provider | Read-only off-chain AI boundary + schema validation | Boundary defined (M3 pending) |
-| `FR-005`, `FR-006` | Multi-chain governance | `PactGovernanceOrigin` + `orgOrigins` allowlist (`84532`,`11155111`,`1301`) | Architected (M1/M2 pending) |
-| `FR-007`, `FR-008` | Atomic reservations & overcommitment | `available >= amount` -> `FUNDED`, else `APPROVED_UNFUNDED` (`0` reserved) | Implemented and locally tested (M1.03) |
+| `FR-005`, `FR-006` | Multi-chain governance | `PactGovernanceOrigin` + `orgOrigins` allowlist (`84532`,`11155111`,`1301`) | Local Base origin & treasury checks verified (M1.03–M1.06); remote M2 origin contracts pending |
+| `FR-007`, `FR-008` | Atomic reservations & overcommitment | `available >= amount` -> `FUNDED`, else `APPROVED_UNFUNDED` (`0` reserved) | Implemented and locally verified (M1.03, M1.06 invariants) |
 | `FR-009`, `FR-014` | Reactive coordination & offline | `PactReactiveCoordinator` (`requestCallbackV_1_0`) -> `PactDestinationReceiver` | Boundary defined (M2 pending) |
-| `FR-010`, `FR-011` | Milestone & partial settlement | `settleMilestone` reduces `balance` & `reserved` by `amount` | Implemented and locally tested (M1.04) |
-| `FR-012` | Cancellation | Local and remote cancellation release only unpaid reservations | Implemented and locally tested (M1.05); live integration pending |
-| `FR-013` | Replay protection | `executionId`/`payloadHash` + `milestones[...].settled` + `commitments` | Treasury replay protection locally tested; M2 gateway verification pending |
-| `FR-015`, `FR-017` | Monitoring & bounded recovery | Lifecycle events + bounded `executionId` retry (`PACT-001`/`002`/`010` safe) | Boundary defined (M2/M4 pending) |
-| `FR-016` | Autonomous reconsideration | Persistent ordered linked-list + cursor + sequence boundaries + liquidity versions + bounded scan | Bounded reconsideration implemented and locally tested (M1.05); autonomous execution pending M2 |
-| `FR-019` | Repeatable judge testing | Permissionless isolated `createOrganization` | Local onboarding tested; end-to-end judge testing pending |
+| `FR-010`, `FR-011` | Milestone & partial settlement | `settleMilestone` / `settleRemoteMilestone` reduce `balance` & `reserved` by `amount` | Implemented and locally verified (M1.04, M1.06 invariants) |
+| `FR-012` | Cancellation | `cancelCommitment` / `cancelRemoteCommitment` release only unpaid reservations | Implemented and locally verified (M1.05, M1.06 invariants); live integration pending |
+| `FR-013` | Replay protection | `executionId`/`payloadHash` + `milestones[...].settled` + `commitments` + tombstones | Treasury replay protection locally verified (M1.03–M1.06); M2 gateway verification pending |
+| `FR-015`, `FR-017` | Monitoring & bounded recovery | Lifecycle events + bounded `executionId` retry (`PACT-001`/`002`/`010` safe) | Treasury events implemented; M2/M4 monitoring & recovery pending |
+| `FR-016` | Autonomous reconsideration | Persistent ordered linked-list + cursor + sequence boundaries + liquidity versions + `MAX_RECONSIDER_SCAN = 25` | Bounded reconsideration implemented and locally verified (M1.05–M1.06); autonomous execution pending M2 |
+| `FR-019` | Repeatable judge testing | Permissionless isolated `createOrganization` | Local onboarding & isolation verified (M1.02–M1.06); end-to-end judge testing pending |
 | `FR-020` | Public responsive app | Read-only view functions + traditional wallet flows | Boundary defined (M4 pending) |
-| `SEC-001`–`SEC-002` | Custody & atomic solvency | `globalReserved <= globalBalance <= usdc.balanceOf(this)`; unsolicited ignored | `SEC-001` (M1.02), `SEC-002` (M1.03+) |
-| `SEC-003`–`SEC-007` | Auth, isolation, origin, proxy, Reactive | `PactOrganizationRegistry` + `PactCallbackSecurity` | `SEC-004` (M1.02), others (M1.03+/M2) |
-| `SEC-008`–`SEC-011` | Replay, conflict, cap, cancel guard | Canonical `executionId`/`payloadHash`, `amount <= remaining`, terminal checks | Settlement and cancellation protection locally tested; M2 authentication pending |
-| `SEC-012`–`SEC-015` | Withdraw cap, CEI, SafeERC20, recovery | `withdrawAvailable <= available`, `nonReentrant`, `maxScan` & bounded retry | `SEC-012`–`014` (M1.02), `SEC-015` (M2) |
+| `SEC-001`–`SEC-002` | Custody & atomic solvency | `globalReserved <= globalBalance <= usdc.balanceOf(this)`; unsolicited ignored; `_requireSolventCustody` | Locally verified (M1.02–M1.06); live USDC custody pending M2 |
+| `SEC-003`–`SEC-007` | Auth, isolation, origin, proxy, Reactive | `PactOrganizationRegistry` + `PactCallbackSecurity` | Treasury auth/isolation/origin checks locally verified (M1.02–M1.06); M2 proxy/Reactive identity pending |
+| `SEC-008`–`SEC-011` | Replay, conflict, cap, cancel guard | Canonical IDs, `amount <= remaining`, terminal & tombstone checks | Locally verified (M1.03–M1.06); M2 gateway binding pending |
+| `SEC-012`–`SEC-015` | Withdraw cap, CEI, SafeERC20, recovery | `withdrawAvailable <= available`, `nonReentrant`, `_transferExact`, `MAX_RECONSIDER_SCAN = 25` | `SEC-012`–`014` locally verified (M1.02–M1.06); `SEC-015` M2 retry pending |
 | `SEC-016`–`SEC-020` | AI, keys, RPC, gas isolation, receipts | Read-only AI, no keys, `PactServiceSecurity` separate from `PactTreasury` | Boundary defined (M2/M3/M5) |
-| `INV-001`–`INV-010` | All 10 financial invariants | Single-lock `PactTreasury` state machine + integer 6-decimal USDC | Architected; **Foundry invariant suite required in M1.06** |
+| `INV-001`–`INV-010` | All 10 financial invariants | Single-lock `PactTreasury` state machine + integer 6-decimal USDC | **Locally verified** via Foundry stateful invariant suite (M1.06, `344,064` calls, `0` reverts) |
 
 ---
 
 ## 11. Next Milestone Gate
 
-M1.02 implements `PactOrganizationRegistry`, USDC custody, permission isolation, and aggregate/per-org accounting. M1.03 reservations are implemented locally. M1.04 settlement is implemented locally. M1.05 is implemented and locally tested. M1.06 requires M1.05 final approval. M2 requires M1.07 approval.
+M1.01–M1.06 are completed and approved locally (`M1.06` approved at `98/100`). **M1.07 (Final Financial Engine Audit)** is in progress; **M2 (Multi-chain Reactive Integration)** remains blocked until M1.07 approval.
 
 
 
@@ -471,9 +476,7 @@ Implemented locally:
 
 Pending:
 
-- M1.05: Final documentation review and owner approval.
-- M1.06: Complete stateful financial invariant testing.
-- M1.07: Final financial engine review.
+- M1.07: Final financial engine audit acceptance.
 - M2: Authenticated application callbacks and genuine USDC execution.
 
 ### Deployment restrictions
@@ -508,10 +511,11 @@ entry points, event signatures and M2 recovery boundaries.
 
 ### Verification status
 
-Historical M1.04 final regression: 102/102 Foundry tests passed.
+- Historical M1.04 final regression: `102/102` Foundry tests passed.
+- Approved M1.05 final regression: `180/180` Foundry tests passed (`8` suites).
+- Approved M1.06 closeout regression: `193/193` Foundry tests passed (`10` suites), `180/180` elevated `10,001`-run fuzz tests, `344,064` multi-seed stateful invariant calls (`0` reverts).
+- **M1.07 scenario gas profiling & manual security audit:** Approved at **96/100** (`201/201` Foundry tests across `16` suites, `188/188` elevated `10,001`-run fuzz tests across `14` suites, `344,064` multi-seed invariant calls, `0` reverts); M1 closed out locally, M2 pending M2 execution authorization. (Cold-storage `reconsiderRemoteCommitments(orgId, 25)` observed locally at `1,356,173` gas — carried forward as a mandatory M2 integration consideration, not a proven upper bound or final `CALLBACK_GAS_LIMIT`.)
 
-M1.05 regression before source comment corrections: 180/180 Foundry tests passed, with zero failures or skips. Final source-bound regression pending.
-
-No genuine application USDC settlement is claimed.
+No genuine application USDC settlement or live Reactive execution is claimed.
 
 END OF FINANCIAL CONTRACT ARCHITECTURE

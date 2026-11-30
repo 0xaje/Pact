@@ -81,7 +81,7 @@ and verification.
 
 ## Development Status
 
-Current milestone: M1 — Financial Commitment Engine (M1.06 approved at 98/100 with 193/193 Foundry tests across 10 suites; M1.07 final financial engine audit in progress).
+Current milestone: M1 — Financial Commitment Engine (M1.01–M1.07 completed and locally approved at 96/100 with 201/201 Foundry tests across 16 suites; M2 Multi-chain Reactive integration pending M2 authorization).
 
 Live testnet USDC settlement and multi-chain Reactive financial integration remain pending M2.
 
