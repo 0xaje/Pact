@@ -275,9 +275,9 @@ the competition deadline.
 
 M1 local development is authorized.
 M1.04 approved at 98/100.
-M1.05 implementation and local regression completed.
-M1.05 final documentation review and owner approval remain pending.
-M1.06 remains blocked until M1.05 approval.
+M1.05 approved at 98/100 (180/180 Foundry tests across eight suites).
+M1.06 approved at 98/100 (193/193 Foundry tests across 10 suites; 344,064 multi-seed invariant calls).
+M1.07 (Final financial engine audit) is authorized and in progress.
 M2 remains blocked until M1.07 final approval.
 
 The historical M0 repository and technical readiness gates

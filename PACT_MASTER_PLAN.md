@@ -279,8 +279,8 @@ over unnecessary feature expansion.
 Last updated: 2026-11-30.
 
 Phase: M1
-Current checkpoint: M1.05
-Status: M1.05 APPROVED AT 98/100; M1.06 AUTHORIZED
+Current checkpoint: M1.07
+Status: M1.06 APPROVED AT 98/100; M1.07 AUTHORIZED AND IN PROGRESS
 
 ### M0 achievements
 
@@ -319,8 +319,8 @@ Final source-bound regression passed: 180/180 tests.
 ### Remaining implementation gates
 
 - M1.05: Completed and approved at 98/100.
-- M1.06: Stateful financial invariant verification.
-- M1.07: Final financial engine audit and approval.
+- M1.06: Completed and approved at 98/100 (193/193 Foundry tests; 344,064 multi-seed invariant calls).
+- M1.07: Final financial engine audit and approval (in progress).
 - M2: Genuine authenticated Reactive financial execution.
 - M3: Genuine AI financial integration.
 - M4: Public responsive application.
@@ -354,7 +354,7 @@ No new deployment or spending is authorized.
 
 The following documents supplement this master plan:
 
-- AGENTS.md
+- AGENTS.md (including permanent verification and quality-control rules VR-001 through VR-015)
 - docs/TECHNICAL_DECISIONS.md
 - docs/JUDGING_CRITERIA.md
 - docs/FUNCTIONAL_REQUIREMENTS.md

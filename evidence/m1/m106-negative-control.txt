@@ -1,0 +1,25 @@
+=== PACT M1.06 NEGATIVE-CONTROL FAILURE ENFORCEMENT (EXPECTED FAILURE) ===
+Mon Nov 30 20:44:34 UTC 2026
+forge 0.3.0 (5a8bd89 2024-12-20T08:46:21.555250780Z)
+Compiling 1 files with Solc 0.8.29
+Solc 0.8.29 finished in 23.23ms
+Compiler run successful!
+
+Ran 1 test for test/invariant/NegativeControl.t.sol:NegativeControlInvariantTest
+[FAIL: IntentionalUnexpectedFailure()]
+	[Sequence]
+		sender=0x000000000000000000000000000000000000007f addr=[test/invariant/NegativeControl.t.sol:NegativeControlHandler]0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f calldata=triggerUnexpectedRevert() args=[]
+ invariant_mustFailOnUnexpectedRevert() (runs: 0, calls: 0, reverts: 1)
+Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 2.72ms (2.17ms CPU time)
+
+Ran 1 test suite in 6.17ms (2.72ms CPU time): 0 tests passed, 1 failed, 0 skipped (1 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/invariant/NegativeControl.t.sol:NegativeControlInvariantTest
+[FAIL: IntentionalUnexpectedFailure()]
+	[Sequence]
+		sender=0x000000000000000000000000000000000000007f addr=[test/invariant/NegativeControl.t.sol:NegativeControlHandler]0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f calldata=triggerUnexpectedRevert() args=[]
+ invariant_mustFailOnUnexpectedRevert() (runs: 0, calls: 0, reverts: 1)
+
+Encountered a total of 1 failing tests, 0 tests succeeded
+OBSERVED_EXIT_CODE=1

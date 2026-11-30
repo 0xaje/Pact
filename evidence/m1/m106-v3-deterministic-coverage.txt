@@ -1,0 +1,37 @@
+=== PACT M1.06 V3 DETERMINISTIC TARGETED & COVERAGE ===
+Mon Nov 30 21:14:38 UTC 2026
+No files changed, compilation skipped
+
+Ran 6 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11988371)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 14112056)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 951046)
+[PASS] testDeterministic_FailedSettlementAndRecovery() (gas: 9776946)
+[PASS] testDeterministic_PermissionAndOrgRecoveryJourneys() (gas: 10492647)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7800101)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 16.40ms (43.90ms CPU time)
+
+Ran 1 test suite in 19.19ms (16.40ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 14112056)
+    ├─ emit OpCoverage(action: "deposit", succeeded: 5, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "withdraw", succeeded: 1, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "approveFunded", succeeded: 3, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "approveUnfunded", succeeded: 3, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "settlePartial", succeeded: 2, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "settleComplete", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "cancelFunded", succeeded: 2, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "cancelUnfunded", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "cancelTombstone", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "reconsiderProductive", succeeded: 2, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "reconsiderNoOp", succeeded: 0, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "tokenFailure", succeeded: 2, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "depositTokenFail", succeeded: 0, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "withdrawTokenFail", succeeded: 0, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "unsolicited", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "deficitInject", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "deficitRecover", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "unauthorized", succeeded: 0, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+[PASS] testDeterministic_FailedSettlementAndRecovery() (gas: 9776946)
+    ├─ emit OpCoverage(action: "settleLocalTokenFail", succeeded: 0, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "settleRemoteTokenFail", succeeded: 0, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 0)
+EXIT_CODE=0

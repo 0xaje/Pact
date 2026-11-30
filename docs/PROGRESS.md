@@ -1,6 +1,6 @@
 # Pact - Development Progress
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## 1. Completed Technical Work
 
@@ -22,14 +22,15 @@ The M0 technical validation established:
 
 ## 2. Test Evidence
 
-Solidity probe tests: 37 previously passed.
-Python AI and tool tests: 30 previously passed.
-Combined historical total: 67.
+Historical M0 validation baseline:
+- Solidity probe tests: 37 passed.
+- Python AI and tool tests: 30 passed (not combined with M1 Solidity totals).
 
-The suites have not been rerun together as
-a final application regression.
-
-No completed financial engine is claimed.
+Latest completed M1.05 Solidity regression baseline:
+- 180/180 Foundry tests passed across eight suites (0 failed, 0 skipped, exit code 0).
+- 100,020 reported fuzz executions.
+- Evidence: `evidence/m1/m105-final-regression.txt` (SHA256: `4ad0f2d531254bd61ff46a18bd2605d61c7f67fbfa252d470ded3e14fd9fd13e`).
+- M1.06 stateful financial invariant verification is authorized and in progress.
 
 ## 3. Documentation Progress
 
@@ -93,7 +94,7 @@ unsupported completion claims.
 
 ## 8. Implementation Progress
 
-M1: In progress — registry, custody, reservations, settlement, cancellation and bounded reconsideration implemented locally. M1.04 approved at 98/100. M1.05 historical regression: 180/180 passed. M1.05 approved at 98/100.
+M1: In progress — M1.01-M1.06 approved (M1.06 approved at 98/100; 193/193 Foundry tests across 10 suites). M1.07 (Final financial engine audit) authorized and in progress.
 M2: Application implementation not started.
 M3: Application implementation not started.
 M4: Not started.
@@ -388,5 +389,25 @@ M1.06 authorized.
 
 Remote synchronization authorized.
 No new deployment or spending authorized.
+
+## M1.06 - Stateful Financial Invariant Verification (V3 Final Targeted Acceptance Corrections)
+
+Date: 2026-11-30
+
+- Recorded permanent verification rules `VR-001` through `VR-015` in `AGENTS.md` (with `VR-007` requiring weakness correction before delivery) and referenced them in `PACT_MASTER_PLAN.md`.
+- Reconciled outdated milestone status across `README.md`, `docs/CURRENT_STATUS.md`, `docs/MILESTONE_EXECUTION.md`, `docs/FINANCIAL_ARCHITECTURE.md`, and `docs/PROGRESS.md`.
+- Resolved all `M106-F01` through `M106-F10` findings, including final V3 targeted corrections:
+  - **F06:** Extended `StateSnapshot`/`_assertUnchanged` with `otherOrgPaid`, `otherOrgReleased`, and `ReconsiderationState.lastSequence`; distinguished state-changing 0-scanned/0-funded reconsideration metadata completions from true idempotent no-ops via `_isReconsiderStateUnchanged`.
+  - **F08:** Added `opDepositTokenFail`, `opWithdrawTokenFail`, `opSettleLocalTokenFail`, `opSettleRemoteTokenFail` and `testDeterministic_FailedSettlementAndRecovery` (local + remote settlement failure, recovery, and replay).
+  - **F09:** Added `invariant_unapprovedCommitmentRemainsNone` verifying genuinely absent canonical IDs remain `NONE` with zero reservations, queue links, or milestones.
+  - **F10:** Added `testDeterministic_PermissionAndOrgRecoveryJourneys` (manager, executor, verifier, origin, and org deactivation rejection-and-recovery journeys asserting actual `treasury` state).
+- Verified 3 distinct fuzz seeds (`0x1111`, `0x2222`, `0x3333`) at 256 runs × 64 depth (`16,384` calls per invariant per seed; `344,064` total invariant calls, `0` reverts) in `evidence/m1/m106-v3-invariant-seeds.txt`.
+- Verified full regression: **193/193 Foundry tests passed** across 10 suites (`0` failed, `0` skipped, exit code `0`) in `evidence/m1/m106-v3-final-regression.txt`.
+- Verified elevated `10,001`-run fuzz baseline: **180/180 passed** across 8 non-invariant suites in `evidence/m1/m106-v3-elevated-fuzz-regression.txt`.
+- Verified production contract sizes unchanged (`PactTreasury`: 18,692 B runtime, 19,517 B initcode) in `evidence/m1/m106-v3-contract-sizes.txt`.
+- Consolidated review package: `evidence/m1/M106_INDEPENDENT_REVIEW_PACKAGE_V3.md`.
+- Final closeout regression (`evidence/m1/m106-final-closeout-regression.txt`): **193/193 passed** across 10 suites (`0` failed, `0` skipped, exit code `0`).
+- Owner approval recorded in `evidence/m1/m106-owner-approval.txt` (98/100; M1.07 authorized).
+- Status: M1.06 approved and closed out; M1.07 (Final financial engine audit) authorized and in progress.
 
 END OF PROGRESS RECORD

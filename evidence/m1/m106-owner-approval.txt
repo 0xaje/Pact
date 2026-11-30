@@ -1,0 +1,44 @@
+PACT M1.06 FINAL APPROVAL
+
+Date: 2026-11-30 22:22:40 +01:00 (2026-11-30T21:22:40Z)
+Milestone: M1.06 — Stateful Financial Invariant Verification
+
+Owner approval: APPROVED
+Owner instruction: "approved and proceed"
+Independent assessment: 98/100
+Minimum required: 95/100
+
+Reviewed V3 package: evidence/m1/M106_INDEPENDENT_REVIEW_PACKAGE_V3.md
+Reviewed V3 package size: 165040 bytes
+Reviewed V3 package SHA256: 1d2e8c336cac9bb06aae71392c80e549002cd2c1e798f58046fb2c8969ff9987
+
+Closeout Check A (Source-checksum reconciliation): PASSED
+- Disk vs V3 embedded PactTreasuryInvariantHandler.sol: exact byte-for-byte match (af61d35310bd89d52268c7d62400b030f472664102efa85275108333ca3fe6d7, 61687 B).
+- Disk vs V3 embedded PactTreasury.invariant.t.sol (pre-comment-fix): exact byte-for-byte match (f2d8290d3f8f9d7e7c4138890537b070eef74ebba6b3925ec4cd32443b068cb1, 37228 B).
+- External extractor variance explained by trailing LF normalization (61688 B / 37229 B) with zero substantive differences.
+
+Closeout Check B (Comment correction): PASSED
+- Corrected origin-deauthorization comment in contracts/test/invariant/PactTreasury.invariant.t.sol to accurately reflect rejected remote approval followed by reauthorization, remote approval, and settlement.
+- Post-edit PactTreasury.invariant.t.sol SHA256: 54f85a2985b032366aed4cfe9d428f3a0d23c50f68674a0e980854e98a366749.
+
+Final closeout regression: 193/193 passed across 10 suites (0 failed, 0 skipped, exit code 0)
+- 180 historical tests preserved + 7 stateful invariants + 6 deterministic adversarial/recovery tests
+- 3 invariant seeds (0x1111, 0x2222, 0x3333): 344,064 total invariant calls, 0 reverts (fail-on-revert = true)
+- Elevated 10,001-run fuzz baseline: 180/180 passed across 8 non-invariant suites
+- PactTreasury runtime: 18692 bytes (unchanged); PactOrganizationRegistry runtime: 5327 bytes (unchanged)
+- Final closeout evidence: evidence/m1/m106-final-closeout-regression.txt (SHA256: 704e4855f27e5bd148659c3fe84aac0e9766ea1bd227a5bc765829febe91e509)
+
+Remaining limitations:
+- Local Foundry execution with TestUSDCFixture only; genuine Base Sepolia USDC settlement and Reactive Network execution remain pending M2.
+- Foundry 0.3.0 resets handler storage per invariant run (aggregate multi-run counters not persisted).
+- M0.15 external research, official cutoff verification, and Python test portability remain open in parallel.
+
+Authorized next milestone: M1.07 — Final Financial Engine Audit
+New deployment and spending: NOT AUTHORIZED
+
+This is an internal/independent engineering assessment, not an official hackathon judging result.
+ec0905d4c507576158e15d07d92504b31ac33a69fab9c840140adfd4edeb1e07  contracts/src/core/PactTreasury.sol
+1fddb7bd9ef308542c8200a8f15a4a15a97eddad2308583132b4ce2a777f0134  contracts/src/core/PactOrganizationRegistry.sol
+af61d35310bd89d52268c7d62400b030f472664102efa85275108333ca3fe6d7  contracts/test/invariant/PactTreasuryInvariantHandler.sol
+54f85a2985b032366aed4cfe9d428f3a0d23c50f68674a0e980854e98a366749  contracts/test/invariant/PactTreasury.invariant.t.sol
+704e4855f27e5bd148659c3fe84aac0e9766ea1bd227a5bc765829febe91e509  evidence/m1/m106-final-closeout-regression.txt

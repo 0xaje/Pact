@@ -3,7 +3,7 @@
 Version: 1.5 (M1.05 Cancellation and Reconsideration)
 Date: 2026-11-30
 Milestone: M1.01 — Financial Contract Architecture (Entry Conditions Resolved)  
-Status: M1.05 implemented and locally tested; final review pending
+Status: M1.06 approved at 98/100 (193/193 Foundry tests across 10 suites); M1.07 final financial engine audit in progress
 Network Scope: Base Sepolia (`84532`), Ethereum Sepolia (`11155111`), Unichain Sepolia (`1301`), Reactive Lasna (`5318007`)
 
 ---

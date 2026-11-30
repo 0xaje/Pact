@@ -1,0 +1,73 @@
+=== PACT M1.06 V3 MULTI-SEED STATEFUL INVARIANT VERIFICATION ===
+Mon Nov 30 21:14:40 UTC 2026
+forge 0.3.0 (5a8bd89 2024-12-20T08:46:21.555250780Z)
+=== SEED: 0x1111 ===
+No files changed, compilation skipped
+
+Ran 6 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11988371)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 14112056)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 951046)
+[PASS] testDeterministic_FailedSettlementAndRecovery() (gas: 9776946)
+[PASS] testDeterministic_PermissionAndOrgRecoveryJourneys() (gas: 10492647)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7800101)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 18.27s (49.83ms CPU time)
+
+Ran 7 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryInvariantTest
+[PASS] invariant_aggregateAccountingEqualsSumOfOrgs() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_commitmentsConservationAndStatus() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_custodyReconciliation() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_orgAccountingMatchesIndependentGhost() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_queueStructureConsistent() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_unapprovedCommitmentRemainsNone() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_zeroUnexpectedFailures() (runs: 256, calls: 16384, reverts: 0)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 18.27s (59.42s CPU time)
+
+Ran 2 test suites in 18.28s (36.54s CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+=== SEED: 0x2222 ===
+No files changed, compilation skipped
+
+Ran 6 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11988371)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 14112056)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 951046)
+[PASS] testDeterministic_FailedSettlementAndRecovery() (gas: 9776946)
+[PASS] testDeterministic_PermissionAndOrgRecoveryJourneys() (gas: 10492647)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7800101)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 19.95s (43.44ms CPU time)
+
+Ran 7 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryInvariantTest
+[PASS] invariant_aggregateAccountingEqualsSumOfOrgs() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_commitmentsConservationAndStatus() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_custodyReconciliation() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_orgAccountingMatchesIndependentGhost() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_queueStructureConsistent() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_unapprovedCommitmentRemainsNone() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_zeroUnexpectedFailures() (runs: 256, calls: 16384, reverts: 0)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 21.21s (70.79s CPU time)
+
+Ran 2 test suites in 21.21s (41.15s CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+=== SEED: 0x3333 ===
+No files changed, compilation skipped
+
+Ran 7 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryInvariantTest
+[PASS] invariant_aggregateAccountingEqualsSumOfOrgs() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_commitmentsConservationAndStatus() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_custodyReconciliation() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_orgAccountingMatchesIndependentGhost() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_queueStructureConsistent() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_unapprovedCommitmentRemainsNone() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_zeroUnexpectedFailures() (runs: 256, calls: 16384, reverts: 0)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 23.90s (80.15s CPU time)
+
+Ran 6 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11988371)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 14112056)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 951046)
+[PASS] testDeterministic_FailedSettlementAndRecovery() (gas: 9776946)
+[PASS] testDeterministic_PermissionAndOrgRecoveryJourneys() (gas: 10492647)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7800101)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 23.90s (34.85ms CPU time)
+
+Ran 2 test suites in 23.91s (47.79s CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+EXIT_CODE=0

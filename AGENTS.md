@@ -376,4 +376,22 @@ Local unit, fuzz and adversarial testing fixtures are
 permitted exclusively for development verification.
 They cannot replace genuine testnet acceptance evidence.
 
+## Permanent Verification and Quality-Control Rules (VR-001 to VR-015)
+
+- **VR-001 — Source comprehension:** Read all relevant documents, contracts, interfaces, configuration files and existing tests completely before making technical decisions.
+- **VR-002 — Authoritative verification:** Verify information against its authoritative source. Memory, previous AI responses and assumptions are not sufficient evidence.
+- **VR-003 — Cross-verification:** Cross-check documentation against actual implementation, configuration and execution evidence.
+- **VR-004 — No guessing:** Never invent missing information, function names, contract addresses, wallet addresses, transaction hashes, test results or external source verification.
+- **VR-005 — Financial identifier safety:** Retrieve wallet addresses directly from authoritative wallet records. Validate address format, checksum where applicable, ownership, destination network and token identity before recommending any transfer. Never reconstruct a wallet address by guessing missing characters. Never expose private keys, recovery phrases or keystore passwords.
+- **VR-006 — Command verification:** Review commands for syntax, installed tool compatibility, correct paths, permissions, security implications and unintended side effects before recommending or executing them.
+- **VR-007 — Prompt quality assurance:** Before delivering any prompt or implementation instruction, confirm the objective, current project state, referenced files/identifiers, contradictory instructions, missing acceptance criteria, authorization boundaries, security implications, correct identified weaknesses, and perform a final review of the complete prompt.
+- **VR-008 — Independent technical review:** Do not automatically accept another agent's conclusions. Verify its claims against actual evidence.
+- **VR-009 — Correction before progression:** Correct identified defects before advancing to another milestone.
+- **VR-010 — Evidence classification:** Clearly distinguish verified facts, reported results, assumptions, proposed designs and unresolved information.
+- **VR-011 — Verification honesty:** Never claim to have inspected, tested, retrieved or verified something unless the relevant action was actually performed.
+- **VR-012 — Adversarial review:** Evaluate how implementations could fail under unexpected inputs, unauthorized actors, repeated operations, conflicting instructions and interrupted execution.
+- **VR-013 — Reproducibility:** Record exact commands, versions, relevant checksums, test outputs, execution results and reproducible failure cases.
+- **VR-014 — Stop on critical uncertainty:** When essential financial, security or implementation information cannot be verified, stop the affected operation and disclose the blocker.
+- **VR-015 — Final quality gate:** Before submitting any completed milestone, perform a second review of the implementation, documentation, tests, evidence and acceptance criteria. Passing tests alone do not establish complete correctness.
+
 END OF MANDATORY INSTRUCTIONS

@@ -2,8 +2,8 @@
 
 Last updated: 2026-11-30
 Current milestone: M1
-Current checkpoint: M1.05 - Cancellation and bounded reconsideration (final review)
-Implementation authorization: M1.05 LOCAL DEVELOPMENT; M1.06 pending M1.05 approval
+Current checkpoint: M1.07 - Final financial engine audit (in progress)
+Implementation authorization: M1.06 APPROVED AT 98/100; M1.07 AUTHORIZED AND IN PROGRESS; M2+ pending approval
 
 ## 1. Project Identity
 
@@ -57,7 +57,7 @@ M0.16: Completed - documentation consolidation.
 M0.17: Completed - initial public repository established.
 M0.18: Technical readiness passed; parallel research approved.
 
-M1: In progress — M1.01-M1.05 implemented locally. M1.04 approved at 98/100. M1.05 pre-comment-correction regression: 180/180 passed. Final review pending.
+M1: In progress — M1.01-M1.06 completed and approved (M1.06 approved at 98/100; final closeout regression: 193/193 across 10 suites). M1.07 (Final financial engine audit) authorized and in progress.
 M2-M6: Pending.
 
 ## 5. Documentation Status
@@ -111,8 +111,8 @@ Pact currently retains its original minimal ABI.
 
 ## 8. Next Authorized Actions
 
-- Complete M1.05 documentation reconciliation, final regression and owner approval.
-- Do not begin M1.06 until M1.05 is approved.
+- Complete M1.07 final financial engine audit plan and obtain independent review/approval before M2.
+- Do not begin M2 until M1.07 is approved.
 - Complete M1.06 and M1.07 before M2.
 - Continue external research in parallel.
 - Preserve all genuine research feedback.
@@ -132,15 +132,13 @@ The initial Python working-directory error was
 resolved by executing from the repository root.
 Permanent test portability remains outstanding.
 
-## 10. Latest M1.03 Regression
+## 10. Latest Completed M1.06 Regression & Invariant Verification
 
-- Solidity: 77/77 passed.
-- Six test suites; zero failures and zero skipped.
-- Six fuzz tests with 10,001 executions each.
-- Total reported fuzz executions: 60,006.
-- Financial verification remains local-only.
-- Full stateful financial invariants remain pending M1.06.
-- Remote publication remains unverified.
-- M1.03 subsequently approved; M1.04 local implementation proceeded.
+- Combined Foundry regression: **193/193 passed** across 10 suites (180 existing tests + 7 stateful invariants + 6 deterministic adversarial/recovery/coverage tests; 0 failed, 0 skipped, exit code 0).
+- Elevated fuzz baseline (`--fuzz-runs 10001`): **180/180 passed** across 8 non-invariant suites (`10,002` runs reported per fuzz test, 0 failed, 0 skipped).
+- Stateful invariant verification (`fail-on-revert = true`, `runs = 256`, `depth = 64`): **7/7 invariants passed** across 3 distinct seeds (`0x1111`, `0x2222`, `0x3333`) with `16,384` calls per invariant per seed (`344,064` total invariant calls, `0` unexpected reverts).
+- Evidence: `evidence/m1/m106-final-closeout-regression.txt`, `evidence/m1/m106-v3-elevated-fuzz-regression.txt`, `evidence/m1/m106-v3-invariant-seeds.txt`, `evidence/m1/m106-v3-deterministic-coverage.txt`, `evidence/m1/m106-v3-contract-sizes.txt`, `evidence/m1/M106_INDEPENDENT_REVIEW_PACKAGE_V3.md`, `evidence/m1/m106-owner-approval.txt`.
+- Production `PactTreasury` size unchanged: `18,692` B runtime (`5,884` B margin), `19,517` B initcode.
+- M1.06 approved at 98/100; M1.07 final financial engine audit is authorized and in progress; M2 remains blocked.
 
 END OF CURRENT STATUS
