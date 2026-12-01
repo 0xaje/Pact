@@ -1555,6 +1555,36 @@ contract PactReactiveCoordinatorTest {
     /// SYSTEM and callback proxy delivery are simulated; not live-chain evidence.
     /// @notice Fresh coordinator bootstrap from newly emitted authoritative events.
     /// @dev SYSTEM delivery is simulated locally; this is not a live subscription proof.
+    /// @notice Characterizes first-seen same-epoch bootstrap ordering risk.
+    /// @dev Passing means the conflict is demonstrated, NOT that it is mitigated.
+    function testFreshCoordinatorSameEpochBootstrapFirstSeenConflictIsNotReconciled() public {
+        vm.chainId(5318007);
+        PactReactiveCoordinator fresh = new PactReactiveCoordinator(
+            address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
+        );
+        bytes32 lifecycleTopic = keccak256("ExistingOrgSynced(bytes32,address,uint64,bool)");
+
+        // Delayed snapshot arrives first, with an admin that is no longer current.
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(baseOrigin), uint256(lifecycleTopic),
+            uint256(orgA), uint256(uint160(ADMIN_B)), 0,
+            abi.encode(uint64(1), true), 910, 0));
+        assert(fresh.orgAdmins(orgA) == ADMIN_B);
+
+        // A later authoritative snapshot with the same epoch cannot repair it.
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(baseOrigin), uint256(lifecycleTopic),
+            uint256(orgA), uint256(uint160(ADMIN_A)), 0,
+            abi.encode(uint64(1), true), 911, 0));
+        assert(fresh.orgEpochs(orgA) == 1);
+        assert(fresh.orgAdmins(orgA) == ADMIN_B);
+        assert(fresh.orgActive(orgA));
+
+        // Even if an origin is configured, governance stays blocked before
+        // cutoffs are locked; the stale mirror is still a bootstrap hazard.
+        assert(!fresh.migrationCutoffsLocked());
+    }
+
     function testFreshCoordinatorBootstrapsExistingOrgFromNewEvents() public {
         vm.chainId(84532);
         vm.prank(ADMIN_A);
