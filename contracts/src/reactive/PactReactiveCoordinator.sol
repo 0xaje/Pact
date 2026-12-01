@@ -167,6 +167,12 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     mapping(bytes32 => address) public orgAdmins;
     mapping(bytes32 => bool) public orgActive;
     mapping(bytes32 => uint64) public orgEpochs;
+    // Quarantine an organization if same-epoch lifecycle sources disagree.
+    // Only a strictly newer authoritative epoch can clear the quarantine.
+    mapping(bytes32 => bool) public lifecycleConflict;
+    error LifecycleAuthorityConflict(bytes32 orgId);
+    event LifecycleAuthorityQuarantined(bytes32 indexed orgId, uint64 epoch);
+    event LifecycleAuthorityQuarantineCleared(bytes32 indexed orgId, uint64 epoch);
     mapping(bytes32 => mapping(uint256 => OriginConfig)) public orgOrigins;
     mapping(bytes32 => mapping(uint256 => mapping(address => bool)))
         public originSubscribed;
@@ -1111,6 +1117,8 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                     orgId, epoch
                 );
             } else {
+                lifecycleConflict[orgId] = true;
+                emit LifecycleAuthorityQuarantined(orgId, epoch);
                 emit ConflictingLifecycleSnapshotIgnored(
                     orgId, epoch
                 );
@@ -1118,6 +1126,10 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             return;
         }
 
+        if (lifecycleConflict[orgId]) {
+            lifecycleConflict[orgId] = false;
+            emit LifecycleAuthorityQuarantineCleared(orgId, epoch);
+        }
         orgAdmins[orgId] = admin;
         orgEpochs[orgId] = epoch;
         orgActive[orgId] = active;
@@ -1167,6 +1179,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         if (destination == address(0)) {
             revert DestinationNotConfigured();
         }
+        if (lifecycleConflict[orgId]) revert LifecycleAuthorityConflict(orgId);
         if (!orgActive[orgId]) {
             revert OrganizationNotActive(orgId);
         }
