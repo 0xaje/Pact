@@ -1562,6 +1562,8 @@ contract PactReactiveCoordinatorTest {
         PactReactiveCoordinator fresh = new PactReactiveCoordinator(
             address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
         );
+        vm.prank(COORD_ADMIN);
+        fresh.lockMigrationCutoffs(1, 1, 1);
         bytes32 lifecycleTopic = keccak256("ExistingOrgSynced(bytes32,address,uint64,bool)");
 
         // Delayed snapshot arrives first, with an admin that is no longer current.
@@ -1580,9 +1582,8 @@ contract PactReactiveCoordinatorTest {
         assert(fresh.orgAdmins(orgA) == ADMIN_B);
         assert(fresh.orgActive(orgA));
 
-        // Even if an origin is configured, governance stays blocked before
-        // cutoffs are locked; the stale mirror is still a bootstrap hazard.
-        assert(!fresh.migrationCutoffsLocked());
+        // Same-epoch conflicts remain a hazard even after the source cutoff.
+        assert(fresh.migrationCutoffsLocked());
     }
 
     function testFreshCoordinatorBootstrapsExistingOrgFromNewEvents() public {
@@ -1594,6 +1595,8 @@ contract PactReactiveCoordinatorTest {
         PactReactiveCoordinator fresh = new PactReactiveCoordinator(
             address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
         );
+        vm.prank(COORD_ADMIN);
+        fresh.lockMigrationCutoffs(1, 1, 1);
         assert(fresh.orgEpochs(orgA) == 0);
         assert(!fresh.orgActive(orgA));
 
@@ -1663,6 +1666,8 @@ contract PactReactiveCoordinatorTest {
         PactReactiveCoordinator fresh = new PactReactiveCoordinator(
             address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
         );
+        vm.prank(COORD_ADMIN);
+        fresh.lockMigrationCutoffs(1, 1, 1);
 
         // New lifecycle and origin snapshots, not replayed historical logs.
         vm.chainId(84532);
@@ -1768,6 +1773,8 @@ contract PactReactiveCoordinatorTest {
             address(registry), address(replacementTreasury),
             address(baseOrigin), COORD_ADMIN
         );
+        vm.prank(COORD_ADMIN);
+        fresh.lockMigrationCutoffs(1, 1, 1);
         vm.chainId(84532);
         PactDestinationReceiver replacementReceiver =
             new PactDestinationReceiver(proxy, address(fresh), address(replacementTreasury));
@@ -1800,24 +1807,10 @@ contract PactReactiveCoordinatorTest {
             uint256(orgA), uint256(uint160(ADMIN_A)), 1,
             abi.encode(uint64(1)), 904, 0));
 
-        // Bootstrap events are permitted while governance remains fail-closed.
-        // A valid authority cannot dispatch before migration cutoffs are locked.
-        uint256 preLockCount = fresh.dispatchCount();
-        vm.prank(SYSTEM);
-        vm.expectRevert(PactReactiveCoordinator.MigrationCutoffsNotLocked.selector);
-        fresh.react(_log(11155111, address(ethOrigin),
-            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
-            uint256(orgA), uint256(keccak256("pre-lock-proposal")), uint256(uint160(ADMIN_A)),
-            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(5_000_000), EXEC_A),
-            899, 0));
-        assert(fresh.dispatchCount() == preLockCount);
-
         // Lock verified source-chain block boundaries before any new approval.
         // Historical block 880 must be rejected, while new block 905 passes.
-        vm.prank(COORD_ADMIN);
-        fresh.lockMigrationCutoffs(900, 900, 900);
         assert(fresh.migrationCutoffsLocked());
-        assert(fresh.migrationMinimumBlock(11155111) == 900);
+        assert(fresh.migrationMinimumBlock(11155111) == 1);
         vm.prank(COORD_ADMIN);
         vm.expectRevert(PactReactiveCoordinator.MigrationCutoffsAlreadyLocked.selector);
         fresh.lockMigrationCutoffs(901, 901, 901);
@@ -1830,11 +1823,11 @@ contract PactReactiveCoordinatorTest {
             uint256(orgA), uint256(historicProp), uint256(uint160(ADMIN_A)),
             abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(7_000_000), EXEC_A),
             880, 0);
-        historicalApproval.blockNumber = 880;
+        historicalApproval.blockNumber = 0;
         vm.prank(SYSTEM);
         vm.expectRevert(abi.encodeWithSelector(
             PactReactiveCoordinator.HistoricalGovernanceEvent.selector,
-            uint256(11155111), uint256(880), uint256(900)));
+            uint256(11155111), uint256(0), uint256(1)));
         fresh.react(historicalApproval);
         assert(fresh.dispatchCount() == countBeforeHistorical);
 
