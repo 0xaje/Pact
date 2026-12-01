@@ -1849,6 +1849,41 @@ contract PactReactiveCoordinatorTest {
             replacementTreasury.getCommitment(orgA, cid);
         assert(recipientAfter == RECIPIENT && approvedAfter == amount);
         assert(statusAfter == 1 && !fundedAfter);
+
+        // Revoking the origin invalidates even an otherwise exact replay.
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), false);
+        vm.prank(proxy);
+        (bool revokedAccepted,) = newDestination.call(delivered);
+        assert(!revokedAccepted);
+
+        // Re-enabling the same emitter creates a NEW generation; the old
+        // generation-1 callback must remain invalid.
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), true);
+        assert(registry.originGeneration(orgA, 11155111) == 3);
+        vm.prank(proxy);
+        (bool staleGenerationAccepted,) = newDestination.call(delivered);
+        assert(!staleGenerationAccepted);
+
+        // Org deactivation and reactivation advance the authoritative epoch.
+        // The original epoch-1 callback must not be resurrected.
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgA, false);
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgA, true);
+        assert(registry.orgEpoch(orgA) == 3);
+        vm.prank(proxy);
+        (bool staleEpochAccepted,) = newDestination.call(delivered);
+        assert(!staleEpochAccepted);
+
+        // A rejected stale replay must not mutate the completed record.
+        assert(PactDestinationReceiver(payable(newDestination)).executedPayload(executionId) ==
+            dispatch.payloadHash);
+        (address recipientFinal, uint256 approvedFinal,,,, uint8 statusFinal, bool fundedFinal) =
+            replacementTreasury.getCommitment(orgA, cid);
+        assert(recipientFinal == RECIPIENT && approvedFinal == amount);
+        assert(statusFinal == 1 && !fundedFinal);
     }
 
     function testLocalDispatchReceiverTreasuryAckRoundTrip() public {
