@@ -1819,7 +1819,7 @@ contract PactReactiveCoordinatorTest {
 
         // The original coordinator cannot authenticate a callback to the
         // replacement receiver, even when the proxy itself is trusted.
-        bytes memory oldSenderPayload = cb.payload;
+        bytes memory oldSenderPayload = abi.encodePacked(delivered);
         address oldSender = address(coord);
         assembly { mstore(add(oldSenderPayload, 36), oldSender) }
         vm.prank(proxy);
