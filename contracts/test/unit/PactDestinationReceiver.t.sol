@@ -171,4 +171,30 @@ contract PactDestinationReceiverTest {
         assert(usdc.balanceOf(BENEFICIARY) == 8_000_000);
     }
 
+    function testRejectStaleGenerationAfterOriginReauthorization() public {
+        vm.prank(ADMIN);
+        registry.configureOrigin(orgId, ORIGIN_CHAIN, ORIGIN, false);
+        vm.prank(ADMIN);
+        registry.configureOrigin(orgId, ORIGIN_CHAIN, ORIGIN, true);
+        assert(registry.originGeneration(orgId, ORIGIN_CHAIN) == 3);
+        uint64 epoch = registry.orgEpoch(orgId);
+        vm.expectRevert(PactDestinationReceiver.StaleOriginGeneration.selector);
+        vm.prank(PROXY);
+        receiver.executeApprove(REACTIVE, executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
+    }
+
+    function testAcceptCurrentGenerationAfterOriginReauthorization() public {
+        vm.prank(ADMIN);
+        registry.configureOrigin(orgId, ORIGIN_CHAIN, ORIGIN, false);
+        vm.prank(ADMIN);
+        registry.configureOrigin(orgId, ORIGIN_CHAIN, ORIGIN, true);
+        uint64 generation = registry.originGeneration(orgId, ORIGIN_CHAIN);
+        uint64 epoch = registry.orgEpoch(orgId);
+        bytes32 id = keccak256(abi.encode("PACT_EXEC_V2", uint8(1), ORIGIN_CHAIN, ORIGIN, orgId, epoch, generation, commitmentId));
+        bytes32 hash = keccak256(abi.encode("PACT_PAY_V2", uint8(1), orgId, ADMIN, epoch, generation, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, uint256(20_000_000)));
+        vm.prank(PROXY);
+        receiver.executeApprove(REACTIVE, id, hash, orgId, ADMIN, epoch, generation, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
+        assert(receiver.executedPayload(id) == hash);
+    }
+
 }
