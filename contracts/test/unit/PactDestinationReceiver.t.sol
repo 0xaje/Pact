@@ -8,6 +8,7 @@ import {TestUSDCFixture} from "../fixtures/TestUSDCFixture.sol";
 
 interface VmReceiver {
     function chainId(uint256) external;
+    function etch(address, bytes calldata) external;
     function prank(address) external;
     function expectRevert(bytes4) external;
 }
@@ -35,7 +36,10 @@ contract PactDestinationReceiverTest {
 
     function setUp() public {
         vm.chainId(84532);
-        usdc = new TestUSDCFixture();
+        TestUSDCFixture fixture = new TestUSDCFixture();
+        address approvedUsdc = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
+        vm.etch(approvedUsdc, address(fixture).code);
+        usdc = TestUSDCFixture(approvedUsdc);
         registry = new PactOrganizationRegistry();
         treasury = new PactTreasury(address(usdc), address(registry), PROTOCOL_ADMIN);
         receiver = new PactDestinationReceiver(PROXY, REACTIVE, address(treasury));
