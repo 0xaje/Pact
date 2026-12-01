@@ -146,7 +146,7 @@ contract PactDestinationReceiverTest {
         assert(treasury.globalReserved() == 12_000_000);
     }
 
-    function testFailedSettlementRollsBackAndCanRetry() public {
+    function testSettlementTransferRevertRollsBackAndCanRetry() public {
         _fundAndApprove();
         (bytes32 id, bytes32 hash, uint64 epoch) = _settlementIdentity(1, 8_000_000);
         usdc.setForceFailTransfer(true);
