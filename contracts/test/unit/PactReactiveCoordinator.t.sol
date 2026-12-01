@@ -323,12 +323,12 @@ contract PactReactiveCoordinatorTest {
                 84532,
                 address(registry),
                 uint256(
-                    keccak256("OriginConfigured(bytes32,uint256,address,bool)")
+                    keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)")
                 ),
                 uint256(orgId),
                 chainId,
                 uint256(uint160(emitter)),
-                abi.encode(active),
+                abi.encode(active, uint64(1)),
                 2,
                 0
             )
