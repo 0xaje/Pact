@@ -1619,6 +1619,102 @@ contract PactReactiveCoordinatorTest {
         // delivery remain separate acceptance gates.
     }
 
+    /// @dev Newly emitted registry authorization and remote acknowledgment,
+    /// delivered by a local SYSTEM stand-in, activate a fresh coordinator.
+    function testFreshCoordinatorRemoteScopeAuthorizationActivation() public {
+        vm.chainId(84532);
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), true);
+        vm.chainId(5318007);
+        PactReactiveCoordinator fresh = new PactReactiveCoordinator(
+            address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
+        );
+
+        // New lifecycle and origin snapshots, not replayed historical logs.
+        vm.chainId(84532);
+        vm.recordLogs();
+        baseOrigin.syncExistingOrg(orgA);
+        VmCoord.Log[] memory lifecycleLogs = vm.getRecordedLogs();
+        bytes32 lifecycleTopic = keccak256("ExistingOrgSynced(bytes32,address,uint64,bool)");
+        uint256 lifecycleCount;
+        for (uint256 i; i < lifecycleLogs.length; ++i) {
+            if (lifecycleLogs[i].emitter != address(baseOrigin) ||
+                lifecycleLogs[i].topics.length != 3 ||
+                lifecycleLogs[i].topics[0] != lifecycleTopic) continue;
+            vm.prank(SYSTEM);
+            fresh.react(_log(84532, address(baseOrigin), uint256(lifecycleTopic),
+                uint256(lifecycleLogs[i].topics[1]), uint256(lifecycleLogs[i].topics[2]),
+                0, lifecycleLogs[i].data, 801, i));
+            ++lifecycleCount;
+        }
+        assert(lifecycleCount == 1);
+
+        vm.recordLogs();
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), true);
+        VmCoord.Log[] memory configLogs = vm.getRecordedLogs();
+        bytes32 configTopic = keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)");
+        uint256 configCount;
+        for (uint256 i; i < configLogs.length; ++i) {
+            if (configLogs[i].emitter != address(registry) ||
+                configLogs[i].topics.length != 4 ||
+                configLogs[i].topics[0] != configTopic) continue;
+            vm.prank(SYSTEM);
+            fresh.react(_log(84532, address(registry), uint256(configTopic),
+                uint256(configLogs[i].topics[1]), uint256(configLogs[i].topics[2]),
+                uint256(configLogs[i].topics[3]), configLogs[i].data, 802, i));
+            ++configCount;
+        }
+        assert(configCount == 1);
+
+        uint64 generation = registry.originGeneration(orgA, 11155111);
+        bytes32 key = fresh.computeRemoteScopeInstanceKey(
+            11155111, address(ethOrigin), orgA, ADMIN_A, 1, generation
+        );
+
+        // Unsolicited activation cannot establish authority.
+        vm.prank(SYSTEM);
+        fresh.react(_log(11155111, address(ethOrigin),
+            uint256(keccak256("RemoteScopeActivated(bytes32,address,uint64,uint64)")),
+            uint256(orgA), uint256(uint160(ADMIN_A)), 1,
+            abi.encode(generation), 803, 0));
+        assert(uint8(fresh.scopeStatuses(key)) == 0);
+
+        vm.chainId(84532);
+        vm.recordLogs();
+        vm.prank(ADMIN_A);
+        registry.authorizeRemoteScope(orgA, 11155111, address(ethOrigin));
+        VmCoord.Log[] memory authorizationLogs = vm.getRecordedLogs();
+        bytes32 authorizationTopic = keccak256(
+            "RemoteScopeAuthorized(bytes32,uint256,address,address,uint64,uint64)"
+        );
+        uint256 authorizationCount;
+        for (uint256 i; i < authorizationLogs.length; ++i) {
+            if (authorizationLogs[i].emitter != address(registry) ||
+                authorizationLogs[i].topics.length != 4 ||
+                authorizationLogs[i].topics[0] != authorizationTopic) continue;
+            vm.prank(SYSTEM);
+            fresh.react(_log(84532, address(registry), uint256(authorizationTopic),
+                uint256(authorizationLogs[i].topics[1]),
+                uint256(authorizationLogs[i].topics[2]),
+                uint256(authorizationLogs[i].topics[3]),
+                authorizationLogs[i].data, 804, i));
+            ++authorizationCount;
+        }
+        assert(authorizationCount == 1);
+        (,,,,,,, bool requested, bool acknowledgedBefore) = fresh.remoteAuthorizations(key);
+        assert(requested && !acknowledgedBefore);
+
+        vm.prank(SYSTEM);
+        fresh.react(_log(11155111, address(ethOrigin),
+            uint256(keccak256("RemoteScopeActivated(bytes32,address,uint64,uint64)")),
+            uint256(orgA), uint256(uint160(ADMIN_A)), 1,
+            abi.encode(generation), 805, 0));
+        assert(uint8(fresh.scopeStatuses(key)) == 2);
+        (,,,,,,,, bool acknowledgedAfter) = fresh.remoteAuthorizations(key);
+        assert(acknowledgedAfter);
+    }
+
     function testLocalDispatchReceiverTreasuryAckRoundTrip() public {
         address proxy = address(0xCA11);
         address usdcAddress = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
