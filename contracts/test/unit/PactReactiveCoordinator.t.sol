@@ -390,13 +390,13 @@ contract PactReactiveCoordinatorTest {
                 address(ethOrigin),
                 uint256(
                     keccak256(
-                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)"
                     )
                 ),
                 uint256(orgA),
                 uint256(prop),
                 uint256(uint160(ADMIN_A)),
-                abi.encode(uint64(1), RECIPIENT, uint256(25_000_000), EXEC_A),
+                abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(25_000_000), EXEC_A),
                 10,
                 0
             )
@@ -415,13 +415,14 @@ contract PactReactiveCoordinatorTest {
                 address(uniOrigin),
                 uint256(
                     keccak256(
-                        "OriginMilestoneAuthorized(bytes32,bytes32,address,uint64,uint256,address,uint256,address)"
+                        "OriginMilestoneAuthorized(bytes32,bytes32,address,uint64,uint64,uint256,address,uint256,address)"
                     )
                 ),
                 uint256(orgA),
                 uint256(cid),
                 uint256(uint160(ADMIN_A)),
                 abi.encode(
+                    uint64(1),
                     uint64(1),
                     uint256(1),
                     RECIPIENT,
@@ -443,13 +444,14 @@ contract PactReactiveCoordinatorTest {
                 address(baseOrigin),
                 uint256(
                     keccak256(
-                        "OriginCommitmentCancelled(bytes32,bytes32,address,uint64,uint256,address,bytes32,address)"
+                        "OriginCommitmentCancelled(bytes32,bytes32,address,uint64,uint64,uint256,address,bytes32,address)"
                     )
                 ),
                 uint256(orgA),
                 uint256(cid),
                 uint256(uint160(ADMIN_A)),
                 abi.encode(
+                    uint64(1),
                     uint64(1),
                     uint256(11155111),
                     address(ethOrigin),
@@ -558,13 +560,13 @@ contract PactReactiveCoordinatorTest {
                 address(ethOrigin),
                 uint256(
                     keccak256(
-                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)"
                     )
                 ),
                 uint256(orgA),
                 uint256(prop),
                 uint256(uint160(ADMIN_A)),
-                abi.encode(uint64(1), RECIPIENT, uint256(100), EXEC_A),
+                abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(100), EXEC_A),
                 23,
                 0
             )
@@ -579,13 +581,13 @@ contract PactReactiveCoordinatorTest {
                 address(ethOrigin),
                 uint256(
                     keccak256(
-                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)"
                     )
                 ),
                 uint256(orgA),
                 uint256(prop),
                 uint256(uint160(ADMIN_A)),
-                abi.encode(uint64(3), RECIPIENT, uint256(100), EXEC_A),
+                abi.encode(uint64(3), uint64(1), RECIPIENT, uint256(100), EXEC_A),
                 24,
                 0
             )
@@ -614,13 +616,13 @@ contract PactReactiveCoordinatorTest {
                 address(ethOrigin),
                 uint256(
                     keccak256(
-                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)"
                     )
                 ),
                 uint256(orgA),
                 uint256(prop),
                 uint256(uint160(ADMIN_A)),
-                abi.encode(uint64(1), RECIPIENT, uint256(100), EXEC_A),
+                abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(100), EXEC_A),
                 30,
                 0
             )
@@ -636,13 +638,13 @@ contract PactReactiveCoordinatorTest {
             ethOrigin2,
             uint256(
                 keccak256(
-                    "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                    "OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)"
                 )
             ),
             uint256(orgA),
             uint256(prop),
             uint256(uint160(ADMIN_A)),
-            abi.encode(uint64(1), RECIPIENT, uint256(100), EXEC_A),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(100), EXEC_A),
             31,
             0
         );
@@ -793,13 +795,13 @@ contract PactReactiveCoordinatorTest {
                 address(ethOrigin),
                 uint256(
                     keccak256(
-                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)"
                     )
                 ),
                 uint256(orgA),
                 uint256(propRef),
                 uint256(uint160(ADMIN_A)),
-                abi.encode(uint64(1), recipient, uint256(amount), EXEC_A),
+                abi.encode(uint64(1), uint64(1), recipient, uint256(amount), EXEC_A),
                 40,
                 0
             )
