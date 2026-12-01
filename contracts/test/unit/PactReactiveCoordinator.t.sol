@@ -638,6 +638,51 @@ contract PactReactiveCoordinatorTest {
         assert(coord.dispatchCount() == 1);
     }
 
+    function testFutureEpochAuthorizationCannotBeReplayedAfterTransfer() public {
+        // A future epoch event is rejected while the registry is at epoch 1.
+        bytes32 key = coord.computeRemoteScopeInstanceKey(
+            11155111, address(ethOrigin), orgA, ADMIN_A, 3, 1
+        );
+        _authorizeRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 3);
+        (,,,,,, bool existsBefore,,) = coord.remoteAuthorizations(key);
+        assert(!existsBefore);
+        assert(coord.remoteAuthorizationDispatchCount() == 0);
+
+        // A -> B -> A advances the authoritative registry to epoch 3.
+        _syncLifecycle(orgA, ADMIN_B, 2, true);
+        _syncLifecycle(orgA, ADMIN_A, 3, true);
+        coord.deliverRemoteAuthorization(key);
+        (,,,,,, bool existsAfter,,) = coord.remoteAuthorizations(key);
+        assert(!existsAfter);
+        assert(coord.remoteAuthorizationDispatchCount() == 0);
+
+        // Only a new authenticated authorization event can dispatch.
+        _authorizeRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 3);
+        (,,,,,, bool existsFresh, bool requestedFresh,) = coord.remoteAuthorizations(key);
+        assert(existsFresh);
+        assert(requestedFresh);
+        assert(coord.remoteAuthorizationDispatchCount() == 1);
+        _ackRemoteScopeAtGeneration(11155111, address(ethOrigin), orgA, ADMIN_A, 3, 1);
+        assert(coord.scopeStatuses(key) == PactReactiveCoordinator.ScopeStatus.ACTIVATED);
+    }
+
+    function testOldEpochAuthorizationReplayCannotReactivateAfterAdminTransfer() public {
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        bytes32 oldKey = coord.computeRemoteScopeInstanceKey(
+            11155111, address(ethOrigin), orgA, ADMIN_A, 1, 1
+        );
+        assert(coord.scopeStatuses(oldKey) == PactReactiveCoordinator.ScopeStatus.ACTIVATED);
+        uint256 dispatchesBefore = coord.remoteAuthorizationDispatchCount();
+
+        _syncLifecycle(orgA, ADMIN_B, 2, true);
+        _authorizeRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        _ackRemoteScopeAtGeneration(11155111, address(ethOrigin), orgA, ADMIN_A, 1, 1);
+        coord.deliverRemoteAuthorization(oldKey);
+        assert(coord.remoteAuthorizationDispatchCount() == dispatchesBefore);
+        assert(coord.orgAdmins(orgA) == ADMIN_B);
+        assert(coord.orgEpochs(orgA) == 2);
+    }
+
     function testOriginRevocationReplacementDuplicateAckAndFunding() public {
         _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
 
