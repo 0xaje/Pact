@@ -68,4 +68,6 @@ interface IPactOrganizationRegistry {
     ) external view returns (bool);
 
     function orgEpoch(bytes32 orgId) external view returns (uint64);
+
+    function originGeneration(bytes32 orgId, uint256 chainId) external view returns (uint64);
 }
