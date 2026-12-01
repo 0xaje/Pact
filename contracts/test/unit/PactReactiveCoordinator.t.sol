@@ -32,6 +32,7 @@ interface VmCoord {
     function deal(address, uint256) external;
     function etch(address, bytes calldata) external;
     function chainId(uint256) external;
+    function warp(uint256) external;
     function expectRevert(bytes calldata) external;
     function expectRevert(bytes4) external;
 }
@@ -681,6 +682,49 @@ contract PactReactiveCoordinatorTest {
         assert(coord.remoteAuthorizationDispatchCount() == dispatchesBefore);
         assert(coord.orgAdmins(orgA) == ADMIN_B);
         assert(coord.orgEpochs(orgA) == 2);
+    }
+
+    function testRemoteAuthorizationRetryEnforcesAuthorityCooldownAndAck() public {
+        _authorizeRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        bytes32 key = coord.computeRemoteScopeInstanceKey(
+            11155111, address(ethOrigin), orgA, ADMIN_A, 1, 1
+        );
+        assert(coord.remoteAuthorizationDispatchCount() == 1);
+        assert(coord.remoteAuthorizationAttempts(key) == 1);
+
+        vm.prank(ADMIN_B);
+        vm.expectRevert(PactReactiveCoordinator.AuthorizationRetryUnauthorized.selector);
+        coord.retryRemoteAuthorization(key);
+
+        vm.prank(ADMIN_A);
+        vm.expectRevert(PactReactiveCoordinator.AuthorizationRetryTooEarly.selector);
+        coord.retryRemoteAuthorization(key);
+
+        vm.warp(block.timestamp + coord.AUTHORIZATION_RETRY_DELAY());
+        vm.prank(ADMIN_A);
+        coord.retryRemoteAuthorization(key);
+        assert(coord.remoteAuthorizationDispatchCount() == 2);
+        assert(coord.remoteAuthorizationAttempts(key) == 2);
+
+        _ackRemoteScopeAtGeneration(11155111, address(ethOrigin), orgA, ADMIN_A, 1, 1);
+        vm.prank(ADMIN_A);
+        vm.expectRevert(PactReactiveCoordinator.AuthorizationNotRecoverable.selector);
+        coord.retryRemoteAuthorization(key);
+        assert(coord.remoteAuthorizationDispatchCount() == 2);
+    }
+
+    function testRemoteAuthorizationRetryBlockedAfterRevocation() public {
+        _authorizeRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        bytes32 key = coord.computeRemoteScopeInstanceKey(
+            11155111, address(ethOrigin), orgA, ADMIN_A, 1, 1
+        );
+        _syncLifecycle(orgA, ADMIN_B, 2, true);
+        vm.warp(block.timestamp + coord.AUTHORIZATION_RETRY_DELAY());
+
+        vm.prank(COORD_ADMIN);
+        vm.expectRevert(PactReactiveCoordinator.AuthorizationNotRecoverable.selector);
+        coord.retryRemoteAuthorization(key);
+        assert(coord.remoteAuthorizationDispatchCount() == 1);
     }
 
     function testOriginRevocationReplacementDuplicateAckAndFunding() public {
