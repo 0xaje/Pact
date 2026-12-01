@@ -183,3 +183,7 @@ Characterization test `testFreshCoordinatorSameEpochBootstrapFirstSeenConflictIs
 ## 2026-12-01 — User-verified full regression after bootstrap cutoff change
 
 User executed `forge test` in `/tmp/pact-recovery-test/contracts` after commits `7955d2b`, `4f95226`, and `d2b405e`. Reported Foundry summary: **21 suites; 286 passed, 0 failed, 0 skipped** (27.90 seconds wall time). Targeted bootstrap boundary and fresh-coordinator approval/receiver/treasury/ack tests also passed separately. This confirms local regression only. The characterization test for conflicting same-epoch snapshots still demonstrates an ordering hazard above cutoff. Source-chain finality/cutoff selection, subscription delivery semantics, and real live callback evidence remain unverified; milestone 5B.09 stays OPEN and deployment/spending remain blocked.
+
+## 2026-12-01 — Lifecycle-conflict quarantine regression
+
+User reports `forge test` following commits `fea96ab` and `dde2bbd`: **21 suites, 286 passed, 0 failed, 0 skipped** (26.73 seconds wall time). This supports a clean local regression after adding lifecycle-conflict quarantine and the higher-epoch recovery assertion. The same-epoch first-seen characterization remains a known ordering hazard, and this test count does not establish that all dispatch and authorization paths are blocked during quarantine. Review every path before approving security closure. Live replacement, finality boundary, and Reactive delivery evidence remain unverified. **5B.09 OPEN; no deployment or spending authorized.**
