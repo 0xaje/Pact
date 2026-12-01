@@ -1616,6 +1616,16 @@ contract PactReactiveCoordinatorTest {
         assert(fresh.orgActive(orgA));
         assert(fresh.lifecycleConflict(orgA));
 
+        // Treasury reconsideration must not bypass the organization quarantine.
+        vm.prank(COORD_ADMIN);
+        fresh.configureDestination(address(0xD099));
+        vm.prank(SYSTEM);
+        vm.expectRevert(abi.encodeWithSelector(
+            PactReactiveCoordinator.LifecycleAuthorityConflict.selector, orgA));
+        fresh.react(_log(84532, TREASURY,
+            uint256(keccak256("LiquidityAvailable(bytes32,uint256)")),
+            uint256(orgA), 0, 0, abi.encode(uint256(1)), 913, 0));
+
         // A newer epoch clears quarantine; a repeated same-epoch snapshot cannot.
         vm.prank(SYSTEM);
         fresh.react(_log(84532, address(baseOrigin), uint256(lifecycleTopic),
