@@ -1766,6 +1766,29 @@ contract PactReactiveCoordinatorTest {
             uint256(orgA), uint256(uint160(ADMIN_A)), 1,
             abi.encode(uint64(1)), 904, 0));
 
+        // Migration threat model: a historically approved event from the same
+        // authority generation is indistinguishable from a new event to a
+        // fresh coordinator with no historical watermark or imported lineage.
+        // This test documents the CURRENT GAP, not a desired security property.
+        bytes32 historicProp = keccak256("historical-pre-replacement-proposal");
+        uint256 countBeforeHistorical = fresh.dispatchCount();
+        vm.prank(SYSTEM);
+        fresh.react(_log(11155111, address(ethOrigin),
+            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
+            uint256(orgA), uint256(historicProp), uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(7_000_000), EXEC_A),
+            880, 0));
+        assert(fresh.dispatchCount() == countBeforeHistorical + 1);
+        bytes32 historicCid = replacementTreasury.computeCommitmentId(
+            11155111, address(ethOrigin), orgA, historicProp
+        );
+        bytes32 historicId = keccak256(abi.encode(
+            "PACT_EXEC_V2", uint8(1), uint256(11155111),
+            address(ethOrigin), orgA, uint64(1), uint64(1), historicCid
+        ));
+        assert(fresh.getDispatch(historicId).status ==
+            PactReactiveCoordinator.DispatchStatus.PENDING);
+
         bytes32 prop = keccak256("replacement-fresh-unique-proposal");
         uint256 amount = 20_000_000;
         vm.prank(SYSTEM);
