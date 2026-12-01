@@ -271,4 +271,51 @@ contract PactDestinationReceiverTest {
         assert(receiver.executedPayload(id) == bytes32(0));
     }
 
+    /// @notice The live failed callback left no treasury record. A valid fresh callback
+    /// must create an unfunded commitment and acknowledge it without reserving USDC.
+    function testFreshAuthenticatedUnfundedApprovalAndDuplicateAcknowledgment() public {
+        _approve(executionId, payloadHash);
+        (
+            address recipient,
+            uint256 originalAmount,
+            uint256 paidAmount,
+            uint256 outstandingAmount,
+            uint256 releasedAmount,
+            uint8 status,
+            bool wasFunded
+        ) = treasury.getCommitment(orgId, commitmentId);
+        assert(recipient == BENEFICIARY);
+        assert(originalAmount == 20_000_000);
+        assert(paidAmount == 0);
+        assert(outstandingAmount == 20_000_000);
+        assert(releasedAmount == 0);
+        assert(status == 1); // APPROVED_UNFUNDED
+        assert(!wasFunded);
+        assert(treasury.globalReserved() == 0);
+        assert(receiver.executedPayload(executionId) == payloadHash);
+
+        _approve(executionId, payloadHash);
+        assert(treasury.globalReserved() == 0);
+        assert(receiver.executedPayload(executionId) == payloadHash);
+    }
+
+    /// @notice A wrong Reactive sender must not create a treasury commitment.
+    function testUnauthorizedSenderCannotCreateUnfundedCommitment() public {
+        uint64 epoch = registry.orgEpoch(orgId);
+        vm.expectRevert(abi.encodeWithSelector(
+            bytes4(keccak256("UnauthorizedReactiveSender(address)")),
+            address(0xBAD)
+        ));
+        vm.prank(PROXY);
+        receiver.executeApprove(
+            address(0xBAD), executionId, payloadHash, orgId, ADMIN, epoch,
+            GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal,
+            BENEFICIARY, 20_000_000
+        );
+        (, uint256 amount,,,, uint8 status,) = treasury.getCommitment(orgId, commitmentId);
+        assert(amount == 0);
+        assert(status == 0);
+        assert(receiver.executedPayload(executionId) == bytes32(0));
+    }
+
 }
