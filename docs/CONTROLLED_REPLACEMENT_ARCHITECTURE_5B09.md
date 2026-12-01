@@ -144,3 +144,9 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - User-executed full Foundry regression after test fixture block-number correction `34e98ff`: **284 passed, 0 failed, 0 skipped across 21 suites** (20.13 seconds reported). The excerpt also reports one suite with 78 passing tests.
 - `lockMigrationCutoffs` locally rejects synthetic governance approval with `LogRecord.blockNumber=880` when Ethereum Sepolia minimum is 900, while new approval at block 905 proceeds through replacement coordinator/receiver/treasury acknowledgment. One-way lock reconfiguration is rejected.
 - **Configured migration-cutoff gate: PASS locally.** **Unconfigured coordinator fail-closed behavior: NOT YET ENFORCED**; `migrationCutoffsLocked` is false immediately after deployment and `_handleOriginEvent` currently skips the cutoff guard in that state. This is a deployment-critical follow-up. Actual chain cutoff heights, network subscription semantics, and real delivery remain unverified. No deployment/funding authorized.
+
+## 2026-12-01 — Fail-closed migration regression checkpoint
+
+- User-executed full Foundry regression after commits `f29f484` and `87485f1`: **284 passed, 0 failed, 0 skipped across 21 suites** (27.55 seconds reported).
+- Governance event processing locally rejects pre-lock approvals (`MigrationCutoffsNotLocked`), rejects historical approval logs below configured chain block minimum, and allows new approval logs above minimum. Existing lifecycle and scope bootstrap tests remain passing.
+- **Fail-closed local migration boundary gate: PASS.** Actual verified finalized source-chain cutoff selection, Reactive subscription event-delivery semantics, live callback gas and end-to-end execution, and a safe authorized deployment sequence remain OPEN. No live deployment, transaction or funding authorized.
