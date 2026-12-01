@@ -1778,22 +1778,30 @@ contract PactReactiveCoordinatorTest {
 
         bytes32 historicProp = keccak256("historical-pre-replacement-proposal");
         uint256 countBeforeHistorical = fresh.dispatchCount();
-        vm.prank(SYSTEM);
-        vm.expectRevert(PactReactiveCoordinator.HistoricalGovernanceEvent.selector);
-        fresh.react(_log(11155111, address(ethOrigin),
+        IReactiveOmniReceiver.LogRecord memory historicalApproval = _log(
+            11155111, address(ethOrigin),
             uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
             uint256(orgA), uint256(historicProp), uint256(uint160(ADMIN_A)),
             abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(7_000_000), EXEC_A),
-            880, 0));
+            880, 0);
+        historicalApproval.blockNumber = 880;
+        vm.prank(SYSTEM);
+        vm.expectRevert(abi.encodeWithSelector(
+            PactReactiveCoordinator.HistoricalGovernanceEvent.selector,
+            uint256(11155111), uint256(880), uint256(900)));
+        fresh.react(historicalApproval);
         assert(fresh.dispatchCount() == countBeforeHistorical);
 
         bytes32 prop = keccak256("replacement-fresh-unique-proposal");
         uint256 amount = 20_000_000;
-        vm.prank(SYSTEM);
-        fresh.react(_log(11155111, address(ethOrigin),
+        IReactiveOmniReceiver.LogRecord memory freshApproval = _log(
+            11155111, address(ethOrigin),
             uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
             uint256(orgA), uint256(prop), uint256(uint160(ADMIN_A)),
-            abi.encode(uint64(1), uint64(1), RECIPIENT, amount, EXEC_A), 905, 0));
+            abi.encode(uint64(1), uint64(1), RECIPIENT, amount, EXEC_A), 905, 0);
+        freshApproval.blockNumber = 905;
+        vm.prank(SYSTEM);
+        fresh.react(freshApproval);
         bytes32 cid = replacementTreasury.computeCommitmentId(
             11155111, address(ethOrigin), orgA, prop
         );
