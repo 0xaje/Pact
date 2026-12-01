@@ -440,7 +440,8 @@ contract PactReactiveCoordinatorTest {
         assert(coord.dispatchCount() == 1);
         IReactiveOmniSystem.CallbackConfig memory cb1 = sys.lastCallback();
         assert(cb1.chainId == 84532 && cb1.recipient == DESTINATION);
-        assert(cb1.gasLimit == 600_000);
+        assert(cb1.gasLimit == coord.governanceGasLimit());
+        assert(cb1.gasLimit == 1_200_000);
         assert(bytes4(cb1.payload) == bytes4(keccak256("executeApprove(address,bytes32,bytes32,bytes32,address,uint64,uint64,bytes32,uint256,address,bytes32,address,uint256)")));
 
         // Settle from Unichain Sepolia (1301) referencing Ethereum Sepolia commitment.
