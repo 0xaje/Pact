@@ -37,7 +37,7 @@ check_eq "$(call "$BASE_RPC" "$TREASURY" 'reactiveGateway()(address)')" "$RECEIV
 echo "=== Registry and receiver compatibility (read-only) ==="
 check_eq "$(call "$BASE_RPC" "$TREASURY" 'registry()(address)')" "$REGISTRY" "treasury registry"
 check_eq "$(call "$BASE_RPC" "$RECEIVER" 'registry()(address)')" "$REGISTRY" "receiver registry"
-check_eq "$(call "$BASE_RPC" "$RECEIVER" 'callbackProxy()(address)')" "$PROXY" "receiver callback proxy"
+check_eq "$(call "$BASE_RPC" "$RECEIVER" 'serviceProvider()(address)')" "$PROXY" "receiver callback proxy"
 check_eq "$(call "$BASE_RPC" "$RECEIVER" 'treasury()(address)')" "$TREASURY" "receiver treasury"
 call "$BASE_RPC" "$REGISTRY" 'getOrganization(bytes32)((bytes32,string,address,bool,uint64))' "$ORG"
 call "$BASE_RPC" "$REGISTRY" 'orgEpoch(bytes32)(uint64)' "$ORG"
