@@ -740,6 +740,26 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             revert UnsupportedOriginChain(chainId);
         }
 
+        // A future epoch is not authoritative while an earlier registry
+        // epoch is known. Never cache it for later delivery: doing so would
+        // permit an A -> B -> A administrator transfer to resurrect an
+        // authorization issued before the final transfer.
+        // Unknown organizations (epoch 0) may still defer onboarding.
+        uint64 knownEpoch = orgEpochs[orgId];
+        if (knownEpoch != 0 && scopeEpoch > knownEpoch) {
+            emit RemoteAuthorizationDeferred(
+                computeRemoteScopeInstanceKey(
+                    chainId,
+                    originContract,
+                    orgId,
+                    scopeAdmin,
+                    scopeEpoch,
+                    generation
+                )
+            );
+            return;
+        }
+
         bytes32 key = computeRemoteScopeInstanceKey(
             chainId,
             originContract,
