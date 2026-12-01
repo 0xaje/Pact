@@ -163,6 +163,10 @@ contract PactReactiveCoordinatorTest {
         );
         vm.prank(COORD_ADMIN);
         coord.configureDestination(DESTINATION);
+        // Legacy unit fixtures use blockNumber=1. Explicitly activate the
+        // coordinator; production replacements must use verified heights.
+        vm.prank(COORD_ADMIN);
+        coord.lockMigrationCutoffs(1, 1, 1);
 
         // Create orgA and orgB on Base Sepolia (84532) and sync to Coordinator.
         vm.chainId(84532);
@@ -1765,6 +1769,18 @@ contract PactReactiveCoordinatorTest {
             uint256(keccak256("RemoteScopeActivated(bytes32,address,uint64,uint64)")),
             uint256(orgA), uint256(uint160(ADMIN_A)), 1,
             abi.encode(uint64(1)), 904, 0));
+
+        // Bootstrap events are permitted while governance remains fail-closed.
+        // A valid authority cannot dispatch before migration cutoffs are locked.
+        uint256 preLockCount = fresh.dispatchCount();
+        vm.prank(SYSTEM);
+        vm.expectRevert(PactReactiveCoordinator.MigrationCutoffsNotLocked.selector);
+        fresh.react(_log(11155111, address(ethOrigin),
+            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
+            uint256(orgA), uint256(keccak256("pre-lock-proposal")), uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(5_000_000), EXEC_A),
+            899, 0));
+        assert(fresh.dispatchCount() == preLockCount);
 
         // Lock verified source-chain block boundaries before any new approval.
         // Historical block 880 must be rejected, while new block 905 passes.
