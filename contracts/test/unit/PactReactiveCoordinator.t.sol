@@ -1626,6 +1626,14 @@ contract PactReactiveCoordinatorTest {
             uint256(keccak256("LiquidityAvailable(bytes32,uint256)")),
             uint256(orgA), 0, 0, abi.encode(uint256(1)), 913, 0));
 
+        // Authenticate the Base origin through the registry configuration
+        // before testing scope initialization; do not bypass origin checks.
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(registry),
+            uint256(keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)")),
+            uint256(orgA), uint256(84532), uint256(uint160(address(baseOrigin))),
+            abi.encode(true, uint64(1)), 909, 0));
+
         // A Base scope initialized during quarantine must remain pending.
         bytes32 scopeKey = fresh.computeScopeInstanceKey(
             84532, address(baseOrigin), orgA, ADMIN_B, 1);
