@@ -98,3 +98,10 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - The existing Base org is active at epoch 1 and Base origin generation 1 per user-run preflight, but these values have **not** been observed in a fresh coordinator mirror.
 - **Blocking risk:** a fresh coordinator cannot safely process approval solely from constructor subscriptions; test and document an authorized fresh-event bootstrap sequence, including whether the Base origin's existing-org sync method is callable under current roles. Never invoke a write without approval.
 - **Next gate:** local fork/test of authorized event-based bootstrap and read-only inspection of deployed Base origin access controls; then prepare no-broadcast rehearsal and fee estimate. Deployment and spending remain unapproved.
+
+## 2026-12-01 — Fresh coordinator bootstrap regression checkpoint
+
+- User-executed Foundry full suite: **282 passed, 0 failed, 0 skipped across 21 suites** (reported 26.39 seconds).
+- Added `testFreshCoordinatorBootstrapsExistingOrgFromNewEvents` in commit `67445f2`; local test simulates Reactive SYSTEM delivery of actual newly emitted `ExistingOrgSynced` and identical `OriginConfigurationSnapshot` events, checking active/admin/epoch mirror, unchanged origin generation and subscription.
+- **Local lifecycle/origin bootstrap gate: PASS.** This does not establish live subscription/event delivery, new scope authorization/activation, fresh governance approval, or deployed gas sufficiency.
+- **Next gate:** test fresh-coordinator scope authorization and activation from newly emitted authoritative events, including negative ordering cases. No deployment or spending approved.
