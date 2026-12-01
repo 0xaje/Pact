@@ -1264,6 +1264,65 @@ contract PactReactiveCoordinatorTest {
         coord.retryGovernanceCallback(id);
     }
 
+    function testGasOverridePreservesPayloadAndExecution() public {
+        bytes32 id = _retryTestDispatch();
+        bytes32 originalHash = keccak256(sys.lastCallback().payload);
+        bytes32 recordedHash = coord.getDispatch(id).payloadHash;
+        uint256 beforeCount = sys.callbackCount();
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallbackWithGas(id, 1_200_000);
+        assert(sys.callbackCount() == beforeCount + 1);
+        assert(sys.lastCallback().gasLimit == 1_200_000);
+        assert(keccak256(sys.lastCallback().payload) == originalHash);
+        assert(coord.getDispatch(id).payloadHash == recordedHash);
+        assert(coord.getDispatch(id).retries == 1);
+    }
+
+    function testGasOverrideRejectsUnauthorizedAndOutOfBounds() public {
+        bytes32 id = _retryTestDispatch();
+        uint256 count = sys.callbackCount();
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.prank(ADMIN_B);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryUnauthorized.selector);
+        coord.retryGovernanceCallbackWithGas(id, 1_200_000);
+        vm.prank(ADMIN_A);
+        vm.expectRevert(abi.encodeWithSelector(PactReactiveCoordinator.InvalidGasLimit.selector, uint64(5_000_001)));
+        coord.retryGovernanceCallbackWithGas(id, 5_000_001);
+        vm.prank(ADMIN_A);
+        vm.expectRevert(abi.encodeWithSelector(PactReactiveCoordinator.InvalidGasLimit.selector, uint64(1_199_999)));
+        coord.retryGovernanceCallbackWithGas(id, 1_199_999);
+        assert(sys.callbackCount() == count);
+        assert(coord.getDispatch(id).retries == 0);
+    }
+
+    function testGasOverrideCooldownAckAndRetryExhaustion() public {
+        bytes32 id = _retryTestDispatch();
+        vm.prank(ADMIN_A);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryTooEarly.selector);
+        coord.retryGovernanceCallbackWithGas(id, 1_200_000);
+        for (uint256 i; i < 3; ++i) {
+            vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+            vm.prank(ADMIN_A);
+            coord.retryGovernanceCallbackWithGas(id, 1_200_000);
+        }
+        assert(coord.getDispatch(id).retries == 3);
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.prank(ADMIN_A);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryExhausted.selector);
+        coord.retryGovernanceCallbackWithGas(id, 1_200_000);
+    }
+
+    function testGasOverrideStopsAfterAcknowledgment() public {
+        bytes32 id = _retryTestDispatch();
+        bytes32 hash = coord.getDispatch(id).payloadHash;
+        _deliverCallbackAck(id, hash, 1, 2);
+        vm.warp(block.timestamp + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.prank(ADMIN_A);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryNotAvailable.selector);
+        coord.retryGovernanceCallbackWithGas(id, 1_200_000);
+    }
+
     function testRetryStopsAfterAcknowledgment() public {
         bytes32 id = _retryTestDispatch();
         bytes32 hash = coord.getDispatch(id).payloadHash;
