@@ -88,3 +88,13 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - Old Lasna coordinator still uses 600000 default callback gas, lineageCompleted false, outstandingDebt 0. Old Base treasury commitment remains absent (zero record). Old dispatch still PENDING (status 1, zero retries).
 - **Existing-deployment read-only baseline: PASS. Fresh replacement reuse/synchronization: NOT PROVEN. Live execution: NOT PROVEN.** No transactions or funds spent.
 - Next engineering gate: verify event subscriptions and fresh-scope synchronization for a new coordinator, verify current governance-origin authorization and proposal uniqueness, then prepare a no-broadcast deployment rehearsal and cost estimate; obtain explicit approval before any live write.
+
+## 2026-12-01 — Source-level synchronization review (no transactions)
+
+- Fresh coordinator constructor subscribes to Base registry lifecycle, origin configuration and remote scope authorization events, Base origin ExistingOrgSynced, and treasury reconsideration events; it does **not** import existing registry state.
+- Registry `configureOrigin` emits `OriginConfigurationSnapshot` even for identical configuration, while retaining generation if unchanged. This is a potential authorized event-based replay path for current origin configuration, **not yet tested against a fresh coordinator**.
+- Coordinator handles `ExistingOrgSynced` from its configured Base origin to populate lifecycle state; this depends on a valid, newly emitted event and correct origin authorization. Historical log replay is not assumed.
+- Coordinator only subscribes to origin-specific governance events after it processes current `OriginConfigurationSnapshot`. Ordering matters: lifecycle -> origin configuration -> scope authorization/activation -> new governance approval.
+- The existing Base org is active at epoch 1 and Base origin generation 1 per user-run preflight, but these values have **not** been observed in a fresh coordinator mirror.
+- **Blocking risk:** a fresh coordinator cannot safely process approval solely from constructor subscriptions; test and document an authorized fresh-event bootstrap sequence, including whether the Base origin's existing-org sync method is callable under current roles. Never invoke a write without approval.
+- **Next gate:** local fork/test of authorized event-based bootstrap and read-only inspection of deployed Base origin access controls; then prepare no-broadcast rehearsal and fee estimate. Deployment and spending remain unapproved.
