@@ -69,3 +69,12 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - Cost and deployment list disclosed, with explicit approval for each live spend.
 - New real governance event produces new Lasna dispatch, actual CallbackProxy execution, Base receiver ack, treasury commitment and Lasna completed lineage.
 - Old 5B.08 remains OPEN and its pending execution is documented independently. New success must be labeled 5B.09 (or another separately approved milestone), never retroactively closing 5B.08.
+
+
+## 2026-12-01 — Local integration regression checkpoint
+
+- User-executed Foundry full regression: **281 passed, 0 failed, 0 skipped, 21 suites** (reported run 24.32 seconds).
+- New `testLocalDispatchReceiverTreasuryAckRoundTrip` passed separately and in the full suite. It exercises coordinator dispatch, proxy-sender substitution, receiver authentication, treasury approval of a 20 USDC **unfunded** commitment, emitted acknowledgment, and coordinator lineage completion.
+- This is **local simulation of Reactive SYSTEM and callback proxy delivery**, with fixture token code; it does not establish live Lasna-to-Base delivery, actual callback gas sufficiency, live USDC movement, or recovery of the original pending 5B.08 dispatch.
+- **Local integration gate: PASS. Deployment gate: NOT APPROVED. Overall 5B.09: OPEN.** Existing design-only/no-spending constraints remain in force.
+- Next action: review deployment architecture, current chain state, and independent authorization before any live deployment or transaction. No funding or deployment was performed in this checkpoint.
