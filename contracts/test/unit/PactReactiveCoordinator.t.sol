@@ -1496,4 +1496,51 @@ contract PactReactiveCoordinatorTest {
         assert(coord.getDispatch(id).retries == 0);
     }
 
+    /// @notice A replacement coordinator does not inherit the original coordinator's mirror state.
+    /// This is a local contract-isolation test, not a live network migration proof.
+    function testReplacementCoordinatorStartsWithEmptyMirrorAndIndependentDestination() public {
+        bytes32 originalOrg = orgA;
+        assert(coord.orgActive(originalOrg));
+        vm.chainId(5318007);
+        PactReactiveCoordinator replacement = new PactReactiveCoordinator(
+            address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
+        );
+        assert(!replacement.orgActive(originalOrg));
+        assert(replacement.orgAdmins(originalOrg) == address(0));
+        assert(replacement.orgEpochs(originalOrg) == 0);
+        assert(replacement.dispatchCount() == 0);
+        assert(replacement.destination() == address(0));
+        assert(replacement.governanceGasLimit() == 1_200_000);
+        assert(coord.destination() == DESTINATION);
+        assert(coord.orgActive(originalOrg));
+
+        vm.expectRevert();
+        vm.prank(ADMIN_A);
+        replacement.configureDestination(address(0xD002));
+
+        vm.prank(COORD_ADMIN);
+        replacement.configureDestination(address(0xD002));
+        assert(replacement.destination() == address(0xD002));
+        assert(coord.destination() == DESTINATION);
+
+        vm.expectRevert(PactReactiveCoordinator.DestinationAlreadyConfigured.selector);
+        vm.prank(COORD_ADMIN);
+        replacement.configureDestination(address(0xD003));
+    }
+
+    /// @notice Reconfiguring a fresh coordinator cannot modify the original's stored gas policy.
+    function testReplacementGasPolicyIsIndependentOfOriginal() public {
+        vm.chainId(5318007);
+        PactReactiveCoordinator replacement = new PactReactiveCoordinator(
+            address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
+        );
+        uint64 originalGas = coord.governanceGasLimit();
+        uint64 reconsiderGas = replacement.reconsiderGasLimit();
+        vm.prank(COORD_ADMIN);
+        replacement.setCallbackGasLimits(1_500_000, reconsiderGas);
+        assert(replacement.governanceGasLimit() == 1_500_000);
+        assert(coord.governanceGasLimit() == originalGas);
+        assert(replacement.dispatchCount() == 0);
+    }
+
 }
