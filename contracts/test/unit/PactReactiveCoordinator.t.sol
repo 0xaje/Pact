@@ -1346,4 +1346,40 @@ contract PactReactiveCoordinatorTest {
         assert(coord.getDispatch(id).retries == 0);
     }
 
+    function testRetryDelayedAcknowledgmentCompletesLineageAndBlocksFurtherRetry() public {
+        bytes32 id = _retryTestDispatch();
+        bytes32 hash = coord.getDispatch(id).payloadHash;
+        uint256 beforeCount = sys.callbackCount();
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == beforeCount + 1);
+        assert(coord.getDispatch(id).retries == 1);
+
+        // The original delivery may succeed while its acknowledgment is delayed.
+        _deliverCallbackAck(id, hash, 1, 2);
+        assert(coord.lineageCompleted(id));
+        assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.ACKNOWLEDGED);
+        _deliverCallbackAck(id, hash, 1, 2);
+        assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.ACKNOWLEDGED);
+
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryNotAvailable.selector);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == beforeCount + 1);
+        assert(coord.getDispatch(id).retries == 1);
+    }
+
+    function testRetryInvalidAcknowledgmentDoesNotCompleteLineage() public {
+        bytes32 id = _retryTestDispatch();
+        bytes32 hash = coord.getDispatch(id).payloadHash;
+        _deliverCallbackAck(id, hash, 1, 0);
+        assert(!coord.lineageCompleted(id));
+        assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.PENDING);
+        _deliverCallbackAck(id, bytes32(uint256(hash) ^ 1), 1, 2);
+        assert(!coord.lineageCompleted(id));
+        assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.PENDING);
+    }
+
 }
