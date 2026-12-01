@@ -287,7 +287,7 @@ contract PactDestinationReceiverTest {
         assert(recipient == BENEFICIARY);
         assert(originalAmount == 20_000_000);
         assert(paidAmount == 0);
-        assert(outstandingAmount == 20_000_000);
+        assert(outstandingAmount == 0); // Unfunded approvals have no funded outstanding obligation.
         assert(releasedAmount == 0);
         assert(status == 1); // APPROVED_UNFUNDED
         assert(!wasFunded);
