@@ -197,4 +197,40 @@ contract PactDestinationReceiverTest {
         assert(receiver.executedPayload(id) == hash);
     }
 
+    function _cancelIdentity(uint64 generation) internal view returns (bytes32 id, bytes32 hash, uint64 epoch) {
+        epoch = registry.orgEpoch(orgId);
+        id = keccak256(abi.encode("PACT_EXEC_V2", uint8(3), ORIGIN_CHAIN, ORIGIN, orgId, epoch, generation, commitmentId));
+        hash = keccak256(abi.encode("PACT_PAY_V2", uint8(3), orgId, ADMIN, epoch, generation, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, ORIGIN_CHAIN, ORIGIN));
+    }
+
+    function _cancel(bytes32 id, bytes32 hash, uint64 epoch, uint64 generation) internal {
+        vm.prank(PROXY);
+        receiver.executeCancel(REACTIVE, id, hash, orgId, ADMIN, epoch, generation, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, ORIGIN_CHAIN, ORIGIN);
+    }
+
+    function testCancelReleasesReserveAndDuplicateCannotReleaseTwice() public {
+        _fundAndApprove();
+        (bytes32 id, bytes32 hash, uint64 epoch) = _cancelIdentity(GENERATION);
+        _cancel(id, hash, epoch, GENERATION);
+        assert(treasury.globalReserved() == 0);
+        assert(receiver.executedPayload(id) == hash);
+        _cancel(id, hash, epoch, GENERATION);
+        assert(treasury.globalReserved() == 0);
+        assert(usdc.balanceOf(BENEFICIARY) == 0);
+    }
+
+    function testRejectStaleCancellationAfterOriginReauthorization() public {
+        _fundAndApprove();
+        (bytes32 id, bytes32 hash, uint64 epoch) = _cancelIdentity(GENERATION);
+        vm.prank(ADMIN);
+        registry.configureOrigin(orgId, ORIGIN_CHAIN, ORIGIN, false);
+        vm.prank(ADMIN);
+        registry.configureOrigin(orgId, ORIGIN_CHAIN, ORIGIN, true);
+        vm.expectRevert(PactDestinationReceiver.StaleOriginGeneration.selector);
+        vm.prank(PROXY);
+        receiver.executeCancel(REACTIVE, id, hash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, ORIGIN_CHAIN, ORIGIN);
+        assert(treasury.globalReserved() == 20_000_000);
+        assert(receiver.executedPayload(id) == bytes32(0));
+    }
+
 }
