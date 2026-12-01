@@ -138,3 +138,9 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - User-executed targeted Foundry test after commit `aee35e1`: **1 passed, 0 failed, 0 skipped** (`testFreshCoordinatorNewApprovalReceiverTreasuryAckRoundTrip`). Full 284-test regression has **not** been rerun against this commit.
 - The test intentionally supplies a synthetic historical-style `OriginCommitmentApproved` log with an otherwise valid epoch/generation/activated scope to a newly initialized coordinator. The coordinator creates a pending dispatch. **This is a reproduced local migration replay gap, not a successful security defense or evidence of live network replay.**
 - Deployment gate **BLOCKED** until a verified pre-migration event exclusion boundary or equivalent on-chain replay protection exists, with regression tests demonstrating rejection of historical approvals and acceptance of genuinely new approvals. No deployment/funding authorized.
+
+## 2026-12-01 — Migration cutoff regression checkpoint
+
+- User-executed full Foundry regression after test fixture block-number correction `34e98ff`: **284 passed, 0 failed, 0 skipped across 21 suites** (20.13 seconds reported). The excerpt also reports one suite with 78 passing tests.
+- `lockMigrationCutoffs` locally rejects synthetic governance approval with `LogRecord.blockNumber=880` when Ethereum Sepolia minimum is 900, while new approval at block 905 proceeds through replacement coordinator/receiver/treasury acknowledgment. One-way lock reconfiguration is rejected.
+- **Configured migration-cutoff gate: PASS locally.** **Unconfigured coordinator fail-closed behavior: NOT YET ENFORCED**; `migrationCutoffsLocked` is false immediately after deployment and `_handleOriginEvent` currently skips the cutoff guard in that state. This is a deployment-critical follow-up. Actual chain cutoff heights, network subscription semantics, and real delivery remain unverified. No deployment/funding authorized.
