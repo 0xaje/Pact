@@ -132,3 +132,9 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - User-executed full Foundry regression after commit `c0d0a03`: **284 passed, 0 failed, 0 skipped across 21 suites** (19.05 seconds reported).
 - Extended fresh replacement integration test locally verifies rejection of callbacks after origin revocation, after origin reactivation with generation advanced to 3, and after organization deactivation/reactivation with epoch advanced to 3. Previously approved treasury record remains unchanged.
 - **Local stale-authority callback gate: PASS.** This does not prove rejection of old governance logs delivered to a newly deployed coordinator or live Reactive subscription correctness. Historical governance event replay and live network evidence remain open. No deployment/funding authorized.
+
+## 2026-12-01 — Historical governance approval replay characterization
+
+- User-executed targeted Foundry test after commit `aee35e1`: **1 passed, 0 failed, 0 skipped** (`testFreshCoordinatorNewApprovalReceiverTreasuryAckRoundTrip`). Full 284-test regression has **not** been rerun against this commit.
+- The test intentionally supplies a synthetic historical-style `OriginCommitmentApproved` log with an otherwise valid epoch/generation/activated scope to a newly initialized coordinator. The coordinator creates a pending dispatch. **This is a reproduced local migration replay gap, not a successful security defense or evidence of live network replay.**
+- Deployment gate **BLOCKED** until a verified pre-migration event exclusion boundary or equivalent on-chain replay protection exists, with regression tests demonstrating rejection of historical approvals and acceptance of genuinely new approvals. No deployment/funding authorized.
