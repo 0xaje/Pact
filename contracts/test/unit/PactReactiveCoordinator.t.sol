@@ -34,6 +34,7 @@ interface VmCoord {
     function chainId(uint256) external;
     function warp(uint256) external;
     function expectRevert(bytes calldata) external;
+    function expectRevert() external;
     function expectRevert(bytes4) external;
 }
 
