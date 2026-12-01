@@ -14,7 +14,7 @@ EXEC="0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf365beca"
 ORG="0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3"
 COMMITMENT="0x1ac63b01c2bb86c31e4c0d2cef984ac271b2705cf7b9fd9907a5d0ce9f20a029"
 die(){ echo "FAIL: $*" >&2; exit 1; }
-check_eq(){ local actual="$1" expected="$2" name="$3"; [[ "${actual,,}" == "${expected,,}" ]] || die "$name: expected $expected, got $actual"; echo "PASS $name: $actual"; }
+check_eq(){ local actual="$1" expected="$2" name="$3"; actual="${actual%% *}"; [[ "${actual,,}" == "${expected,,}" ]] || die "$name: expected $expected, got $actual"; echo "PASS $name: $actual"; }
 call(){ local rpc="$1" addr="$2" sig="$3"; shift 3; cast call "$addr" "$sig" "$@" --rpc-url "$rpc"; }
 echo "=== Chain identity ==="
 check_eq "$(cast chain-id --rpc-url "$BASE_RPC")" "84532" "Base Sepolia"
