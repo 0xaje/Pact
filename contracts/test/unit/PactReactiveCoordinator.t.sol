@@ -1715,6 +1715,109 @@ contract PactReactiveCoordinatorTest {
         assert(acknowledgedAfter);
     }
 
+    /// @dev Replacement-only local execution with distinct receiver and treasury.
+    ///      SYSTEM and proxy delivery are emulated; no live chain claim.
+    function testFreshCoordinatorNewApprovalReceiverTreasuryAckRoundTrip() public {
+        address proxy = address(0xCA11);
+        address usdcAddress = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
+        address newDestination = address(0xD099);
+        vm.chainId(84532);
+        TestUSDCFixture fixture = new TestUSDCFixture();
+        vm.etch(usdcAddress, address(fixture).code);
+        PactTreasury replacementTreasury =
+            new PactTreasury(usdcAddress, address(registry), COORD_ADMIN);
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), true);
+
+        vm.chainId(5318007);
+        PactReactiveCoordinator fresh = new PactReactiveCoordinator(
+            address(registry), address(replacementTreasury),
+            address(baseOrigin), COORD_ADMIN
+        );
+        vm.chainId(84532);
+        PactDestinationReceiver replacementReceiver =
+            new PactDestinationReceiver(proxy, address(fresh), address(replacementTreasury));
+        vm.etch(newDestination, address(replacementReceiver).code);
+        vm.prank(COORD_ADMIN);
+        replacementTreasury.setReactiveGateway(newDestination);
+        vm.chainId(5318007);
+        vm.prank(COORD_ADMIN);
+        fresh.configureDestination(newDestination);
+
+        // Newly synchronized lifecycle and origin configuration.
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(baseOrigin),
+            uint256(keccak256("ExistingOrgSynced(bytes32,address,uint64,bool)")),
+            uint256(orgA), uint256(uint160(ADMIN_A)), 0,
+            abi.encode(uint64(1), true), 901, 0));
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(registry),
+            uint256(keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)")),
+            uint256(orgA), 11155111, uint256(uint160(address(ethOrigin))),
+            abi.encode(true, uint64(1)), 902, 0));
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(registry),
+            uint256(keccak256("RemoteScopeAuthorized(bytes32,uint256,address,address,uint64,uint64)")),
+            uint256(orgA), 11155111, uint256(uint160(address(ethOrigin))),
+            abi.encode(ADMIN_A, uint64(1), uint64(1)), 903, 0));
+        vm.prank(SYSTEM);
+        fresh.react(_log(11155111, address(ethOrigin),
+            uint256(keccak256("RemoteScopeActivated(bytes32,address,uint64,uint64)")),
+            uint256(orgA), uint256(uint160(ADMIN_A)), 1,
+            abi.encode(uint64(1)), 904, 0));
+
+        bytes32 prop = keccak256("replacement-fresh-unique-proposal");
+        uint256 amount = 20_000_000;
+        vm.prank(SYSTEM);
+        fresh.react(_log(11155111, address(ethOrigin),
+            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
+            uint256(orgA), uint256(prop), uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, amount, EXEC_A), 905, 0));
+        bytes32 cid = replacementTreasury.computeCommitmentId(
+            11155111, address(ethOrigin), orgA, prop
+        );
+        bytes32 executionId = keccak256(abi.encode(
+            "PACT_EXEC_V2", uint8(1), uint256(11155111),
+            address(ethOrigin), orgA, uint64(1), uint64(1), cid
+        ));
+        PactReactiveCoordinator.DispatchRecord memory dispatch = fresh.getDispatch(executionId);
+        assert(dispatch.status == PactReactiveCoordinator.DispatchStatus.PENDING);
+        IReactiveOmniSystem.CallbackConfig memory cb = sys.lastCallback();
+        assert(cb.recipient == newDestination && cb.gasLimit == 1_200_000);
+
+        vm.chainId(84532);
+        bytes memory delivered = cb.payload;
+        address sender = address(fresh);
+        assembly { mstore(add(delivered, 36), sender) }
+        vm.recordLogs();
+        vm.prank(proxy);
+        (bool ok,) = newDestination.call(delivered);
+        assert(ok);
+        VmCoord.Log[] memory logs = vm.getRecordedLogs();
+        bytes32 ackTopic = keccak256("CallbackExecutionAcknowledged(bytes32,bytes32,uint8,uint8)");
+        bool found;
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].emitter != newDestination ||
+                logs[i].topics.length != 3 ||
+                logs[i].topics[0] != ackTopic) continue;
+            (uint8 action, uint8 result) = abi.decode(logs[i].data, (uint8, uint8));
+            vm.prank(SYSTEM);
+            fresh.react(_log(84532, newDestination, uint256(ackTopic),
+                uint256(logs[i].topics[1]), uint256(logs[i].topics[2]), 0,
+                abi.encode(action, result), 906, i));
+            found = true;
+        }
+        assert(found);
+        (address recipient, uint256 approved,,,, uint8 status, bool funded) =
+            replacementTreasury.getCommitment(orgA, cid);
+        assert(recipient == RECIPIENT && approved == amount);
+        assert(status == 1 && !funded);
+        assert(fresh.lineageCompleted(executionId));
+        assert(fresh.getDispatch(executionId).status ==
+            PactReactiveCoordinator.DispatchStatus.ACKNOWLEDGED);
+        assert(!coord.lineageCompleted(executionId));
+    }
+
     function testLocalDispatchReceiverTreasuryAckRoundTrip() public {
         address proxy = address(0xCA11);
         address usdcAddress = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
