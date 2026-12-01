@@ -1293,6 +1293,21 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             return;
         }
 
+        // Do not activate a Base scope using disputed lifecycle authority.
+        // Keep the snapshot pending for a strictly newer registry epoch.
+        if (lifecycleConflict[orgId]) {
+            scopeStatuses[key] = ScopeStatus.PENDING_REGISTRY_SYNC;
+            pendingScopes[orgId] = PendingScope({
+                chainId: chainId,
+                originContract: originContract,
+                scopeAdmin: scopeAdmin,
+                scopeEpoch: scopeEpoch,
+                exists: true
+            });
+            emit RemoteScopePending(key, orgId, scopeAdmin, scopeEpoch);
+            return;
+        }
+
         uint64 currentEpoch = orgEpochs[orgId];
         if (currentEpoch != 0 && scopeEpoch < currentEpoch) {
             scopeStatuses[key] = ScopeStatus.REJECTED_STALE;
@@ -1335,6 +1350,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     function _tryPromotePendingScope(bytes32 orgId, PendingScope memory p)
         internal
     {
+        if (lifecycleConflict[orgId]) return;
         uint64 currentEpoch = orgEpochs[orgId];
         if (currentEpoch == 0) {
             return;
