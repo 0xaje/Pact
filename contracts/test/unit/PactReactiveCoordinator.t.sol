@@ -772,6 +772,35 @@ contract PactReactiveCoordinatorTest {
         assert(coord.lineageCompleted(executionId));
     }
 
+    function testCallbackAckUnrecognizedResultCannotCompleteFinancialLineage() public {
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        bytes32 proposalRef = keccak256("unknown-result-proposal");
+        vm.prank(SYSTEM);
+        coord.react(_log(
+            11155111, address(ethOrigin),
+            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
+            uint256(orgA), uint256(proposalRef), uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(100), EXEC_A),
+            91, 0
+        ));
+        bytes32 commitmentId = keccak256(abi.encode(
+            uint256(11155111), address(ethOrigin), orgA, proposalRef
+        ));
+        bytes32 executionId = keccak256(abi.encode(
+            "PACT_EXEC_V2", uint8(1), uint256(11155111),
+            address(ethOrigin), orgA, uint64(1), uint64(1), commitmentId
+        ));
+        bytes32 payloadHash = coord.getDispatch(executionId).payloadHash;
+        assert(coord.getDispatch(executionId).status == PactReactiveCoordinator.DispatchStatus.PENDING);
+
+        // Undefined results must never become financial success. The receiver
+        // result-code ABI is not yet finalized; this test deliberately fails
+        // against the existing permissive coordinator implementation.
+        _deliverCallbackAck(executionId, payloadHash, 1, 255);
+        assert(coord.getDispatch(executionId).status == PactReactiveCoordinator.DispatchStatus.PENDING);
+        assert(!coord.lineageCompleted(executionId));
+    }
+
     function testCallbackAckUnknownAndConflictingCannotCompleteLineage() public {
         _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
         bytes32 proposalRef = keccak256("ack-identity-proposal");
