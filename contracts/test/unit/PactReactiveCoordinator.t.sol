@@ -335,6 +335,29 @@ contract PactReactiveCoordinatorTest {
         );
     }
 
+    function _authorizeRemoteScope(
+        uint256 chainId,
+        address emitter,
+        bytes32 orgId,
+        address scopeAdmin,
+        uint64 scopeEpoch
+    ) internal {
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                84532,
+                address(registry),
+                uint256(keccak256("RemoteScopeAuthorized(bytes32,uint256,address,address,uint64,uint64)")),
+                uint256(orgId),
+                chainId,
+                uint256(uint160(emitter)),
+                abi.encode(scopeAdmin, scopeEpoch, uint64(1)),
+                4,
+                0
+            )
+        );
+    }
+
     function _activateRemoteScope(
         uint256 chainId,
         address emitter,
@@ -342,6 +365,7 @@ contract PactReactiveCoordinatorTest {
         address scopeAdmin,
         uint64 scopeEpoch
     ) internal {
+        _authorizeRemoteScope(chainId, emitter, orgId, scopeAdmin, scopeEpoch);
         vm.prank(SYSTEM);
         coord.react(
             _log(
