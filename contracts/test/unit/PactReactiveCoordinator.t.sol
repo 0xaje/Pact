@@ -1549,6 +1549,76 @@ contract PactReactiveCoordinatorTest {
     /// @notice Local end-to-end callback delivery using actual coordinator payload,
     /// destination receiver, treasury and receiver-emitted acknowledgment.
     /// SYSTEM and callback proxy delivery are simulated; not live-chain evidence.
+    /// @notice Fresh coordinator bootstrap from newly emitted authoritative events.
+    /// @dev SYSTEM delivery is simulated locally; this is not a live subscription proof.
+    function testFreshCoordinatorBootstrapsExistingOrgFromNewEvents() public {
+        vm.chainId(84532);
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), true);
+
+        vm.chainId(5318007);
+        PactReactiveCoordinator fresh = new PactReactiveCoordinator(
+            address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
+        );
+        assert(fresh.orgEpochs(orgA) == 0);
+        assert(!fresh.orgActive(orgA));
+
+        // Public syncExistingOrg emits current lifecycle without mutating registry.
+        vm.chainId(84532);
+        vm.recordLogs();
+        baseOrigin.syncExistingOrg(orgA);
+        VmCoord.Log[] memory syncLogs = vm.getRecordedLogs();
+        bytes32 syncTopic = keccak256("ExistingOrgSynced(bytes32,address,uint64,bool)");
+        uint256 syncCount;
+        for (uint256 i; i < syncLogs.length; ++i) {
+            if (syncLogs[i].emitter != address(baseOrigin) ||
+                syncLogs[i].topics.length != 3 ||
+                syncLogs[i].topics[0] != syncTopic) continue;
+            vm.prank(SYSTEM);
+            fresh.react(_log(
+                84532, address(baseOrigin), uint256(syncTopic),
+                uint256(syncLogs[i].topics[1]), uint256(syncLogs[i].topics[2]), 0,
+                syncLogs[i].data, 700, i
+            ));
+            ++syncCount;
+        }
+        assert(syncCount == 1);
+        assert(fresh.orgActive(orgA));
+        assert(fresh.orgAdmins(orgA) == ADMIN_A);
+        assert(fresh.orgEpochs(orgA) == 1);
+
+        // Identical registry configuration emits a fresh versioned snapshot
+        // without incrementing the authoritative origin generation.
+        uint64 generationBefore = registry.originGeneration(orgA, 11155111);
+        vm.recordLogs();
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), true);
+        VmCoord.Log[] memory originLogs = vm.getRecordedLogs();
+        bytes32 originTopic = keccak256(
+            "OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)"
+        );
+        uint256 originCount;
+        for (uint256 i; i < originLogs.length; ++i) {
+            if (originLogs[i].emitter != address(registry) ||
+                originLogs[i].topics.length != 4 ||
+                originLogs[i].topics[0] != originTopic) continue;
+            vm.prank(SYSTEM);
+            fresh.react(_log(
+                84532, address(registry), uint256(originTopic),
+                uint256(originLogs[i].topics[1]), uint256(originLogs[i].topics[2]),
+                uint256(originLogs[i].topics[3]), originLogs[i].data, 701, i
+            ));
+            ++originCount;
+        }
+        assert(originCount == 1);
+        assert(registry.originGeneration(orgA, 11155111) == generationBefore);
+        (address emitter, bool active, uint64 generation) = fresh.orgOrigins(orgA, 11155111);
+        assert(emitter == address(ethOrigin) && active && generation == generationBefore);
+        assert(fresh.originSubscribed(orgA, 11155111, address(ethOrigin)));
+        // Fresh mirror is bootstrapped; scope authorization and callback
+        // delivery remain separate acceptance gates.
+    }
+
     function testLocalDispatchReceiverTreasuryAckRoundTrip() public {
         address proxy = address(0xCA11);
         address usdcAddress = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
