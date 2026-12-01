@@ -210,6 +210,15 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     );
 
     // Persistent dispatch & lineage state.
+    // One-way migration guard. A replacement coordinator must set verified
+    // source-chain block boundaries before accepting governance approvals.
+    bool public migrationCutoffsLocked;
+    mapping(uint256 => uint256) public migrationMinimumBlock;
+    error MigrationCutoffsAlreadyLocked();
+    error InvalidMigrationCutoff();
+    error HistoricalGovernanceEvent(uint256 chainId, uint256 blockNumber, uint256 minimumBlock);
+    event MigrationCutoffsLocked(uint256 baseMinimum, uint256 ethereumMinimum, uint256 unichainMinimum);
+
     mapping(bytes32 => DispatchRecord) private _dispatches;
     mapping(bytes32 => bool) public lineageCompleted;
     uint256 public constant MAX_GOVERNANCE_RETRIES = 3;
@@ -399,6 +408,25 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             revert UnauthorizedAdministrator();
         }
         _;
+    }
+
+    /// @notice Permanently reject governance events below the verified
+    /// post-migration source-chain block on every supported origin chain.
+    /// @dev The caller must supply externally verified finalized block heights.
+    /// This does not prove event finality or prevent fabricated SYSTEM logs.
+    function lockMigrationCutoffs(
+        uint256 baseMinimum,
+        uint256 ethereumMinimum,
+        uint256 unichainMinimum
+    ) external onlyAdministrator {
+        if (migrationCutoffsLocked) revert MigrationCutoffsAlreadyLocked();
+        if (baseMinimum == 0 || ethereumMinimum == 0 || unichainMinimum == 0)
+            revert InvalidMigrationCutoff();
+        migrationMinimumBlock[BASE_SEPOLIA] = baseMinimum;
+        migrationMinimumBlock[ETHEREUM_SEPOLIA] = ethereumMinimum;
+        migrationMinimumBlock[UNICHAIN_SEPOLIA] = unichainMinimum;
+        migrationCutoffsLocked = true;
+        emit MigrationCutoffsLocked(baseMinimum, ethereumMinimum, unichainMinimum);
     }
 
     function configureDestination(address target) external onlyAdministrator {
@@ -1129,6 +1157,14 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         }
 
         if (record.topic3 != uint256(uint160(record.topic3))) revert InvalidEventData();
+        // Migration cutoffs apply to governance actions, not lifecycle and
+        // scope bootstrap events. The boundary is inclusive.
+        if (migrationCutoffsLocked) {
+            uint256 minimum = migrationMinimumBlock[record.chainId];
+            if (record.blockNumber < minimum)
+                revert HistoricalGovernanceEvent(record.chainId, record.blockNumber, minimum);
+        }
+
         if (record.topic0 == TOPIC_COMMITMENT_APPROVED) {
             _processApproval(record, orgId);
         } else if (record.topic0 == TOPIC_MILESTONE_AUTHORIZED) {
