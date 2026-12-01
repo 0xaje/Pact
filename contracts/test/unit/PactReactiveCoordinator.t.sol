@@ -1557,6 +1557,39 @@ contract PactReactiveCoordinatorTest {
     /// @dev SYSTEM delivery is simulated locally; this is not a live subscription proof.
     /// @notice Characterizes first-seen same-epoch bootstrap ordering risk.
     /// @dev Passing means the conflict is demonstrated, NOT that it is mitigated.
+    function testFreshCoordinatorRejectsBootstrapBeforeCutoffAndBelowBoundary() public {
+        vm.chainId(5318007);
+        PactReactiveCoordinator fresh = new PactReactiveCoordinator(
+            address(registry), TREASURY, address(baseOrigin), COORD_ADMIN
+        );
+        IReactiveOmniReceiver.LogRecord memory lifecycle = _log(
+            84532, address(baseOrigin),
+            uint256(keccak256("ExistingOrgSynced(bytes32,address,uint64,bool)")),
+            uint256(orgA), uint256(uint160(ADMIN_A)), 0,
+            abi.encode(uint64(1), true), 950, 0);
+        lifecycle.blockNumber = 99;
+
+        vm.prank(SYSTEM);
+        vm.expectRevert(PactReactiveCoordinator.MigrationCutoffsNotLocked.selector);
+        fresh.react(lifecycle);
+        assert(fresh.orgEpochs(orgA) == 0);
+
+        vm.prank(COORD_ADMIN);
+        fresh.lockMigrationCutoffs(100, 100, 100);
+        vm.prank(SYSTEM);
+        vm.expectRevert(abi.encodeWithSelector(
+            PactReactiveCoordinator.HistoricalGovernanceEvent.selector,
+            uint256(84532), uint256(99), uint256(100)));
+        fresh.react(lifecycle);
+        assert(fresh.orgEpochs(orgA) == 0);
+
+        lifecycle.blockNumber = 100;
+        vm.prank(SYSTEM);
+        fresh.react(lifecycle);
+        assert(fresh.orgEpochs(orgA) == 1);
+        assert(fresh.orgAdmins(orgA) == ADMIN_A);
+    }
+
     function testFreshCoordinatorSameEpochBootstrapFirstSeenConflictIsNotReconciled() public {
         vm.chainId(5318007);
         PactReactiveCoordinator fresh = new PactReactiveCoordinator(
