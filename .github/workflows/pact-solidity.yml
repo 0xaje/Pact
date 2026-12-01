@@ -1,7 +1,7 @@
 name: Pact Solidity verification
 on:
   push:
-    branches: [dev/m2-integration]
+    branches: [main]
 permissions:
   contents: read
 jobs:
