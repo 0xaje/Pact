@@ -1345,21 +1345,15 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                     a.srcContract
                 )
             );
-            payload = abi.encodeWithSelector(
-                a.selector,
-                address(0),
-                executionId,
-                payloadHash,
-                a.orgId,
-                a.scopeAdmin,
-                a.scopeEpoch,
-                a.generation,
-                a.commitmentId,
+            // All callback arguments are static ABI words; concatenation preserves their encoding.
+            payload = bytes.concat(
+                abi.encodeWithSelector(a.selector, address(0), executionId, payloadHash, a.orgId, a.scopeAdmin, a.scopeEpoch, a.generation),
+                abi.encode(a.commitmentId,
                 a.chainOrSeq,
                 a.addrB,
                 a.amount,
                 a.srcChainId,
-                a.srcContract
+                a.srcContract)
             );
         } else if (a.actionType == ACTION_CANCEL) {
             executionId = keccak256(
@@ -1390,21 +1384,15 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                     a.srcContract
                 )
             );
-            payload = abi.encodeWithSelector(
-                a.selector,
-                address(0),
-                executionId,
-                payloadHash,
-                a.orgId,
-                a.scopeAdmin,
-                a.scopeEpoch,
-                a.generation,
-                a.commitmentId,
+            // All callback arguments are static ABI words; concatenation preserves their encoding.
+            payload = bytes.concat(
+                abi.encodeWithSelector(a.selector, address(0), executionId, payloadHash, a.orgId, a.scopeAdmin, a.scopeEpoch, a.generation),
+                abi.encode(a.commitmentId,
                 a.chainOrSeq,
                 a.addrA,
                 a.propOrZero,
                 a.srcChainId,
-                a.srcContract
+                a.srcContract)
             );
         } else {
             executionId = keccak256(
@@ -1435,21 +1423,15 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                     a.amount
                 )
             );
-            payload = abi.encodeWithSelector(
-                a.selector,
-                address(0),
-                executionId,
-                payloadHash,
-                a.orgId,
-                a.scopeAdmin,
-                a.scopeEpoch,
-                a.generation,
-                a.commitmentId,
+            // All callback arguments are static ABI words; concatenation preserves their encoding.
+            payload = bytes.concat(
+                abi.encodeWithSelector(a.selector, address(0), executionId, payloadHash, a.orgId, a.scopeAdmin, a.scopeEpoch, a.generation),
+                abi.encode(a.commitmentId,
                 a.srcChainId,
                 a.srcContract,
                 a.propOrZero,
                 a.addrB,
-                a.amount
+                a.amount)
             );
         }
         _dispatchCallback(
