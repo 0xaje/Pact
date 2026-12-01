@@ -1614,8 +1614,16 @@ contract PactReactiveCoordinatorTest {
         assert(fresh.orgEpochs(orgA) == 1);
         assert(fresh.orgAdmins(orgA) == ADMIN_B);
         assert(fresh.orgActive(orgA));
+        assert(fresh.lifecycleConflict(orgA));
 
-        // Same-epoch conflicts remain a hazard even after the source cutoff.
+        // A newer epoch clears quarantine; a repeated same-epoch snapshot cannot.
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(baseOrigin), uint256(lifecycleTopic),
+            uint256(orgA), uint256(uint160(ADMIN_A)), 0,
+            abi.encode(uint64(2), true), 912, 0));
+        assert(fresh.orgEpochs(orgA) == 2);
+        assert(fresh.orgAdmins(orgA) == ADMIN_A);
+        assert(!fresh.lifecycleConflict(orgA));
         assert(fresh.migrationCutoffsLocked());
     }
 
