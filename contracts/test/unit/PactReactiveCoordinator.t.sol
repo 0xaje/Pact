@@ -1626,6 +1626,16 @@ contract PactReactiveCoordinatorTest {
             uint256(keccak256("LiquidityAvailable(bytes32,uint256)")),
             uint256(orgA), 0, 0, abi.encode(uint256(1)), 913, 0));
 
+        // A Base scope initialized during quarantine must remain pending.
+        bytes32 scopeKey = fresh.computeScopeInstanceKey(
+            84532, address(baseOrigin), orgA, ADMIN_B, 1);
+        vm.prank(SYSTEM);
+        fresh.react(_log(84532, address(baseOrigin),
+            uint256(keccak256("OrgScopeInitialized(bytes32,address,uint64)")),
+            uint256(orgA), uint256(uint160(ADMIN_B)), uint256(1),
+            "", 914, 0));
+        assert(uint8(fresh.scopeStatuses(scopeKey)) == 1);
+
         // A newer epoch clears quarantine; a repeated same-epoch snapshot cannot.
         vm.prank(SYSTEM);
         fresh.react(_log(84532, address(baseOrigin), uint256(lifecycleTopic),
