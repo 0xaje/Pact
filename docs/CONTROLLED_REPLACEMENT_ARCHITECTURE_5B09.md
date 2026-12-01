@@ -112,3 +112,10 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - New `testFreshCoordinatorRemoteScopeAuthorizationActivation` verifies locally simulated new lifecycle and origin events, rejects unsolicited activation, consumes newly emitted registry remote authorization, and acknowledges remote activation for the fresh coordinator.
 - **Local remote authorization and activation gate: PASS.** Simulated SYSTEM log delivery is not evidence of live Reactive event delivery or callback execution. The new test does not itself establish stale-generation rejection, replacement receiver compatibility, or live USDC movement.
 - **Next gate:** fresh-coordinator new-proposal approval -> callback proxy -> fresh receiver -> fresh treasury -> acknowledgment, with explicit rejection of old coordinator/receiver lineage and proof of non-replay. No deployment, funding or other live write authorized.
+
+## 2026-12-01 — Fresh replacement callback round-trip checkpoint
+
+- User-executed Foundry full regression: **284 passed, 0 failed, 0 skipped across 21 suites** (reported 20.15 seconds).
+- `testFreshCoordinatorNewApprovalReceiverTreasuryAckRoundTrip` (commit `b551ec8`) passes in the full regression. Local test exercises fresh coordinator, separate receiver/treasury, newly constructed approval event, simulated callback proxy substitution, treasury approval and acknowledgment; asserts original coordinator does not mark new execution completed.
+- **Local replacement callback integration gate: PASS.** Test uses local SYSTEM simulation and USDC fixture, not a live Reactive callback or live token transfer. The test does not independently prove historic execution replay protection or live subscriptions.
+- **Remaining gates:** adversarial replay and authority-boundary tests; fresh-coordinator live subscription and event delivery evidence; live callback gas sufficiency; explicit deployment/funding approval before any writes. Original pending 5B.08 execution remains unresolved.
