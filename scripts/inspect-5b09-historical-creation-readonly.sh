@@ -11,7 +11,16 @@ ORG="0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3"
 created_at="$(cast call "$REGISTRY" 'getOrganization(bytes32)((bytes32,string,address,bool,uint64))' "$ORG" --rpc-url "$BASE_RPC" | sed -n 's/.*true, \([0-9][0-9]*\) \[.*/\1/p')"
 [[ "$created_at" =~ ^[0-9]+$ ]] || { echo "Could not parse organization createdAt; stopping" >&2; exit 1; }
 latest_hex="$(cast rpc eth_blockNumber --rpc-url "$BASE_RPC" | tr -d '"')"
-hi=$((latest_hex)); lo=0
+hi=$((latest_hex)); lo="${HISTORY_FLOOR:-52500000}"
+[[ "$lo" =~ ^[0-9]+$ ]] && (( lo >= 0 && lo <= hi )) || { echo "Invalid HISTORY_FLOOR" >&2; exit 2; }
+echo "Configured historical floor: $lo (RPC-reported; not verified as a universal archive boundary)"
+floor_block="$(cast rpc eth_getBlockByNumber "$(printf '0x%x' "$lo")" false --rpc-url "$BASE_RPC")" || { echo "RPC cannot read configured HISTORY_FLOOR=$lo; set a newer available block" >&2; exit 1; }
+floor_stamp_hex="$(jq -er '.timestamp' <<< "$floor_block")"
+floor_stamp=$((floor_stamp_hex))
+if (( created_at < floor_stamp )); then
+  echo "UNAVAILABLE: organization creation timestamp predates RPC historical floor $lo; use an archive RPC or verified explorer receipt" >&2
+  exit 3
+fi
 echo "Org creation timestamp: $created_at; binary-searching Base blocks 0..$hi"
 while (( lo < hi )); do
   mid=$(( (lo + hi) / 2 ))
@@ -21,7 +30,8 @@ while (( lo < hi )); do
   if (( stamp < created_at )); then lo=$((mid+1)); else hi=$mid; fi
 done
 echo "First block with timestamp >= createdAt: $lo"
-from=$((lo > 200 ? lo - 200 : 0)); to=$((lo + 200))
+from=$((lo > 200 ? lo - 200 : 0)); (( from < ${HISTORY_FLOOR:-52500000} )) && from="${HISTORY_FLOOR:-52500000}"
+to=$((lo + 200))
 echo "Scanning registry logs for org $ORG in $from..$to"
 topic="$(cast keccak 'OrganizationCreated(bytes32,address,string,uint256)')"
 # Scan all registry logs indexed by orgId (topic1), not just one event signature.
