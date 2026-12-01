@@ -1,0 +1,27 @@
+{
+  "source": "live_testnet_contracts",
+  "read_started_at": "2026-11-29T01:29:38.236996+00:00",
+  "reactive_chain_id": 5318007,
+  "destination_chain_id": 84532,
+  "reactive_contract": "0x1979b3CEaC973E007a2cf532D28e608a92F59415",
+  "destination_contract": "0x4c4bF60f9B7d3b2b9fAE6fc3c9F73C9EAaFff137",
+  "reactive_snapshot": {
+    "chain_id": 5318007,
+    "block_number": 9499203,
+    "block_hash": "0xe595877237424fbd11347669f957983316666772c2aa6d6d444672f6cff7ed72"
+  },
+  "destination_snapshot": {
+    "chain_id": 84532,
+    "block_number": 64969567,
+    "block_hash": "0x1afd1bc489e629298b79f0535db65cfbd4bfa73bca54983662ba805d3e12685a"
+  },
+  "dispatch_count": 3,
+  "execution_count": 3,
+  "recorded_probe_units": 150000000,
+  "reactive_debt_wei": 0,
+  "destination_debt_wei": 0,
+  "financial_settlement_verified": false,
+  "amount_type": "probe_units_not_USDC",
+  "observed_at": "2026-11-29T01:29:52.763083+00:00",
+  "snapshot_hashes_verified": true
+}

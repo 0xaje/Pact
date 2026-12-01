@@ -1,0 +1,13 @@
+=== AI ENVIRONMENT READINESS ===
+Sun Nov 29 01:13:30 UTC 2026
+=== OLLAMA VERSION ===
+ollama version is 0.40.19
+=== AVAILABLE MODELS ===
+NAME                 ID              SIZE      MODIFIED    
+qwen3.5:4b-q4_K_M    d8b0f5e9760c    3.3 GB    3 hours ago    
+=== OLLAMA API ===
+{"version":"0.40.19"}
+=== PYTHON VERSION ===
+Python 3.12.3
+=== CAST VERSION ===
+cast 0.3.0 (5a8bd89 2024-12-20T08:46:21.564365462Z)

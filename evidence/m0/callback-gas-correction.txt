@@ -1,0 +1,63 @@
+=== PACT CALLBACK GAS CORRECTION ===
+Sun Nov 29 00:11:36 UTC 2026
+PASS: Callback gas limit updated
+=== UPDATED GAS CONFIGURATION ===
+31:    uint64 public constant CALLBACK_GAS_LIMIT = 1_000_000;
+224:                    gasLimit: CALLBACK_GAS_LIMIT,
+=== CLEAN COMPILATION ===
+Compiling 8 files with Solc 0.8.29
+Solc 0.8.29 finished in 437.23ms
+Compiler run successful!
+=== SECURITY REGRESSION ===
+No files changed, compilation skipped
+
+Ran 17 tests for test/unit/PactReactiveProbe.t.sol:PactReactiveProbeTest
+[PASS] testConfigureDestination() (gas: 30009)
+[PASS] testFuzzRejectUnauthorizedAdministrator(address) (runs: 1000, μ: 9084, ~: 9084)
+[PASS] testInitialConfiguration() (gas: 13081)
+[PASS] testRejectDestinationReplacement() (gas: 32966)
+[PASS] testRejectExcessivePayment() (gas: 7252)
+[PASS] testRejectInvalidAdministrator() (gas: 36632)
+[PASS] testRejectReactionBeforeDestination() (gas: 12117)
+[PASS] testRejectRegistrationBeforeDestination() (gas: 11004)
+[PASS] testRejectUnauthorizedConfiguration() (gas: 8904)
+[PASS] testRejectUnauthorizedOriginRegistration() (gas: 33354)
+[PASS] testRejectUnauthorizedPayment() (gas: 7216)
+[PASS] testRejectUnauthorizedReaction() (gas: 34549)
+[PASS] testRejectUnregisteredOriginEvent() (gas: 36654)
+[PASS] testRejectUnsupportedOrigin() (gas: 33178)
+[PASS] testRejectZeroDestination() (gas: 8597)
+[PASS] testRejectZeroOperator() (gas: 33252)
+[PASS] testRejectZeroOriginAddress() (gas: 33138)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 34.51ms (35.33ms CPU time)
+
+Ran 7 tests for test/unit/PactOriginProbe.t.sol:PactOriginProbeTest
+[PASS] testAuthorizedRequest() (gas: 30587)
+[PASS] testFuzzPositiveAmount(uint256) (runs: 1000, μ: 30734, ~: 30734)
+[PASS] testRejectInvalidOperator() (gas: 33106)
+[PASS] testRejectUnauthorizedOperator() (gas: 142986)
+[PASS] testRejectZeroAmount() (gas: 8596)
+[PASS] testRequestIdDerivation() (gas: 30116)
+[PASS] testUniqueRequestIds() (gas: 33830)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 36.08ms (36.08ms CPU time)
+
+Ran 13 tests for test/unit/PactDestinationProbe.t.sol:PactDestinationProbeTest
+[PASS] testAuthorizedServicePayment() (gas: 42938)
+[PASS] testDuplicateCallbackIsIdempotent() (gas: 240906)
+[PASS] testFuzzDuplicateProtection(uint128) (runs: 1000, μ: 241175, ~: 241175)
+[PASS] testRejectConflictingDuplicate() (gas: 238606)
+[PASS] testRejectExcessivePayment() (gas: 7175)
+[PASS] testRejectIncorrectReactiveSender() (gas: 9999)
+[PASS] testRejectInvalidExecutionId() (gas: 9917)
+[PASS] testRejectUnauthorizedPayment() (gas: 7106)
+[PASS] testRejectUnauthorizedProxy() (gas: 9887)
+[PASS] testRejectUnsupportedOrigin() (gas: 9831)
+[PASS] testRejectWrongDestinationChain() (gas: 36967)
+[PASS] testRejectZeroAmount() (gas: 9935)
+[PASS] testValidCallback() (gas: 239188)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 77.94ms (77.78ms CPU time)
+
+Ran 3 test suites in 80.40ms (148.53ms CPU time): 37 tests passed, 0 failed, 0 skipped (37 total tests)
+=== UPDATED SOURCE CHECKSUM ===
+184393ffce1a6d29b9e79981b696e6704cb887f377a0da8975b5b85bd33745c1  contracts/src/probes/PactReactiveProbe.sol
+PASS: Correction and regression completed

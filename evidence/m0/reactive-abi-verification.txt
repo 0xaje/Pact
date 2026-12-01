@@ -1,0 +1,31 @@
+=== PACT REACTIVE ABI VERIFICATION ===
+Sat Nov 28 23:43:49 UTC 2026
+=== SUBSCRIBE ===
+0x5a6aced0
+=== UNSUBSCRIBE ===
+0x2f807336
+=== CALLBACK REQUEST ===
+0x6407b0c1
+=== REACTIVE EVENT RECEIVER ===
+0x0d152c2c
+=== DEBT INSPECTION ===
+0x9b6c56ec
+=== SERVICE PAYMENT ===
+0xc290d691
+=== COMPILED SYSTEM INTERFACE ===
+{
+  "debt(address)": "9b6c56ec",
+  "requestCallbackV_1_0((uint256,address,uint64,bytes))": "6407b0c1",
+  "subscribe(uint256,address,uint256,uint256,uint256,uint256)": "5a6aced0",
+  "unsubscribe(uint256,address,uint256,uint256,uint256,uint256)": "2f807336"
+}
+=== COMPILED RECEIVER INTERFACE ===
+{
+  "react((uint256,address,uint256,uint256,uint256,uint256,bytes,uint256,uint256,uint256,uint256,uint256))": "0d152c2c"
+}
+=== COMPILED PAYER INTERFACE ===
+{
+  "pay(uint256)": "c290d691"
+}
+=== SOURCE CHECKSUM ===
+5a3a53ba4fa912f5e3d0d2cfcc8a8c30be6bcc2bc0875191a70d43f119c0d997  contracts/src/interfaces/IReactiveOmni.sol

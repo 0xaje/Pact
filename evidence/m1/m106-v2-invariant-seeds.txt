@@ -1,0 +1,64 @@
+=== PACT M1.06 V2 MULTI-SEED STATEFUL INVARIANT VERIFICATION ===
+Mon Nov 30 21:01:07 UTC 2026
+forge 0.3.0 (5a8bd89 2024-12-20T08:46:21.555250780Z)
+=== SEED: 0x1111 ===
+No files changed, compilation skipped
+
+Ran 4 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11831789)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 13917998)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 950813)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7799235)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 16.80ms (29.74ms CPU time)
+
+Ran 6 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryInvariantTest
+[PASS] invariant_aggregateAccountingEqualsSumOfOrgs() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_commitmentsConservationAndStatus() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_custodyReconciliation() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_orgAccountingMatchesIndependentGhost() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_queueStructureConsistent() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_zeroUnexpectedFailures() (runs: 256, calls: 16384, reverts: 0)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 14.80s (49.87s CPU time)
+
+Ran 2 test suites in 14.80s (14.81s CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+=== SEED: 0x2222 ===
+No files changed, compilation skipped
+
+Ran 4 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11831789)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 13917998)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 950813)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7799235)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 16.27s (30.16ms CPU time)
+
+Ran 6 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryInvariantTest
+[PASS] invariant_aggregateAccountingEqualsSumOfOrgs() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_commitmentsConservationAndStatus() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_custodyReconciliation() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_orgAccountingMatchesIndependentGhost() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_queueStructureConsistent() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_zeroUnexpectedFailures() (runs: 256, calls: 16384, reverts: 0)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 16.27s (57.54s CPU time)
+
+Ran 2 test suites in 16.28s (32.54s CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+=== SEED: 0x3333 ===
+No files changed, compilation skipped
+
+Ran 4 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11831789)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 13917998)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 950813)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7799235)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 11.82s (31.08ms CPU time)
+
+Ran 6 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryInvariantTest
+[PASS] invariant_aggregateAccountingEqualsSumOfOrgs() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_commitmentsConservationAndStatus() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_custodyReconciliation() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_orgAccountingMatchesIndependentGhost() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_queueStructureConsistent() (runs: 256, calls: 16384, reverts: 0)
+[PASS] invariant_zeroUnexpectedFailures() (runs: 256, calls: 16384, reverts: 0)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 19.35s (57.17s CPU time)
+
+Ran 2 test suites in 19.36s (31.18s CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+EXIT_CODE=0

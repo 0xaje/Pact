@@ -1,0 +1,550 @@
+=== M0.16H FINAL SEMANTIC REVIEW ===
+Sun Nov 29 03:28:44 UTC 2026
+=== JUDGING REQUIREMENTS ===
+# Pact - Judging and Competition Requirements
+
+Date verified: 2026-11-29
+Milestone: M0.16C
+
+## 1. Official source
+
+Reactive Network announcement, November 4, 2026:
+
+https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/
+
+Submission platform:
+
+https://dorahacks.io/hackathon/reactive-omni-buildathon/
+
+The official announcement was successfully reviewed.
+DoraHacks returned HTTP 405 during verification.
+
+Exact submission cutoff time and any additional
+platform-specific requirements remain unverified.
+
+## 2. Competition information
+
+Build period: November 5 to December 5, 2026.
+Selected track: Reactive Meets AI.
+Track prize: USD 1000, paid in REACT.
+Total competition prize pool: USD 5500.
+
+AI must participate in the running application.
+
+Pact will use Reactive Lasna testnet.
+
+## 3. Official judging structure
+
+Four equally weighted criteria.
+Each criterion is scored from 1 to 5.
+Maximum official score: 20.
+
+Genuine onchain Reactive transactions and
+callbacks are mandatory for further scoring.
+
+## 4. Pact internal execution rubric
+
+Maximum: 25 points.
+
+- Working financial reservations: 5.
+- Genuine Reactive execution: 5.
+- Actual USDC milestone settlement: 5.
+- Replay and cancellation protection: 5.
+- Complete repeatable live journey: 5.
+
+## 5. Pact internal integration rubric
+
+Maximum: 25 points.
+
+- Essential Reactive responsibilities: 5.
+- Authenticated multi-chain origins: 5.
+- Authenticated destination callbacks: 5.
+- Execution with AI and browser offline: 5.
+- Outcome verification and recovery: 5.
+
+## 6. Pact internal usefulness rubric
+
+Maximum: 25 points.
+
+- Documented user problem: 5.
+- Genuine direct user validation: 5.
+- Meaningful competitive differentiation: 5.
+- Practical financial commitment lifecycle: 5.
+- Accessible and repeatable user experience: 5.
+
+## 7. Pact internal craft rubric
+
+Maximum: 25 points.
+
+- Secure and readable implementation: 5.
+- Comprehensive testing: 5.
+- Approved responsive frontend: 5.
+- Reproducible documentation: 5.
+- Clear and complete demonstration: 5.
+
+## 8. Internal acceptance requirements
+
+Target score: 100/100.
+Minimum acceptance score: 95/100.
+
+Critical failures block approval regardless of score.
+
+Internal assessments must be evidence-based.
+They are not official competition scores.
+
+## 9. Official submission requirements
+
+- Public open-source repository.
+- Deployed contract addresses.
+- Transaction hashes showing complete execution loops.
+- Demonstration video shorter than three minutes.
+- Development during the competition period.
+- Timestamp-based timers on Base Sepolia.
+- Operational AI integration for the selected track.
+
+## 10. Additional Pact requirements
+
+- Public application URL.
+- Reproducible judge walkthrough.
+- Security documentation.
+- AI provider setup instructions.
+- Verified execution evidence.
+- Repeatable testing capacity.
+- Known limitations and issue register.
+
+## 11. Outstanding verification
+
+- Exact submission deadline time and timezone.
+- Additional DoraHacks submission requirements.
+- Direct user research feedback.
+- Final implementation evidence.
+
+No official judging score is claimed.
+
+END OF JUDGING REQUIREMENTS
+=== MASTER PLAN PRIORITIES ===
+52:5. Autonomous reconsideration of unfunded commitments
+237:Demonstrate autonomous reconsideration of an
+=== FUNCTIONAL REQUIREMENTS ===
+# Pact - Functional Requirements
+
+Date: 2026-11-29
+Milestone: M0.16D
+Status: Requirements defined; implementation pending
+
+## 1. Priority Definitions
+
+P0: Mandatory product functionality.
+P1: Important secondary functionality.
+P2: Outside current hackathon scope.
+
+No planned signature demonstration feature may
+be removed without project owner approval.
+
+## 2. Functional Requirements
+
+FR-001 [P0]: Organization and permissions.
+Authorized users can create organizations and
+manage explicitly assigned operational roles.
+
+FR-002 [P0]: Treasury funding.
+Accept genuine Base Sepolia USDC deposits.
+
+FR-003 [P0]: Treasury accounting.
+Expose actual balance, outstanding reservations
+and available funds.
+
+FR-004 [P0]: AI evaluation.
+Evaluate proposed commitments using real
+onchain financial information and a genuine model.
+
+FR-005 [P0]: Governance authorization.
+Only authorized governance decisions may
+create financial commitments.
+
+FR-006 [P0]: Multi-chain governance.
+Support genuine governance events from Base,
+Ethereum and Unichain Sepolia.
+
+FR-007 [P0]: Atomic reservations.
+Reserve funds only when sufficient unreserved
+treasury liquidity exists.
+
+FR-008 [P0]: Overcommitment prevention.
+Record approved but unfunded commitments
+without creating unsupported reservations.
+
+FR-009 [P0]: Reactive coordination.
+Process authorized origin events through
+Reactive Lasna without application-owned relayers.
+
+FR-010 [P0]: Milestone settlement.
+Authenticate milestone authorization before
+executing actual USDC payments.
+
+FR-011 [P0]: Partial payments.
+Reduce treasury balance and outstanding
+reservations by the actual settled amount.
+
+FR-012 [P0]: Cancellation.
+Release only the unpaid reservation amount.
+
+FR-013 [P0]: Replay protection.
+Prevent duplicate and conflicting payments.
+
+FR-014 [P0]: Offline execution.
+Authorized Reactive automation must continue
+while the AI agent and browser are offline.
+
+FR-015 [P0]: Execution monitoring.
+Expose origin events, reactions, callbacks
+and verified destination outcomes.
+
+FR-016 [P0]: Autonomous reconsideration.
+Reconsider eligible unfunded commitments
+when sufficient liquidity becomes available.
+
+This remains a planned signature demonstration
+requirement unless explicitly changed.
+
+FR-017 [P0]: Failure recovery.
+Provide bounded recovery and distinguish
+dispatch, failure and confirmed execution.
+
+FR-018 [P1]: Alternative AI provider.
+Support compatible user-provided AI credentials
+without exposing secrets.
+
+FR-019 [P0]: Repeatable judge testing.
+Provide renewable or isolated authorized
+testing capacity without unrestricted access
+to shared treasury funds.
+
+FR-020 [P0]: Public responsive application.
+Support desktop and mobile layouts, public
+read-only access and traditional wallet connection.
+
+## 3. Financial Acceptance Scenario
+
+AT-001: Fund treasury with 100 testnet USDC.
+Expected: balance 100, reserved 0, available 100.
+
+AT-002: Approve commitment A for 70 USDC.
+Expected: balance 100, reserved 70, available 30.
+
+AT-003: Approve commitment B for 50 USDC.
+Expected: B remains approved but unfunded.
+Balance 100, reserved 70, available 30.
+
+AT-004: Stop AI agent and close browser.
+Trigger an authorized milestone for A.
+Reactive must coordinate payment of 20 USDC.
+Expected: balance 80, reserved 50, available 30.
+
+AT-005: Repeat the same milestone authorization.
+Expected: no additional payment.
+Balance 80, reserved 50, available 30.
+
+AT-006: Cancel commitment A.
+Expected: release its unpaid 50 USDC reservation.
+
+AT-007: Automatically reconsider commitment B.
+Expected: reserve 50 USDC for B.
+Final balance 80, reserved 50, available 30.
+
+Cancellation and reconsideration may occur
+within one atomic operation or separate verified
+operations, subject to the approved design.
+
+All amounts must use integer USDC base units.
+
+## 4. Additional Acceptance Tests
+
+AT-008: Reject unauthorized governance events.
+AT-009: Reject unauthorized callback callers.
+AT-010: Reject incorrect Reactive identities.
+AT-011: Reject conflicting duplicate events.
+AT-012: Reject payments exceeding reservations.
+AT-013: Reject settlement after cancellation.
+AT-014: Reject unauthorized treasury withdrawals.
+AT-015: Preserve accounting under competing approvals.
+AT-016: Verify failed callback recovery.
+AT-017: Reject unsupported AI tool arguments.
+AT-018: Reject invalid AI financial conclusions.
+AT-019: Verify all three governance origin routes.
+AT-020: Verify repeatable authorized judge journeys.
+AT-021: Verify desktop and mobile usability.
+AT-022: Verify genuine live AI financial evaluation.
+AT-023: Verify RPC failures are handled safely.
+AT-024: Verify service funding and debt visibility.
+
+## 5. Required Evidence
+
+For every implemented requirement record:
+
+- Requirement and acceptance test identifiers.
+- Relevant implementation files.
+- Automated test results.
+- Live transaction hashes where applicable.
+- Verified contract state.
+- Expected and actual outcomes.
+- Known limitations.
+- Pass or fail decision.
+
+## 6. Scope Exclusions
+
+No mainnet deployment.
+No native token.
+No cross-chain USDC bridging.
+No additional blockchain networks.
+No speculative trading features.
+No full DAO framework replacement.
+
+## 7. Implementation Status
+
+All requirements are currently specifications.
+
+Existing integration probes establish technical
+feasibility, not completed financial functionality.
+
+No financial requirement may be marked passed
+solely because a related probe succeeded.
+
+M1 remains blocked until final M0 approval.
+
+END OF FUNCTIONAL REQUIREMENTS
+=== LICENSING RECORD ===
+=== M0.14 LICENSING AUDIT ===
+Sun Nov 29 02:04:13 UTC 2026
+=== SOLIDITY SOURCE FILES ===
+contracts/src/interfaces/IReactiveOmni.sol
+contracts/src/probes/PactDestinationProbe.sol
+contracts/src/probes/PactOriginProbe.sol
+contracts/src/probes/PactReactiveProbe.sol
+contracts/src/security/PactServiceSecurity.sol
+=== SPDX LICENSE DECLARATIONS ===
+contracts/src/security/PactServiceSecurity.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/probes/PactReactiveProbe.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/probes/PactOriginProbe.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/probes/PactDestinationProbe.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/interfaces/IReactiveOmni.sol:1:// SPDX-License-Identifier: MIT
+=== CONTRACT IMPORTS ===
+contracts/src/security/PactServiceSecurity.sol:4:import {
+contracts/src/probes/PactReactiveProbe.sol:4:import {
+contracts/src/probes/PactReactiveProbe.sol:9:import {
+contracts/src/probes/PactDestinationProbe.sol:4:import {
+contracts/src/probes/PactDestinationProbe.sol:8:import {
+=== EXTERNAL LIBRARY DIRECTORY ===
+No external library directory
+=== GIT SUBMODULES ===
+=== REACTIVE LIBRARY REFERENCES ===
+contracts/src/interfaces/IReactiveOmni.sol:6:// https://github.com/Reactive-Network/reactive-lib-omni
+=== LICENSING AUDIT COMPLETED ===
+=== TECHNICAL DECISIONS ===
+# Pact Technical Decisions
+
+## TD-001: Network Architecture
+
+Status: Accepted
+
+Base Sepolia: Governance, treasury and settlement.
+Ethereum Sepolia: Governance and milestone events.
+Unichain Sepolia: Governance and milestone events.
+Reactive Lasna: Autonomous execution.
+
+Arbitrum Sepolia is excluded.
+
+## TD-002: Authoritative Treasury
+
+Status: Accepted
+
+One USDC treasury on Base Sepolia.
+
+All financial reservations and payments must be
+enforced atomically by the authoritative treasury.
+
+## TD-003: Reactive Omni Integration
+
+Status: Accepted for implementation
+Live verification: Completed at integration-probe level
+
+Reference repository:
+https://github.com/Reactive-Network/reactive-lib-omni
+
+Inspected commit:
+3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8
+
+Use the current Omni architecture.
+
+System contract:
+0x8888888888888888888888888888888888888888
+
+Use requestCallback_V_1_0 for callback requests.
+
+Do not use deprecated Callback event dispatch.
+
+## TD-004: Callback Authentication
+
+Status: Accepted
+
+Every destination callback must authenticate:
+
+1. The authorized callback proxy.
+2. The authorized Reactive contract identity.
+
+Every incoming origin event must be validated
+against its registered chain, contract and event type.
+
+Duplicate execution must be prevented.
+
+## TD-005: Library Licensing
+
+Status: Permission received; formal license absent
+
+The inspected Reactive library has UNLICENSED
+SPDX identifiers and no visible license file.
+
+Do not redistribute the upstream implementation.
+
+Use original Pact implementations and minimal
+ABI-compatible interfaces.
+
+Permission was reported through Telegram on 2026-11-29.
+See evidence/m0/upstream-confirmations.txt.
+Respondent authority and correspondence are not
+independently authenticated.
+
+## TD-006: Execution Funding
+
+Status: Accepted
+
+Reactive execution funding and Base callback
+funding must be tracked separately from USDC.
+
+Outstanding service debts must be inspectable.
+
+Failed execution must not be reported as success.
+
+## TD-007: AI Provider
+
+Status: Read-only AI integration verified
+
+Primary provider: Ollama.
+Primary model: qwen3.5:4b-q4_K_M.
+
+AI evaluates financial commitments using real data.
+
+Deterministic smart contracts enforce all
+financial restrictions independently of AI.
+
+## TD-008: Integration Validation
+
+Status: Integration probes verified
+
+Before building the complete financial engine,
+prove genuine event delivery and callback execution.
+
+Verified routes:
+
+- Unichain Sepolia -> Reactive Lasna -> Base Sepolia.
+- Ethereum Sepolia -> Reactive Lasna -> Base Sepolia.
+- Base Sepolia -> Reactive Lasna -> Base Sepolia.
+
+All nine execution receipts passed canonical and
+network-reported finality verification.
+
+See evidence/m0/final-committed-transaction-audit.txt.
+
+These probes establish integration feasibility,
+not actual USDC settlement.
+
+Local tests cannot replace live transaction evidence.
+=== OFFICIAL SOURCE VERIFICATION ===
+PACT - OFFICIAL COMPETITION SOURCE VERIFICATION
+
+Verification date: 2026-11-29
+
+Primary source:
+Reactive Network official announcement.
+
+Publication date: 2026-11-04
+
+URL:
+https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/
+
+Access result:
+Successfully retrieved and reviewed by ChatGPT.
+
+Confirmed requirements:
+
+Competition period:
+November 5 to December 5, 2026.
+
+Total prize pool:
+5500 USD denominated, paid in REACT.
+
+Reactive Meets AI:
+1000 USD first-place prize.
+
+AI must participate in the running system.
+
+Reactive Lasna or mainnet permitted for AI track.
+
+Official judging categories:
+- Execution
+- Integration
+- Usefulness
+- Craft
+
+Each category is scored from 1 to 5
+with equal weighting.
+
+Genuine Reactive transactions and callbacks
+are required for further judging.
+
+Submission requirements:
+- Public open-source repository.
+- Deployed contract addresses.
+- Origin-to-callback transaction hashes.
+- Demonstration video under three minutes.
+
+Development must occur during the event.
+Prior work may be included as a dependency,
+not as the submission itself.
+
+Base Sepolia time-based functionality must
+use timestamps rather than block counts.
+
+Secondary source:
+https://dorahacks.io/hackathon/reactive-omni-buildathon/
+
+Access result:
+HTTP 405 Method Not Allowed.
+
+Outstanding verification:
+- Exact submission cutoff time and timezone.
+- Additional DoraHacks submission requirements.
+- Multiple-entry prize eligibility.
+
+Pact's internal 100-point assessment is not
+the official competition scoring system.
+
+END OF OFFICIAL COMPETITION VERIFICATION
+=== OUTSTANDING STATUS REFERENCES ===
+docs/CURRENT_STATUS.md:6:Implementation authorization: BLOCKED
+docs/CURRENT_STATUS.md:14:Exact submission cutoff: Unverified
+docs/CURRENT_STATUS.md:57:M0.17: Pending - repository security and initial commit.
+docs/CURRENT_STATUS.md:58:M0.18: Pending - final assessment and approval.
+docs/CURRENT_STATUS.md:60:M1: Blocked.
+docs/CURRENT_STATUS.md:61:M2-M6: Pending.
+docs/CURRENT_STATUS.md:85:- Direct potential-user validation remains pending.
+docs/CURRENT_STATUS.md:86:- Research source verification remains pending.
+docs/CURRENT_STATUS.md:87:- Exact submission cutoff remains unverified.
+docs/CURRENT_STATUS.md:90:- Repository security audit remains pending.
+docs/CURRENT_STATUS.md:99:Upstream acknowledgment remains unverified.
+docs/CURRENT_STATUS.md:103:permission authority remain independently unverified.
+docs/CURRENT_STATUS.md:120:No unauthorized spending.
+docs/PROGRESS.md:68:Poll results and direct feedback remain pending.
+docs/PROGRESS.md:70:External source verification remains pending.
+=== EVIDENCE CHECKSUM ===
+2076707e2e9af9033aac1dcbe8cd5f5e7a9ff6215dec7bd0e014b03c20d48707  evidence/m0/official-competition-verification.txt

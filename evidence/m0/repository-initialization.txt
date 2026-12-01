@@ -1,0 +1,31 @@
+=== PACT REPOSITORY INITIALIZATION ===
+Sat Nov 28 23:24:51 UTC 2026
+=== WORKSPACE ===
+/home/sophia/pact
+=== GIT BRANCH ===
+main
+=== DIRECTORY STRUCTURE ===
+.
+./apps
+./apps/agent
+./apps/web
+./contracts
+./contracts/script
+./contracts/src
+./contracts/test
+./deployments
+./docs
+./evidence
+./evidence/m0
+./evidence/m1
+./evidence/m2
+./evidence/m3
+./evidence/m4
+./evidence/m5
+./evidence/m6
+./packages
+./packages/shared
+./scripts
+=== GIT STATUS ===
+?? .gitignore
+?? evidence/

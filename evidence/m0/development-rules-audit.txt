@@ -1,0 +1,33 @@
+=== M0.16B DEVELOPMENT RULES AUDIT ===
+Sun Nov 29 03:09:29 UTC 2026
+=== INSTRUCTION SECTIONS ===
+## 1. Read Before Working
+## 2. Milestone Discipline
+## 3. Genuine Implementation
+## 4. Research Before Implementation
+## 5. Approved Architecture
+## 6. Reactive Integration
+## 7. AI Integration
+## 8. Financial Integrity
+## 9. Security
+## 10. Technical Issue Reporting
+## 11. Evidence and Documentation
+## 12. Frontend
+## 13. Self-Judging
+## 14. Build in Public
+## 15. Resource Discipline
+## 16. Repository Discipline
+## 17. Judge Accessibility
+## 18. Completion Reporting
+=== SECTION COUNT ===
+18
+=== DOCUMENT LENGTH ===
+336 AGENTS.md
+=== DOCUMENT CHECKSUM ===
+1a2a5d33304b153dfff165a5b0700843c9f96b916b3275d0f896a398c59855d8  AGENTS.md
+=== CURRENT BRANCH ===
+main
+=== COMPLETION MARKER ===
+Never advance without required approval.
+
+END OF MANDATORY INSTRUCTIONS

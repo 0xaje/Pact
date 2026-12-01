@@ -1,0 +1,46 @@
+=== FINAL COMMITTED TRANSACTION AUDIT ===
+Sun Nov 29 01:34:17 UTC 2026
+=== REACTIVE COMMITTED FRONTIER ===
+{
+  "height": "0x90f344",
+  "fromSeq": "0xae2140f",
+  "toSeq": "0xae21415"
+}
+PASS: Unichain origin
+  Block: 69059146
+  Hash: 0xa976d28b7fb4e817857e9ffcbf9c59e08496a85f5de95f0dfed1bdbd26c96b6e
+  Finality frontier: 69062022
+PASS: Unichain reaction
+  Block: 9495342
+  Hash: 0x0ebeb76c6f2a7e9228915fd97532fca42726146cf6a18adb4a557914767d551d
+  Finality frontier: 9499460
+PASS: Unichain callback
+  Block: 64948531
+  Hash: 0xf7aca08b58085b75799eff9bc8e20e5ae18dd1f07aaf0c8f79f8b2e04d75f866
+  Finality frontier: 64965637
+PASS: Ethereum origin
+  Block: 12233471
+  Hash: 0x62d703115ca9c40c080e4e0ad9b94452e16766f68d2b27de13683b2a721baf29
+  Finality frontier: 12233634
+PASS: Ethereum reaction
+  Block: 9496587
+  Hash: 0x1a772ee9e5e8dcf6db328e113589afb1777d26db3be747ebe43e04e550c90e28
+  Finality frontier: 9499460
+PASS: Ethereum callback
+  Block: 64955329
+  Hash: 0xffd7241574f90da53a0eb58735e1d27f2f38af7c3a9b8e1669b0a103b9ef3809
+  Finality frontier: 64965637
+PASS: Base origin
+  Block: 64958016
+  Hash: 0x273cc38a36e99568d5000cc45b2f56ef9651df8ef898ec45e3fe357e57839578
+  Finality frontier: 64965637
+PASS: Base reaction
+  Block: 9497092
+  Hash: 0xd4309f597d044d5459aefb3b1f295f0bf123ef5ffe444858f984fcdcc6fd7f1e
+  Finality frontier: 9499460
+PASS: Base callback
+  Block: 64958025
+  Hash: 0x571b126bd04ad918b37eb6efdd592f8076d3b193317dce4a90c3ee79a5876c97
+  Finality frontier: 64965637
+
+Final committed block checks: 9/9

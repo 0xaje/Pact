@@ -1,0 +1,44 @@
+=== PACT ORIGIN VERIFICATION ===
+Sun Nov 29 00:07:39 UTC 2026
+=== DEPLOYMENT RECEIPT ===
+
+blockHash               0x0a7a5d5d30a6cddabf71794cf4e9bce19a3b77b1419c829021bd55271bfcb100
+blockNumber             69058353
+contractAddress         0xC78BEC7f46eb1B48F66b639D841c3EE6fe7F2c0C
+cumulativeGasUsed       216721
+effectiveGasPrice       500001
+from                    0x3c771501BD95e96e8d68d2C2df66F828A120B52e
+gasUsed                 170515
+logs                    []
+logsBloom               0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+root                    
+status                  1 (success)
+transactionHash         0x89b67dd258966a378f369702f3e6ac05ef9217a2c66fe366002cb0a63532cb00
+transactionIndex        1
+type                    2
+blobGasPrice            
+blobGasUsed             211600
+authorizationList       
+daFootprintGasScalar             "0x190"
+l1BaseFeeScalar             "0x7d0"
+l1BlobBaseFee             "0x1d6dac88f"
+l1BlobBaseFeeScalar             "0xdbba0"
+l1Fee             "0x36ca3d76f3c"
+l1GasPrice             "0xe"
+l1GasUsed             "0x2119"
+=== DEPLOYED BYTECODE ===
+0x693b7db70615c370c4d3b8ae97137748624bceb489639ccaf23df045777f732a
+=== OPERATOR VERIFICATION ===
+0x3c771501BD95e96e8d68d2C2df66F828A120B52e
+=== INITIAL SEQUENCE ===
+0
+PASS: Origin verification completed
+=== REACTIVE ABI COMPATIBILITY ===
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/ISystemContract.sol:26:    function requestCallback(CallbackVersion version_, bytes memory config_) external;
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/ISystemContract.sol:30:    function requestCallbackV_1_0(CallbackConfiguration_V_1_0 memory config_) external; // forge-lint: disable-line(mixed-case-function)
+36:    function requestCallbackV_1_0(
+=== REACTIVE NETWORK VERIFICATION ===
+10.000000000000000000
+=== REACTIVE PROBE DEPLOYMENT ===
+No files changed, compilation skipped
+Error: contract was not deployed

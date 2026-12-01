@@ -1,0 +1,43 @@
+PACT PROJECT OWNER APPROVAL RECORD
+
+Date: 2026-11-29
+Milestone: M0.16H
+Source: Project owner conversation
+
+Exact approval:
+
+"I approve FR-016 as P0 and the repository license decision as MIT."
+
+Decision 1:
+FR-016 autonomous commitment reconsideration
+is classified as P0 - Mandatory.
+
+Decision 2:
+Original Pact software is licensed under MIT.
+
+The MIT license does not override third-party
+licensing terms or establish redistribution rights
+over independently owned software.
+
+This approval does not authorize M1 implementation,
+new deployments, or additional spending.
+
+END OF OWNER APPROVAL RECORD
+
+M0.18 — Parallel Research Approval
+Date: 2026-11-29
+
+Owner approved continuing development while external
+user research remains open.
+
+Conditions:
+- Preserve and verify incoming feedback.
+- Do not fabricate research or user responses.
+- Complete outstanding research before submission.
+- Maintain existing security and technical gates.
+- No unauthorized spending or deployment.
+- No mocks or simulated production behavior.
+- Continue milestone-by-milestone development.
+
+M0.15 remains open for parallel research.
+M1 requires final technical readiness approval.

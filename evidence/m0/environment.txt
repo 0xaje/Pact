@@ -1,0 +1,46 @@
+=== PACT M0.1 ENVIRONMENT CHECK ===
+Sat Nov 28 22:24:54 UTC 2026
+=== OPERATING SYSTEM ===
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.1 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+=== NODE.JS ===
+Command 'node' not found, but can be installed with:
+sudo apt install nodejs
+=== NPM ===
+11.20.0
+=== GIT ===
+git version 2.43.0
+=== PYTHON ===
+Python 3.12.3
+=== FOUNDRY ===
+forge 0.3.0 (5a8bd89 2024-12-20T08:46:21.555250780Z)
+cast 0.3.0 (5a8bd89 2024-12-20T08:46:21.564365462Z)
+anvil 0.3.0 (5a8bd89 2024-12-20T08:46:21.565569027Z)
+=== OLLAMA ===
+Command 'ollama' not found, but can be installed with:
+sudo snap install ollama
+Command 'ollama' not found, but can be installed with:
+sudo snap install ollama
+=== CURL ===
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7
+=== MEMORY ===
+               total        used        free      shared  buff/cache   available
+Mem:            11Gi       3.1Gi       5.2Gi        42Mi       3.7Gi       8.6Gi
+Swap:          4.0Gi          0B       4.0Gi
+=== CPU ===
+4
+=== DISK SPACE ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  7.2G  949G   1% /
+=== CHECK COMPLETE ===

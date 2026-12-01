@@ -1,0 +1,939 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.29;
+
+import {
+    PactOrganizationRegistry
+} from "../../src/core/PactOrganizationRegistry.sol";
+import {
+    IPactOrganizationRegistry
+} from "../../src/interfaces/IPactOrganizationRegistry.sol";
+import {
+    IReactiveOmniSystem,
+    IReactiveOmniReceiver
+} from "../../src/interfaces/IReactiveOmni.sol";
+import {
+    PactGovernanceOrigin
+} from "../../src/origin/PactGovernanceOrigin.sol";
+import {
+    PactReactiveCoordinator
+} from "../../src/reactive/PactReactiveCoordinator.sol";
+
+interface VmCoord {
+    struct Log {
+        bytes32[] topics;
+        bytes data;
+        address emitter;
+    }
+
+    function recordLogs() external;
+    function getRecordedLogs() external returns (Log[] memory);
+
+    function prank(address) external;
+    function deal(address, uint256) external;
+    function etch(address, bytes calldata) external;
+    function chainId(uint256) external;
+    function expectRevert(bytes calldata) external;
+    function expectRevert(bytes4) external;
+}
+
+/// @dev Local mock of Reactive Omni SYSTEM (0x8888...8888) for local Foundry unit/integration verification only.
+contract MockReactiveOmniSystem is IReactiveOmniSystem {
+    struct Sub {
+        uint256 chainId;
+        address emitter;
+        uint256 topic0;
+        uint256 topic1;
+        bool active;
+    }
+
+    Sub[] public subscriptions;
+    CallbackConfig[] public callbacks;
+    mapping(address => uint256) public debts;
+
+    function subscribe(
+        uint256 chainId,
+        address emitter,
+        uint256 topic0,
+        uint256 topic1,
+        uint256,
+        uint256
+    ) external override {
+        subscriptions.push(Sub(chainId, emitter, topic0, topic1, true));
+    }
+
+    function unsubscribe(
+        uint256 chainId,
+        address emitter,
+        uint256 topic0,
+        uint256 topic1,
+        uint256,
+        uint256
+    ) external override {
+        subscriptions.push(Sub(chainId, emitter, topic0, topic1, false));
+    }
+
+    function requestCallbackV_1_0(
+        CallbackConfig calldata config
+    ) external override {
+        callbacks.push(config);
+    }
+
+    function debt(address account) external view override returns (uint256) {
+        return debts[account];
+    }
+
+    function setDebt(address account, uint256 amount) external {
+        debts[account] = amount;
+    }
+
+    receive() external payable {
+        if (debts[msg.sender] >= msg.value) {
+            debts[msg.sender] -= msg.value;
+        } else {
+            debts[msg.sender] = 0;
+        }
+    }
+
+    function callbackCount() external view returns (uint256) {
+        return callbacks.length;
+    }
+
+    function lastCallback() external view returns (CallbackConfig memory) {
+        return callbacks[callbacks.length - 1];
+    }
+
+    function subscriptionCount() external view returns (uint256) {
+        return subscriptions.length;
+    }
+}
+
+contract PactReactiveCoordinatorTest {
+    VmCoord private constant vm =
+        VmCoord(
+            address(uint160(uint256(keccak256("hevm cheat code"))))
+        );
+
+    address private constant SYSTEM =
+        0x8888888888888888888888888888888888888888;
+
+    address private constant COORD_ADMIN = address(0xC001);
+    address private constant ADMIN_A = address(0xA001);
+    address private constant ADMIN_B = address(0xB001);
+    address private constant EXEC_A = address(0xA002);
+    address private constant VERIFIER_A = address(0xA003);
+    address private constant EXEC_B = address(0xB002);
+    address private constant RECIPIENT = address(0x1111);
+    address private constant DESTINATION = address(0xD001);
+    address private constant TREASURY = address(0x7777);
+
+    MockReactiveOmniSystem private sys;
+    PactOrganizationRegistry private registry;
+    PactGovernanceOrigin private baseOrigin;
+    PactGovernanceOrigin private ethOrigin;
+    PactGovernanceOrigin private uniOrigin;
+    PactReactiveCoordinator private coord;
+
+    bytes32 private orgA;
+    bytes32 private orgB;
+
+    function setUp() public {
+        MockReactiveOmniSystem sysImpl = new MockReactiveOmniSystem();
+        vm.etch(SYSTEM, address(sysImpl).code);
+        sys = MockReactiveOmniSystem(payable(SYSTEM));
+
+        vm.chainId(84532);
+        registry = new PactOrganizationRegistry();
+        baseOrigin = new PactGovernanceOrigin(address(registry));
+        vm.chainId(11155111);
+        ethOrigin = new PactGovernanceOrigin(address(0));
+        vm.chainId(1301);
+        uniOrigin = new PactGovernanceOrigin(address(0));
+
+        vm.chainId(5318007);
+        coord = new PactReactiveCoordinator{value: 1 ether}(
+            address(registry),
+            TREASURY,
+            address(baseOrigin),
+            COORD_ADMIN
+        );
+        vm.prank(COORD_ADMIN);
+        coord.configureDestination(DESTINATION);
+
+        // Create orgA and orgB on Base Sepolia (84532) and sync to Coordinator.
+        vm.chainId(84532);
+        orgA = registry.createOrganization("Org A", ADMIN_A);
+        orgB = registry.createOrganization("Org B", ADMIN_B);
+
+        _syncOrgCreated(orgA, ADMIN_A);
+        _syncOrgCreated(orgB, ADMIN_B);
+        _syncOriginConfigured(orgA, 11155111, address(ethOrigin), true);
+        _syncOriginConfigured(orgA, 1301, address(uniOrigin), true);
+        _syncOriginConfigured(orgA, 84532, address(baseOrigin), true);
+        _syncOriginConfigured(orgB, 11155111, address(ethOrigin), true);
+    }
+
+    function _log(
+        uint256 chainId,
+        address emitter,
+        uint256 topic0,
+        uint256 topic1,
+        uint256 topic2,
+        uint256 topic3,
+        bytes memory data,
+        uint256 txHash,
+        uint256 logIndex
+    ) internal pure returns (IReactiveOmniReceiver.LogRecord memory) {
+        return
+            IReactiveOmniReceiver.LogRecord({
+                chainId: chainId,
+                contractAddress: emitter,
+                topic0: topic0,
+                topic1: topic1,
+                topic2: topic2,
+                topic3: topic3,
+                data: data,
+                blockNumber: 1,
+                opCode: 0,
+                blockHash: 1,
+                txHash: txHash,
+                logIndex: logIndex
+            });
+    }
+
+    function _syncOrgCreated(bytes32 orgId, address admin) internal {
+        _syncLifecycle(orgId, admin, 1, true);
+    }
+
+    function _syncLifecycle(
+        bytes32 orgId,
+        address admin,
+        uint64 epoch,
+        bool active
+    ) internal {
+        _deliverLifecycle(
+            address(registry),
+            "OrgLifecycleSnapshot(bytes32,address,uint64,bool)",
+            orgId,
+            admin,
+            epoch,
+            active
+        );
+    }
+
+    function _deliverLifecycle(
+        address emitter,
+        string memory signature,
+        bytes32 orgId,
+        address admin,
+        uint64 epoch,
+        bool active
+    ) internal {
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                84532,
+                emitter,
+                uint256(keccak256(bytes(signature))),
+                uint256(orgId),
+                uint256(uint160(admin)),
+                0,
+                abi.encode(epoch, active),
+                uint256(epoch),
+                0
+            )
+        );
+    }
+
+    function _assertLifecycle(
+        bytes32 orgId,
+        address admin,
+        uint64 epoch,
+        bool active
+    ) internal view {
+        assert(coord.orgAdmins(orgId) == admin);
+        assert(coord.orgEpochs(orgId) == epoch);
+        assert(coord.orgActive(orgId) == active);
+    }
+
+    function _relayRecordedSnapshot(
+        bytes32 orgId,
+        address admin,
+        uint64 epoch,
+        bool active
+    ) internal {
+        VmCoord.Log[] memory logs = vm.getRecordedLogs();
+
+        bytes32 signature = keccak256(
+            "OrgLifecycleSnapshot(bytes32,address,uint64,bool)"
+        );
+
+        uint256 matches;
+
+        for (uint256 i; i < logs.length; ++i) {
+            if (
+                logs[i].emitter != address(registry) ||
+                logs[i].topics.length == 0 ||
+                logs[i].topics[0] != signature
+            ) {
+                continue;
+            }
+
+            assert(logs[i].topics.length == 3);
+            assert(logs[i].topics[1] == orgId);
+            assert(
+                logs[i].topics[2] ==
+                bytes32(uint256(uint160(admin)))
+            );
+            assert(
+                keccak256(logs[i].data) ==
+                keccak256(abi.encode(epoch, active))
+            );
+
+            ++matches;
+
+            vm.prank(SYSTEM);
+            coord.react(
+                _log(
+                    84532,
+                    logs[i].emitter,
+                    uint256(logs[i].topics[0]),
+                    uint256(logs[i].topics[1]),
+                    uint256(logs[i].topics[2]),
+                    0,
+                    logs[i].data,
+                    uint256(epoch),
+                    i
+                )
+            );
+        }
+
+        assert(matches == 1);
+        _assertLifecycle(orgId, admin, epoch, active);
+    }
+
+    function _syncOriginConfigured(
+        bytes32 orgId,
+        uint256 chainId,
+        address emitter,
+        bool active
+    ) internal {
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                84532,
+                address(registry),
+                uint256(
+                    keccak256("OriginConfigured(bytes32,uint256,address,bool)")
+                ),
+                uint256(orgId),
+                chainId,
+                uint256(uint160(emitter)),
+                abi.encode(active),
+                2,
+                0
+            )
+        );
+    }
+
+    function _activateRemoteScope(
+        uint256 chainId,
+        address emitter,
+        bytes32 orgId,
+        address scopeAdmin,
+        uint64 scopeEpoch
+    ) internal {
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                chainId,
+                emitter,
+                uint256(
+                    keccak256("OrgScopeInitialized(bytes32,address,uint64)")
+                ),
+                uint256(orgId),
+                uint256(uint160(scopeAdmin)),
+                uint256(scopeEpoch),
+                "",
+                3,
+                0
+            )
+        );
+    }
+
+    function testMultiOrgAllOriginsApprovalSettleCancelAndEncoding() public {
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        _activateRemoteScope(1301, address(uniOrigin), orgA, ADMIN_A, 1);
+        _activateRemoteScope(11155111, address(ethOrigin), orgB, ADMIN_B, 1);
+
+        // Execute real PactGovernanceOrigin on Ethereum Sepolia (11155111) for orgA.
+        vm.chainId(11155111);
+        vm.prank(ADMIN_A);
+        ethOrigin.initializeOrgScope(orgA, 1);
+        vm.prank(ADMIN_A);
+        ethOrigin.setScopeRole(orgA, 1, EXEC_A, 1, true);
+        bytes32 prop = keccak256("m203-p1");
+        vm.prank(EXEC_A);
+        bytes32 cid = ethOrigin.approveCommitment(
+            orgA,
+            ADMIN_A,
+            1,
+            prop,
+            RECIPIENT,
+            25_000_000
+        );
+
+        // Feed corresponding LogRecord to Coordinator.
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                11155111,
+                address(ethOrigin),
+                uint256(
+                    keccak256(
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                    )
+                ),
+                uint256(orgA),
+                uint256(prop),
+                uint256(uint160(ADMIN_A)),
+                abi.encode(uint64(1), RECIPIENT, uint256(25_000_000), EXEC_A),
+                10,
+                0
+            )
+        );
+        assert(coord.dispatchCount() == 1);
+        IReactiveOmniSystem.CallbackConfig memory cb1 = sys.lastCallback();
+        assert(cb1.chainId == 84532 && cb1.recipient == DESTINATION);
+        assert(cb1.gasLimit == 600_000);
+        assert(bytes4(cb1.payload) == 0x64b0804a);
+
+        // Settle from Unichain Sepolia (1301) referencing Ethereum Sepolia commitment.
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                1301,
+                address(uniOrigin),
+                uint256(
+                    keccak256(
+                        "OriginMilestoneAuthorized(bytes32,bytes32,address,uint64,uint256,address,uint256,address)"
+                    )
+                ),
+                uint256(orgA),
+                uint256(cid),
+                uint256(uint160(ADMIN_A)),
+                abi.encode(
+                    uint64(1),
+                    uint256(1),
+                    RECIPIENT,
+                    uint256(10_000_000),
+                    VERIFIER_A
+                ),
+                11,
+                0
+            )
+        );
+        assert(coord.dispatchCount() == 2);
+        assert(bytes4(sys.lastCallback().payload) == 0xc62482e8);
+
+        // Cancel from Base Sepolia (84532).
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                84532,
+                address(baseOrigin),
+                uint256(
+                    keccak256(
+                        "OriginCommitmentCancelled(bytes32,bytes32,address,uint64,uint256,address,bytes32,address)"
+                    )
+                ),
+                uint256(orgA),
+                uint256(cid),
+                uint256(uint160(ADMIN_A)),
+                abi.encode(
+                    uint64(1),
+                    uint256(11155111),
+                    address(ethOrigin),
+                    prop,
+                    EXEC_A
+                ),
+                12,
+                0
+            )
+        );
+        assert(coord.dispatchCount() == 3);
+        assert(bytes4(sys.lastCallback().payload) == 0xc66b4c4b);
+    }
+
+    function testExistingOrgOnboardingAndDelayedReorderedLifecycle() public {
+        // Create orgPre without emitting OrganizationCreated to Coordinator yet.
+        vm.chainId(84532);
+        bytes32 orgPre = registry.createOrganization("Pre Org", ADMIN_A);
+        _syncOriginConfigured(orgPre, 11155111, address(ethOrigin), true);
+
+        // 1. Out-of-order: OrgScopeInitialized arrives BEFORE ExistingOrgSynced!
+        _activateRemoteScope(11155111, address(ethOrigin), orgPre, ADMIN_A, 1);
+        bytes32 key1 = coord.computeScopeInstanceKey(
+            11155111,
+            address(ethOrigin),
+            orgPre,
+            ADMIN_A,
+            1
+        );
+        assert(
+            coord.scopeStatuses(key1) ==
+                PactReactiveCoordinator.ScopeStatus.PENDING_REGISTRY_SYNC
+        );
+
+        // 2. ExistingOrgSynced arrives from baseOrigin -> promotes pending scope to ACTIVATED!
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                84532,
+                address(baseOrigin),
+                uint256(
+                    keccak256("ExistingOrgSynced(bytes32,address,uint64,bool)")
+                ),
+                uint256(orgPre),
+                uint256(uint160(ADMIN_A)),
+                0,
+                abi.encode(uint64(1), true),
+                20,
+                0
+            )
+        );
+        assert(
+            coord.scopeStatuses(key1) ==
+                PactReactiveCoordinator.ScopeStatus.ACTIVATED
+        );
+    }
+
+    function testAdminABATransferRejectsPrematureAndStaleAndAllowsReauth()
+        public
+    {
+        // A initializes epoch 1, and also attempts to pre-initialize future epoch 3 while still at epoch 1.
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 3);
+        bytes32 prematureKey3 = coord.computeScopeInstanceKey(
+            11155111,
+            address(ethOrigin),
+            orgA,
+            ADMIN_A,
+            3
+        );
+        assert(
+            coord.scopeStatuses(prematureKey3) ==
+                PactReactiveCoordinator.ScopeStatus.PENDING_REGISTRY_SYNC
+        );
+
+        // Actual Base registry transfer A -> B.
+        vm.chainId(84532);
+        vm.recordLogs();
+        vm.prank(ADMIN_A);
+        registry.transferOrgAdmin(orgA, ADMIN_B);
+        _relayRecordedSnapshot(orgA, ADMIN_B, 2, true);
+
+        assert(
+            coord.scopeStatuses(prematureKey3) ==
+                PactReactiveCoordinator.ScopeStatus.REJECTED_STALE
+        );
+
+        // Actual Base registry transfer B -> A.
+        vm.recordLogs();
+        vm.prank(ADMIN_B);
+        registry.transferOrgAdmin(orgA, ADMIN_A);
+        _relayRecordedSnapshot(orgA, ADMIN_A, 3, true);
+
+        bytes32 prop = keccak256("aba-prop");
+        vm.prank(SYSTEM);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactReactiveCoordinator.ScopeEpochMismatch.selector,
+                uint64(3),
+                uint64(1)
+            )
+        );
+        coord.react(
+            _log(
+                11155111,
+                address(ethOrigin),
+                uint256(
+                    keccak256(
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                    )
+                ),
+                uint256(orgA),
+                uint256(prop),
+                uint256(uint160(ADMIN_A)),
+                abi.encode(uint64(1), RECIPIENT, uint256(100), EXEC_A),
+                23,
+                0
+            )
+        );
+
+        // Fresh epoch 3 activation + reauthorization succeeds.
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 3);
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                11155111,
+                address(ethOrigin),
+                uint256(
+                    keccak256(
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                    )
+                ),
+                uint256(orgA),
+                uint256(prop),
+                uint256(uint160(ADMIN_A)),
+                abi.encode(uint64(3), RECIPIENT, uint256(100), EXEC_A),
+                24,
+                0
+            )
+        );
+        assert(coord.dispatchCount() == 1);
+    }
+
+    function testOriginRevocationReplacementDuplicateAckAndFunding() public {
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+
+        // Revoke ethOrigin for orgA -> approval from ethOrigin reverts UnauthorizedOrigin.
+        _syncOriginConfigured(orgA, 11155111, address(ethOrigin), false);
+        bytes32 prop = keccak256("rev-prop");
+        vm.prank(SYSTEM);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactReactiveCoordinator.UnauthorizedOrigin.selector,
+                orgA,
+                uint256(11155111),
+                address(ethOrigin)
+            )
+        );
+        coord.react(
+            _log(
+                11155111,
+                address(ethOrigin),
+                uint256(
+                    keccak256(
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                    )
+                ),
+                uint256(orgA),
+                uint256(prop),
+                uint256(uint160(ADMIN_A)),
+                abi.encode(uint64(1), RECIPIENT, uint256(100), EXEC_A),
+                30,
+                0
+            )
+        );
+
+        // Replace with new origin address(0xE222) and activate scope -> succeeds.
+        address ethOrigin2 = address(0xE222);
+        _syncOriginConfigured(orgA, 11155111, ethOrigin2, true);
+        _activateRemoteScope(11155111, ethOrigin2, orgA, ADMIN_A, 1);
+
+        IReactiveOmniReceiver.LogRecord memory rec = _log(
+            11155111,
+            ethOrigin2,
+            uint256(
+                keccak256(
+                    "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                )
+            ),
+            uint256(orgA),
+            uint256(prop),
+            uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), RECIPIENT, uint256(100), EXEC_A),
+            31,
+            0
+        );
+        vm.prank(SYSTEM);
+        coord.react(rec);
+        assert(coord.dispatchCount() == 1);
+
+        // Duplicate event is ignored idempotently.
+        vm.prank(SYSTEM);
+        coord.react(rec);
+        assert(coord.dispatchCount() == 1);
+
+        // Ack updates status to ACKNOWLEDGED.
+        bytes32 cid = keccak256(
+            abi.encode(uint256(11155111), ethOrigin2, orgA, prop)
+        );
+        bytes32 execId = keccak256(
+            abi.encode(
+                "PACT_EXEC_V1",
+                uint8(1),
+                uint256(11155111),
+                ethOrigin2,
+                orgA,
+                uint64(1),
+                cid
+            )
+        );
+        bytes32 payHash = keccak256(
+            abi.encode(
+                "PACT_PAY_V1",
+                uint8(1),
+                orgA,
+                ADMIN_A,
+                uint64(1),
+                cid,
+                uint256(11155111),
+                ethOrigin2,
+                prop,
+                RECIPIENT,
+                uint256(100)
+            )
+        );
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                84532,
+                DESTINATION,
+                uint256(
+                    keccak256(
+                        "CallbackExecutionAcknowledged(bytes32,bytes32,uint8,uint8)"
+                    )
+                ),
+                uint256(execId),
+                uint256(payHash),
+                0,
+                abi.encode(uint8(1), uint8(2)),
+                32,
+                0
+            )
+        );
+        assert(
+            coord.getDispatch(execId).status ==
+                PactReactiveCoordinator.DispatchStatus.ACKNOWLEDGED
+        );
+        assert(coord.lineageCompleted(execId));
+
+        // Debt blocks new dispatch until coverDebt() clears it.
+        sys.setDebt(address(coord), 0.1 ether);
+        assert(!coord.hasSufficientOperationalFunding());
+        vm.prank(SYSTEM);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactReactiveCoordinator.OutstandingDebtPresent.selector,
+                0.1 ether
+            )
+        );
+        coord.react(
+            _log(
+                84532,
+                TREASURY,
+                uint256(keccak256("LiquidityAvailable(bytes32,uint256)")),
+                uint256(orgA),
+                0,
+                0,
+                abi.encode(uint256(500)),
+                33,
+                0
+            )
+        );
+
+        coord.coverDebt();
+        assert(coord.hasSufficientOperationalFunding());
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                84532,
+                TREASURY,
+                uint256(keccak256("LiquidityAvailable(bytes32,uint256)")),
+                uint256(orgA),
+                0,
+                0,
+                abi.encode(uint256(500)),
+                33,
+                0
+            )
+        );
+        assert(coord.dispatchCount() == 2);
+        assert(sys.lastCallback().gasLimit == 2_000_000);
+        assert(bytes4(sys.lastCallback().payload) == 0x37ce20e8);
+    }
+
+    function testRejectUnauthorizedServiceAndUnsupportedOrigin() public {
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "UnauthorizedService(address)",
+                address(this)
+            )
+        );
+        coord.react(
+            _log(84532, address(registry), 0, 0, 0, 0, "", 1, 0)
+        );
+
+        vm.prank(SYSTEM);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                PactReactiveCoordinator.UnsupportedOriginChain.selector,
+                uint256(421614)
+            )
+        );
+        coord.react(
+            _log(421614, address(0x9999), 0, uint256(orgA), 0, 0, "", 1, 0)
+        );
+    }
+
+    function testFuzzDynamicCoordinatorDispatches(
+        bytes32 propRef,
+        address recipient,
+        uint96 amount
+    ) public {
+        if (propRef == bytes32(0) || recipient == address(0) || amount == 0) {
+            return;
+        }
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        vm.prank(SYSTEM);
+        coord.react(
+            _log(
+                11155111,
+                address(ethOrigin),
+                uint256(
+                    keccak256(
+                        "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)"
+                    )
+                ),
+                uint256(orgA),
+                uint256(propRef),
+                uint256(uint160(ADMIN_A)),
+                abi.encode(uint64(1), recipient, uint256(amount), EXEC_A),
+                40,
+                0
+            )
+        );
+        assert(coord.dispatchCount() == 1);
+    }
+
+    function testF02ActualRegistryLifecycleSnapshots() public {
+        vm.chainId(84532);
+
+        vm.recordLogs();
+        bytes32 org = registry.createOrganization(
+            "Lifecycle Test", ADMIN_A
+        );
+        _relayRecordedSnapshot(org, ADMIN_A, 1, true);
+
+        vm.recordLogs();
+        vm.prank(ADMIN_A);
+        registry.transferOrgAdmin(org, ADMIN_B);
+        _relayRecordedSnapshot(org, ADMIN_B, 2, true);
+
+        vm.recordLogs();
+        vm.prank(ADMIN_B);
+        registry.setOrganizationActive(org, false);
+        _relayRecordedSnapshot(org, ADMIN_B, 3, false);
+
+        vm.recordLogs();
+        vm.prank(ADMIN_B);
+        registry.setOrganizationActive(org, true);
+        _relayRecordedSnapshot(org, ADMIN_B, 4, true);
+
+        _assertLifecycle(orgA, ADMIN_A, 1, true);
+        _assertLifecycle(orgB, ADMIN_B, 1, true);
+    }
+
+    function testF02StaleDuplicateAndConflictingSnapshots() public {
+        _syncLifecycle(orgA, ADMIN_B, 4, false);
+        _assertLifecycle(orgA, ADMIN_B, 4, false);
+
+        // Delayed older state cannot reactivate the organization.
+        _syncLifecycle(orgA, ADMIN_A, 2, true);
+        _assertLifecycle(orgA, ADMIN_B, 4, false);
+
+        // Exact duplicate remains harmless.
+        _syncLifecycle(orgA, ADMIN_B, 4, false);
+        _assertLifecycle(orgA, ADMIN_B, 4, false);
+
+        // Same epoch with conflicting administrator.
+        _syncLifecycle(orgA, ADMIN_A, 4, false);
+        _assertLifecycle(orgA, ADMIN_B, 4, false);
+
+        // Same epoch with conflicting activation status.
+        _syncLifecycle(orgA, ADMIN_B, 4, true);
+        _assertLifecycle(orgA, ADMIN_B, 4, false);
+
+        // A newer authoritative snapshot can reactivate it.
+        _syncLifecycle(orgA, ADMIN_B, 5, true);
+        _assertLifecycle(orgA, ADMIN_B, 5, true);
+
+        _assertLifecycle(orgB, ADMIN_B, 1, true);
+        assert(coord.dispatchCount() == 0);
+    }
+
+    function testF02HistoricalSyncCannotOverwriteNewerState() public {
+        _syncLifecycle(orgA, ADMIN_B, 5, false);
+
+        string memory signature =
+            "ExistingOrgSynced(bytes32,address,uint64,bool)";
+
+        _deliverLifecycle(
+            address(baseOrigin),
+            signature,
+            orgA,
+            ADMIN_A,
+            3,
+            true
+        );
+        _assertLifecycle(orgA, ADMIN_B, 5, false);
+
+        _deliverLifecycle(
+            address(baseOrigin),
+            signature,
+            orgA,
+            ADMIN_A,
+            5,
+            true
+        );
+        _assertLifecycle(orgA, ADMIN_B, 5, false);
+
+        _deliverLifecycle(
+            address(baseOrigin),
+            signature,
+            orgA,
+            ADMIN_B,
+            5,
+            false
+        );
+        _assertLifecycle(orgA, ADMIN_B, 5, false);
+
+        _deliverLifecycle(
+            address(baseOrigin),
+            signature,
+            orgA,
+            ADMIN_B,
+            6,
+            true
+        );
+        _assertLifecycle(orgA, ADMIN_B, 6, true);
+    }
+
+    function testFuzzF02OlderEpochCannotOverwrite(
+        uint64 oldEpoch,
+        uint64 newEpoch,
+        bool active
+    ) public {
+        // Normalize inputs so every fuzz run exercises
+        // a valid strictly ordered pair of lifecycle epochs.
+        oldEpoch = uint64(
+            1 + uint256(oldEpoch) % (type(uint64).max - 1)
+        );
+
+        newEpoch = uint64(
+            uint256(oldEpoch) + 1 +
+            uint256(newEpoch) %
+            (uint256(type(uint64).max) - uint256(oldEpoch))
+        );
+
+        assert(oldEpoch > 0);
+        assert(newEpoch > oldEpoch);
+
+        _syncLifecycle(orgA, ADMIN_B, newEpoch, active);
+        _syncLifecycle(orgA, ADMIN_A, oldEpoch, !active);
+
+        _assertLifecycle(orgA, ADMIN_B, newEpoch, active);
+        _assertLifecycle(orgB, ADMIN_B, 1, true);
+    }
+}

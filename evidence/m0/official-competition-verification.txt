@@ -1,0 +1,84 @@
+PACT - OFFICIAL COMPETITION SOURCE VERIFICATION
+
+Verification date: 2026-11-29
+
+Primary source:
+Reactive Network official announcement.
+
+Publication date: 2026-11-04
+
+URL:
+https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/
+
+Access result:
+Successfully retrieved and reviewed by ChatGPT.
+
+Confirmed requirements:
+
+Competition period:
+November 5 to December 5, 2026.
+
+Total prize pool:
+5500 USD denominated, paid in REACT.
+
+Reactive Meets AI:
+1000 USD first-place prize.
+
+AI must participate in the running system.
+
+Reactive Lasna or mainnet permitted for AI track.
+
+Official judging categories:
+- Execution
+- Integration
+- Usefulness
+- Craft
+
+Each category is scored from 1 to 5
+with equal weighting.
+
+Genuine Reactive transactions and callbacks
+are required for further judging.
+
+Submission requirements:
+- Public open-source repository.
+- Deployed contract addresses.
+- Origin-to-callback transaction hashes.
+- Demonstration video under three minutes.
+
+Development must occur during the event.
+Prior work may be included as a dependency,
+not as the submission itself.
+
+Base Sepolia time-based functionality must
+use timestamps rather than block counts.
+
+Secondary source:
+https://dorahacks.io/hackathon/reactive-omni-buildathon/
+
+Access result:
+HTTP 405 Method Not Allowed.
+
+Outstanding verification:
+- Exact submission cutoff time and timezone.
+- Additional DoraHacks submission requirements.
+- Multiple-entry prize eligibility.
+
+Pact's internal 100-point assessment is not
+the official competition scoring system.
+
+END OF OFFICIAL COMPETITION VERIFICATION
+
+INDEPENDENT RECHECK
+2026-11-29T03:30:08.717645+00:00
+Primary announcement retrieved successfully.
+Competition claims checked against source content.
+DoraHacks retrieval returned HTTP 405.
+Exact cutoff and platform requirements remain open.
+
+=== CONFIRMED EXTERNAL SOURCE ACCESS ===
+Sun Nov 29 03:31:04 UTC 2026
+Official Reactive announcement retrieved and reviewed.
+Documented competition requirements confirmed.
+DoraHacks returned HTTP 405.
+Exact submission cutoff remains unverified.

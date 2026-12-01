@@ -1,0 +1,75 @@
+=== PACT DEPENDENCY DIAGNOSTICS ===
+=== WSL ENVIRONMENT ===
+Ubuntu-24.04
+sophia
+Linux cryptolabs 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+=== PATH ===
+/usr/local/go/bin
+/home/sophia/.gno/bin
+/home/sophia/.antigravity-ide-server/bin/2.8.0-8dc5315afe097a21a6cb38dda76edc0835dfabfa/bin/remote-cli
+/usr/local/go/bin
+/home/sophia/.gno/bin
+/usr/local/sbin
+/usr/local/bin
+/usr/sbin
+/usr/bin
+/sbin
+/bin
+/usr/games
+/usr/local/games
+/usr/lib/wsl/lib
+/mnt/c/Python312/Scripts/
+/mnt/c/Python312/
+/mnt/c/WINDOWS/system32
+/mnt/c/WINDOWS
+/mnt/c/WINDOWS/System32/Wbem
+/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/
+/mnt/c/WINDOWS/System32/OpenSSH/
+/mnt/c/Program Files (x86)/HP/HP OCR/DB_Lib/
+/mnt/c/Program Files/HP/Common/HPDestPlgIn/
+/mnt/c/Program Files (x86)/HP/Common/HPDestPlgIn/
+/mnt/c/ProgramData/chocolatey/bin
+/mnt/c/Program Files/Git/cmd
+/mnt/c/Program Files/Docker/Docker/resources/bin
+/mnt/c/Program Files/Go/bin
+/mnt/c/Program Files/nodejs/
+/mnt/c/Program Files (x86)/cloudflared/
+/mnt/c/Users/user/AppData/Local/Programs/cre
+/mnt/c/Users/user/AppData/Local/Microsoft/WindowsApps
+/mnt/c/Users/user/AppData/Local/Programs/Microsoft VS Code/bin
+/mnt/c/Program Files/HP/Common/HPDestPlgIn/
+/mnt/c/Program Files (x86)/HP/Common/HPDestPlgIn/
+/mnt/c/Users/user/AppData/Local/GitHubDesktop/bin
+/mnt/c/Users/user/go/bin
+/mnt/c/Users/user/AppData/Local/Programs/Antigravity/bin
+/mnt/c/Users/user/AppData/Local/Programs/Ollama
+/mnt/c/Users/user/AppData/Local/Programs/Antigravity IDE/bin
+/mnt/c/Users/user/AppData/Local/Microsoft/WinGet/Links
+/mnt/c/Users/user/AppData/Local/Microsoft/WinGet/Packages/yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-N-127043-g5a54fcf75e-win64-gpl/bin
+/mnt/c/Users/user/AppData/Roaming/npm
+/snap/bin
+/home/sophia/.foundry/bin
+/home/sophia/.vlayer/bin
+/home/sophia/.foundry/bin
+/home/sophia/.vlayer/bin
+=== NODE AND NPM LOCATIONS ===
+npm is /mnt/c/Program Files/nodejs/npm
+/mnt/c/Program Files/nodejs/npm
+=== NODE VERSION MANAGER ===
+=== OLLAMA LOCATIONS ===
+=== OLLAMA SERVICE ===
+{"version":"0.40.2"}
+=== FOUNDRY UPDATER ===
+/home/sophia/.foundry/bin/foundryup
+total 150164
+drwxr-xr-x 2 sophia sophia     4096 Feb  6  2025 .
+drwxr-xr-x 5 sophia sophia     4096 Feb  6  2025 ..
+-rwxr-xr-x 1 sophia sophia 22254872 Feb  6  2025 anvil
+-rwxr-xr-x 1 sophia sophia 41470624 Feb  6  2025 cast
+-rwxr-xr-x 1 sophia sophia 28175408 Feb  6  2025 chisel
+-rwxr-xr-x 1 sophia sophia 61825360 Feb  6  2025 forge
+-rwxr-xr-x 1 sophia sophia    13265 Feb  6  2025 foundryup
+=== WINDOWS DRIVE SPACE ===
+Filesystem      Size  Used Avail Use% Mounted on
+C:\             476G  414G   63G  87% /mnt/c
+=== DIAGNOSTICS COMPLETE ===

@@ -1,0 +1,85 @@
+=== PACT OPERATIONAL FUNDING ===
+Sun Nov 29 00:16:16 UTC 2026
+=== RECOVER CONFIGURATION RECEIPT ===
+{
+  "blockHash": "0xd682ae1563ab6a552d66c858ba6940c25b2daa6a9247c761a2d05e272f1a6f8a",
+  "blockNumber": "0x90e231",
+  "contractAddress": null,
+  "cumulativeGasUsed": "0x0",
+  "effectiveGasPrice": null,
+  "err": null,
+  "from": "0x3c771501bd95e96e8d68d2c2df66f828a120b52e",
+  "gasUsed": "0xb0d7",
+  "logs": [
+    {
+      "address": "0x1979b3ceac973e007a2cf532d28e608a92f59415",
+      "topics": [
+        "0x118c123875e53f02291c66d2ea93519ca0bb949dd6dd53781547f15d8e62c5cf",
+        "0x0000000000000000000000004c4bf60f9b7d3b2b9fae6fc3c9f73c9eaafff137"
+      ],
+      "data": "0x",
+      "blockNumber": "0x90e231",
+      "transactionHash": "0x56635cd27c0f4ae97190442f948934a495fb7041a7d03b50e6b7810aaf5b034e",
+      "transactionIndex": "0x1",
+      "blockHash": "0xd682ae1563ab6a552d66c858ba6940c25b2daa6a9247c761a2d05e272f1a6f8a",
+      "blockTimestamp": "0x0",
+      "logIndex": "0x1",
+      "removed": false
+    }
+  ],
+  "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "rnkTxType": "u",
+  "root": "0xeb3438a05640e05065b38ba86069b78bd9b5e3a0159c6bc495d8e4e834798be0",
+  "status": "0x1",
+  "to": "0x1979b3ceac973e007a2cf532d28e608a92f59415",
+  "transactionHash": "0x56635cd27c0f4ae97190442f948934a495fb7041a7d03b50e6b7810aaf5b034e",
+  "transactionIndex": "0x1",
+  "type": "0x2"
+}
+PASS: Raw receipt verified
+=== VERIFY DESTINATION ===
+PASS: Destination configured
+=== REACTIVE RESERVE ===
+Reactive funding transaction: 0x9a00f481ebf1fd4b5838d17c4feed3438bb938e67e77be60fdd44db868bf320c
+{
+  "blockHash": "0xde295439d16cbeeb9a85aaf4ee2348abfa36bd8caa30e4e49c4b60ed940b32cc",
+  "blockNumber": "0x90e281",
+  "contractAddress": null,
+  "cumulativeGasUsed": "0x0",
+  "effectiveGasPrice": null,
+  "err": null,
+  "from": "0x3c771501bd95e96e8d68d2c2df66f828a120b52e",
+  "gasUsed": "0xca47",
+  "logs": [],
+  "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "rnkTxType": "u",
+  "root": "0x1d10faed3445c9552d0522dc95b94b596d4a167dec344cb73319fcf49c107f36",
+  "status": "0x1",
+  "to": "0x8888888888888888888888888888888888888888",
+  "transactionHash": "0x9a00f481ebf1fd4b5838d17c4feed3438bb938e67e77be60fdd44db868bf320c",
+  "transactionIndex": "0x1",
+  "type": "0x2"
+}
+PASS: Raw receipt verified
+=== BASE RESERVE ===
+Base funding transaction: 0x57e24c8a1ac5763d1d4d1318416bd7e125cd75baa4c7f8ea234e1c9edd5a4fba
+Traceback (most recent call last):
+  File "<stdin>", line 22, in <module>
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden

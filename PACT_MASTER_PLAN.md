@@ -278,9 +278,9 @@ over unnecessary feature expansion.
 
 Last updated: 2026-11-30.
 
-Phase: M1 (Complete Locally) -> M2 Entry
-Current checkpoint: M1.07
-Status: M1.07 APPROVED AT 96/100; M1 CLOSED OUT; M2 ENTRY PLAN PENDING AUTHORIZATION
+Phase: M2 (In Progress — M2.03 Local Verification Complete)
+Current checkpoint: M2.03
+Status: M2.02 COMPLETE; M2.03 IMPLEMENTED & LOCALLY VERIFIED (PENDING M2.03 REVIEW BEFORE M2.04)
 
 ### M0 achievements
 
@@ -321,7 +321,9 @@ Final source-bound regression passed: 180/180 tests.
 - M1.05: Completed and approved at 98/100.
 - M1.06: Completed and approved at 98/100 (193/193 Foundry tests; 344,064 multi-seed invariant calls).
 - M1.07: Completed and approved at 96/100 (201/201 Foundry tests across 16 suites; 188/188 elevated fuzz tests; 344,064 multi-seed invariant calls; M1 closed out locally).
-- M2: Genuine authenticated Reactive financial execution (entry plan prepared; awaiting M2 execution authorization).
+- Post-M1.07 M2.01 Registry Correction: Approved at 96/100 (`orgEpoch` lifecycle counter added to `PactOrganizationRegistry.sol` & `IPactOrganizationRegistry.sol`; `PactTreasury.sol` byte-for-byte unchanged; 208/208 tests).
+- M2.02: `PactGovernanceOrigin.sol` implemented and locally verified (14/14 origin tests with 10,001-run fuzz).
+- M2.03: `PactReactiveCoordinator.sol` implemented and locally verified (authenticated Base registry sync, delayed/reordered scope promotion, `A -> B -> A` premature scope rejection, dynamic per-org subscriptions, canonical `executionId`/`payloadHash` dispatch, Ack compatibility, and renewable funding/debt guards; 6/6 Coordinator tests with 10,002 fuzz runs, 228/228 full regression); pending M2.03 review before M2.04.
 - M3: Genuine AI financial integration.
 - M4: Public responsive application.
 - M5: Security and end-to-end verification.

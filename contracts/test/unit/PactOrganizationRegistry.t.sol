@@ -336,4 +336,63 @@ contract PactOrganizationRegistryTest {
             )
         );
     }
+
+    function testOrgEpochLifecycleAndNoOpConsistency() public {
+        bytes32 orgId = registry.createOrganization("Epoch Org", ADMIN_A);
+        assert(registry.orgEpoch(orgId) == 1);
+
+        // Role grants, revokes, and origin configs do not bump orgEpoch.
+        vm.prank(ADMIN_A);
+        registry.grantRole(
+            orgId,
+            MANAGER_A,
+            IPactOrganizationRegistry.OrgRole.TREASURY_MANAGER
+        );
+        assert(registry.orgEpoch(orgId) == 1);
+
+        // Redundant setOrganizationActive(true) is a no-op.
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgId, true);
+        assert(registry.orgEpoch(orgId) == 1);
+
+        // Redundant self-transfer is a no-op.
+        vm.prank(ADMIN_A);
+        registry.transferOrgAdmin(orgId, ADMIN_A);
+        assert(registry.orgEpoch(orgId) == 1);
+
+        // A -> B -> A transfer advances epoch 1 -> 2 -> 3.
+        vm.prank(ADMIN_A);
+        registry.transferOrgAdmin(orgId, ADMIN_B);
+        assert(registry.orgEpoch(orgId) == 2);
+
+        vm.prank(ADMIN_B);
+        registry.transferOrgAdmin(orgId, ADMIN_A);
+        assert(registry.orgEpoch(orgId) == 3);
+
+        // Deactivation and reactivation advance epoch 3 -> 4 -> 5.
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgId, false);
+        assert(registry.orgEpoch(orgId) == 4);
+
+        // Redundant deactivation is a no-op.
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgId, false);
+        assert(registry.orgEpoch(orgId) == 4);
+
+        vm.prank(ADMIN_A);
+        registry.setOrganizationActive(orgId, true);
+        assert(registry.orgEpoch(orgId) == 5);
+    }
+
+    function testOrgEpochCrossOrgIsolation() public {
+        bytes32 orgA = registry.createOrganization("Org A", ADMIN_A);
+        bytes32 orgB = registry.createOrganization("Org B", ADMIN_B);
+        assert(registry.orgEpoch(orgA) == 1);
+        assert(registry.orgEpoch(orgB) == 1);
+
+        vm.prank(ADMIN_A);
+        registry.transferOrgAdmin(orgA, MANAGER_A);
+        assert(registry.orgEpoch(orgA) == 2);
+        assert(registry.orgEpoch(orgB) == 1);
+    }
 }

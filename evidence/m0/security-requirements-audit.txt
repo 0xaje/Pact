@@ -1,0 +1,44 @@
+=== M0.16F SECURITY REQUIREMENTS AUDIT ===
+Sun Nov 29 03:15:53 UTC 2026
+=== SECURITY REQUIREMENTS ===
+SEC-001: Authoritative treasury accounting.
+SEC-002: Atomic solvency enforcement.
+SEC-003: Governance authorization.
+SEC-004: Organization isolation.
+SEC-005: Origin event authentication.
+SEC-006: Callback proxy authentication.
+SEC-007: Reactive identity authentication.
+SEC-008: Replay protection.
+SEC-009: Conflicting event protection.
+SEC-010: Payment amount enforcement.
+SEC-011: Cancellation protection.
+SEC-012: Withdrawal restrictions.
+SEC-013: Reentrancy protection.
+SEC-014: Safe ERC-20 transfers.
+SEC-015: Bounded failure recovery.
+SEC-016: AI output validation.
+SEC-017: Credential protection.
+SEC-018: RPC failure handling.
+SEC-019: Execution funding isolation.
+SEC-020: Transaction evidence integrity.
+=== SECURITY REQUIREMENT COUNT ===
+20
+=== FINANCIAL INVARIANTS ===
+INV-001:
+INV-002:
+INV-003:
+INV-004:
+INV-005:
+INV-006:
+INV-007:
+INV-008:
+INV-009:
+INV-010:
+=== INVARIANT COUNT ===
+10
+=== CHECKSUM ===
+56c78785ee1be1ae3bcbdacae39e6c3dcb3f71702773b5b7f26a4ab72f40bf2d  docs/SECURITY_REQUIREMENTS.md
+=== COMPLETION MARKER ===
+M1 remains blocked until final M0 approval.
+
+END OF SECURITY REQUIREMENTS

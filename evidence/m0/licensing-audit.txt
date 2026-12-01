@@ -1,0 +1,26 @@
+=== M0.14 LICENSING AUDIT ===
+Sun Nov 29 02:04:13 UTC 2026
+=== SOLIDITY SOURCE FILES ===
+contracts/src/interfaces/IReactiveOmni.sol
+contracts/src/probes/PactDestinationProbe.sol
+contracts/src/probes/PactOriginProbe.sol
+contracts/src/probes/PactReactiveProbe.sol
+contracts/src/security/PactServiceSecurity.sol
+=== SPDX LICENSE DECLARATIONS ===
+contracts/src/security/PactServiceSecurity.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/probes/PactReactiveProbe.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/probes/PactOriginProbe.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/probes/PactDestinationProbe.sol:1:// SPDX-License-Identifier: MIT
+contracts/src/interfaces/IReactiveOmni.sol:1:// SPDX-License-Identifier: MIT
+=== CONTRACT IMPORTS ===
+contracts/src/security/PactServiceSecurity.sol:4:import {
+contracts/src/probes/PactReactiveProbe.sol:4:import {
+contracts/src/probes/PactReactiveProbe.sol:9:import {
+contracts/src/probes/PactDestinationProbe.sol:4:import {
+contracts/src/probes/PactDestinationProbe.sol:8:import {
+=== EXTERNAL LIBRARY DIRECTORY ===
+No external library directory
+=== GIT SUBMODULES ===
+=== REACTIVE LIBRARY REFERENCES ===
+contracts/src/interfaces/IReactiveOmni.sol:6:// https://github.com/Reactive-Network/reactive-lib-omni
+=== LICENSING AUDIT COMPLETED ===

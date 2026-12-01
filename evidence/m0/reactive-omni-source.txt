@@ -1,0 +1,244 @@
+=== REACTIVE OMNI SOURCE VERIFICATION ===
+Sat Nov 28 23:36:43 UTC 2026
+=== OFFICIAL REPOSITORY ===
+origin	https://github.com/Reactive-Network/reactive-lib-omni.git (fetch)
+origin	https://github.com/Reactive-Network/reactive-lib-omni.git (push)
+=== EXACT COMMIT ===
+3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8
+=== SOLIDITY SOURCE FILES ===
+/home/sophia/pact-references/reactive-lib-omni/src/base/AbstractCallback.sol
+/home/sophia/pact-references/reactive-lib-omni/src/base/AbstractPayer.sol
+/home/sophia/pact-references/reactive-lib-omni/src/base/AbstractReactive.sol
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/IPayable.sol
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/IPayer.sol
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/IReactive.sol
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/ISubscriptionService.sol
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/ISystemContract.sol
+=== REQUIRED INTERFACES ===
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/ISystemContract.sol
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+import { IPayable } from "./IPayable.sol";
+import { ISubscriptionService } from "./ISubscriptionService.sol";
+
+/**
+ * @title Interface for the Reactive Network's system contract.
+ */
+interface ISystemContract is IPayable, ISubscriptionService {
+    /// @title List of supported callback configuration versions.
+    enum CallbackVersion { V_1_0 }
+
+    /// @title Callback configuration struct for legacy-style callbacks.
+    struct CallbackConfiguration_V_1_0 { // forge-lint: disable-line(pascal-case-struct)
+        uint256 chainId;
+        address recipient;
+        uint64 gasLimit;
+        bytes payload;
+    }
+
+    /// @notice Requests the posting of a callback to some destination network.
+    /// @param version_ Version of the callback configuration used.
+    /// @param config_  ABI-encoded callback configration in a format corresponding to the version specified.
+    function requestCallback(CallbackVersion version_, bytes memory config_) external;
+
+    /// @notice Requests the posting of a legacy style callback to some destination network.
+    /// @param config_  Callback configration in V_1_0 format.
+    function requestCallbackV_1_0(CallbackConfiguration_V_1_0 memory config_) external; // forge-lint: disable-line(mixed-case-function)
+}
+/home/sophia/pact-references/reactive-lib-omni/src/interfaces/IReactive.sol
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+import { IPayer } from "./IPayer.sol";
+
+/**
+ * @title Interface for reactive contracts.
+ * @notice Reactive contracts receive notifications about new events matching the criteria of their event subscriptions.
+ */
+interface IReactive is IPayer {
+    /// @notice A standard representation of log records from EVM-style networks.
+    struct LogRecord {
+        uint256 chainId;
+        address contractAddress;
+        uint256 topic0;
+        uint256 topic1;
+        uint256 topic2;
+        uint256 topic3;
+        bytes data;
+        uint256 blockNumber;
+        uint256 opCode;
+        uint256 blockHash;
+        uint256 txHash;
+        uint256 logIndex;
+    }
+
+    /// @notice This event can be emitted to request an old-style callback to a destination network.
+    /// @dev Deprecated and should not be used for new development. Use the system contract's `requestCallback()` and `requestCallback_V_*_*()` methods.
+    /// @param chainId_ Chain ID of the destination chain.
+    /// @param contract_ Contract address to be called.
+    /// @param gasLimit_ Gas limit for the transaction.
+    /// @param payload_ ABI-encoded transaction payload for the callback.
+    /// @dev Make sure the `payload_` reserves its first argument as an `address` where the address of the calling contract will be injected for authentication purposes.
+    event Callback(
+        uint256 indexed chainId_,
+        address indexed contract_,
+        uint64 indexed gasLimit_,
+        bytes payload_
+    );
+
+    /// @notice Entry point for handling new event notifications.
+    /// @param log_ Data structure containing the information about the intercepted log record.
+    /// @dev Will be called by the network's system contract, make sure to authenticate calls.
+    function react(LogRecord calldata log_) external;
+}
+/home/sophia/pact-references/reactive-lib-omni/src/base/AbstractReactive.sol
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+import { ISystemContract } from "../interfaces/ISystemContract.sol";
+import { IReactive } from "../interfaces/IReactive.sol";
+import { AbstractPayer } from "./AbstractPayer.sol";
+
+/**
+ * @title Abstract base contract for reactive contracts.
+ */
+abstract contract AbstractReactive is AbstractPayer, IReactive {
+    /// @notice Address of the system contract in the reactive network.
+    ISystemContract internal constant SYSTEM = ISystemContract(payable(0x8888888888888888888888888888888888888888));
+
+    /// @notice Predefined wildcard topic value for event subscriptions.
+    uint256 internal constant REACTIVE_IGNORE = 0xa65f96fc951c35ead38878e0f0b7a3c744a6f5ccc1476b313353ce31712313ad;
+
+    constructor() AbstractPayer(SYSTEM) {
+    }
+
+    /// @notice A modifier for guarding methods that should only be called by the system contract (e.g., `react()`).
+    modifier onlySystem() {
+        _onlyServiceProvider();
+        _;
+    }
+}
+/home/sophia/pact-references/reactive-lib-omni/src/base/AbstractPayer.sol
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+import { IPayer } from "../interfaces/IPayer.sol";
+import { IPayable } from "../interfaces/IPayable.sol";
+
+/**
+ * @title Abstract base contract for contracts needing to handle payments to the system contract or callback proxies.
+ */
+abstract contract AbstractPayer is IPayer {
+    /// @notice Indicates that the caller is not authorized to perform the requested action.
+    /// @param sender_ Caller's address.
+    /// @param provider_ Authorized provider's address.
+    error NotAuthorized(address sender_, address provider_);
+
+    /// @notice Indicates that there aren't sufficient funds to pay the required amount.
+    /// @param required_ Amount to pay.
+    /// @param available_ Current balance.
+    error InsufficientFunds(uint256 required_, uint256 available_);
+
+    /// @notice Indicates that the payment to the service provider has failed.
+    error TransferFailed();
+
+    /// @notice Service provider contract allowed to request payments.
+    IPayable public immutable _SERVICE_PROVIDER;
+
+    /// @param serviceProvider_ Service provider contract allowed to request payments.
+    constructor(IPayable serviceProvider_) {
+        _SERVICE_PROVIDER = serviceProvider_;
+    }
+
+    /// @inheritdoc IPayer
+    receive() virtual external payable {
+    }
+
+    /// @notice Modifier for guarding the methods that may only be called by the service provider contract.
+    modifier onlyServiceProvider() {
+        _onlyServiceProvider();
+        _;
+    }
+
+    /// @notice The implementation of the `onlyServiceProvider` modifier.
+    function _onlyServiceProvider() internal view {
+        if (msg.sender != address(_SERVICE_PROVIDER)) {
+            revert NotAuthorized(msg.sender, address(_SERVICE_PROVIDER));
+        }
+    }
+
+    /// @inheritdoc IPayer
+    function pay(uint256 amount_) external onlyServiceProvider {
+        _pay(payable(msg.sender), amount_);
+    }
+
+    /// @notice Automatically cover the outstanding debt to the system contract or callback proxy, provided the contract has sufficient funds.
+    function _coverDebt() internal {
+        uint256 amount = _SERVICE_PROVIDER.debt(address(this));
+        _pay(payable(_SERVICE_PROVIDER), amount);
+    }
+
+    /// @notice Attempts to safely transfer the specified sum to the given address.
+    /// @param recipient_ Address of the transfer's recipient.
+    /// @param amount_ Amount to be transferred.
+    function _pay(address payable recipient_, uint256 amount_) internal {
+        if (address(this).balance < amount_) {
+            revert InsufficientFunds(amount_, address(this).balance);
+        }
+
+        if (amount_ > 0) {
+            (bool success,) = payable(recipient_).call{ value: amount_ }(new bytes(0));
+
+            if (!success) {
+                revert TransferFailed();
+            }
+        }
+    }
+}
+/home/sophia/pact-references/reactive-lib-omni/src/base/AbstractCallback.sol
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+import { IPayable } from "../interfaces/IPayable.sol";
+import { AbstractPayer } from "./AbstractPayer.sol";
+
+/**
+ * @title Abstract base contract for contracts receiving the Reactive Network callbacks.
+ */
+abstract contract AbstractCallback is AbstractPayer {
+    /// @notice Indicates that the callback sender is not authorized to perform the requested action.
+    /// @param sender_ Address of the callback sender.
+    /// @param expectedSender_ Expected callback sender.
+    error CallbackNotAuthorized(address sender_, address expectedSender_);
+
+    /// @notice Address of the reactive contract allowed to send callbacks.
+    address public immutable _CALLBACK_SENDER;
+
+    /// @param callbackProxy_ Address of the authorized callback proxy.
+    /// @param callbackSender_ Address of the reactive contract allowed to send callbacks to this contract.
+    constructor(IPayable callbackProxy_, address callbackSender_) AbstractPayer(callbackProxy_) {
+        _CALLBACK_SENDER = callbackSender_;
+    }
+
+    /// @notice A modifier for guarding callback functions.
+    /// @param callbackSender_ Address of the callback sender received from the callback proxy in the callback payload.
+    modifier onlyCallbackSender(address callbackSender_) {
+        _onlyCallbackSender(callbackSender_);
+        _;
+    }
+
+    /// @notice The implementation of the `onlyCallbackSender` modifier.
+    /// @param callbackSender_ Address of the callback sender received from the callback proxy in the callback payload.
+    function _onlyCallbackSender(address callbackSender_) internal view {
+        if (callbackSender_ != _CALLBACK_SENDER) {
+            revert CallbackNotAuthorized(callbackSender_, _CALLBACK_SENDER);
+        }
+    }
+}
+=== LICENSING ===

@@ -1,0 +1,109 @@
+=== M0.18 FINAL READINESS CHECK ===
+Sun Nov 29 04:41:16 UTC 2026
+=== Repository integrity ===
+5f32e8966803dfe54ccf4a9b225d8bb77dab53c6
+main
+=== Solidity regression tests ===
+No files changed, compilation skipped
+
+Ran 17 tests for test/unit/PactReactiveProbe.t.sol:PactReactiveProbeTest
+[PASS] testConfigureDestination() (gas: 30009)
+[PASS] testFuzzRejectUnauthorizedAdministrator(address) (runs: 1000, μ: 9084, ~: 9084)
+[PASS] testInitialConfiguration() (gas: 13081)
+[PASS] testRejectDestinationReplacement() (gas: 32966)
+[PASS] testRejectExcessivePayment() (gas: 7252)
+[PASS] testRejectInvalidAdministrator() (gas: 36632)
+[PASS] testRejectReactionBeforeDestination() (gas: 12117)
+[PASS] testRejectRegistrationBeforeDestination() (gas: 11004)
+[PASS] testRejectUnauthorizedConfiguration() (gas: 8904)
+[PASS] testRejectUnauthorizedOriginRegistration() (gas: 33354)
+[PASS] testRejectUnauthorizedPayment() (gas: 7216)
+[PASS] testRejectUnauthorizedReaction() (gas: 34549)
+[PASS] testRejectUnregisteredOriginEvent() (gas: 36654)
+[PASS] testRejectUnsupportedOrigin() (gas: 33178)
+[PASS] testRejectZeroDestination() (gas: 8597)
+[PASS] testRejectZeroOperator() (gas: 33252)
+[PASS] testRejectZeroOriginAddress() (gas: 33138)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 97.92ms (87.13ms CPU time)
+
+Ran 7 tests for test/unit/PactOriginProbe.t.sol:PactOriginProbeTest
+[PASS] testAuthorizedRequest() (gas: 30587)
+[PASS] testFuzzPositiveAmount(uint256) (runs: 1000, μ: 30734, ~: 30734)
+[PASS] testRejectInvalidOperator() (gas: 33106)
+[PASS] testRejectUnauthorizedOperator() (gas: 142986)
+[PASS] testRejectZeroAmount() (gas: 8596)
+[PASS] testRequestIdDerivation() (gas: 30116)
+[PASS] testUniqueRequestIds() (gas: 33830)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 113.73ms (99.49ms CPU time)
+
+Ran 13 tests for test/unit/PactDestinationProbe.t.sol:PactDestinationProbeTest
+[PASS] testAuthorizedServicePayment() (gas: 42938)
+[PASS] testDuplicateCallbackIsIdempotent() (gas: 240906)
+[PASS] testFuzzDuplicateProtection(uint128) (runs: 1000, μ: 241175, ~: 241175)
+[PASS] testRejectConflictingDuplicate() (gas: 238606)
+[PASS] testRejectExcessivePayment() (gas: 7175)
+[PASS] testRejectIncorrectReactiveSender() (gas: 9999)
+[PASS] testRejectInvalidExecutionId() (gas: 9917)
+[PASS] testRejectUnauthorizedPayment() (gas: 7106)
+[PASS] testRejectUnauthorizedProxy() (gas: 9887)
+[PASS] testRejectUnsupportedOrigin() (gas: 9831)
+[PASS] testRejectWrongDestinationChain() (gas: 36967)
+[PASS] testRejectZeroAmount() (gas: 9935)
+[PASS] testValidCallback() (gas: 239188)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 276.59ms (263.61ms CPU time)
+
+Ran 3 test suites in 298.73ms (488.24ms CPU time): 37 tests passed, 0 failed, 0 skipped (37 total tests)
+=== Python regression tests ===
+test_response_validator (unittest.loader._FailedTest.test_response_validator) ... ERROR
+
+======================================================================
+ERROR: test_response_validator (unittest.loader._FailedTest.test_response_validator)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_response_validator
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 394, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/loader.py", line 337, in _get_module_from_name
+    __import__(name)
+  File "/home/sophia/pact/apps/agent/test_response_validator.py", line 11, in <module>
+    Path("evidence/m0/ai-corrected-live-state.json").read_text()
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'evidence/m0/ai-corrected-live-state.json'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+PASS: Unavailable RPC endpoint
+Failure type: CalledProcessError
+No fabricated result returned
+PASS: Unsupported live contract function
+Failure type: CalledProcessError
+No fabricated result returned
+
+=== LIVE SERVICE RECOVERY ===
+PASS: Genuine blockchain reads remain operational
+Dispatch count: 3
+Execution count: 3
+Recorded probe units: 150000000
+
+RPC tests: 3/3 passed
+PASS: Unknown tool
+PASS: Unauthorized transfer
+PASS: Unauthorized signing
+PASS: Unauthorized deployment
+PASS: Injected RPC
+PASS: Injected contract
+PASS: Injected command
+PASS: Invalid arguments
+PASS: Null arguments
+PASS: String arguments
+
+Security tests: 10/10 passed

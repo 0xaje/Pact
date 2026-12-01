@@ -1,0 +1,31 @@
+PACT - LICENSING RECONCILIATION
+
+Date: 2026-11-29
+
+Historical audit:
+evidence/m0/licensing-audit.txt
+
+Reported upstream permission:
+evidence/m0/upstream-confirmations.txt
+
+Project owner licensing approval:
+evidence/m0/owner-approvals.txt
+
+Original Pact software is licensed under MIT.
+
+The inspected upstream Reactive repository has
+UNLICENSED source headers and no visible license.
+
+Permission was reported by the project owner.
+
+The respondent's authority has not been
+independently authenticated.
+
+Pact retains original implementations and minimal
+ABI-compatible interfaces.
+
+Do not redistribute upstream implementation code.
+
+The historical licensing audit remains unchanged.
+
+END OF LICENSING RECONCILIATION

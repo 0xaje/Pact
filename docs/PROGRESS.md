@@ -426,4 +426,25 @@ Date: 2026-11-30
 - Owner approval recorded in `evidence/m1/m107-owner-approval.txt` (`96/100`; M1 closed out locally).
 - Status: M1.07 approved and published; M1 complete locally; M2 entry plan prepared (M2 implementation remains blocked until M2 execution authorization).
 
+## Post-M1.07 Registry Epoch Correction (M2.01)
+
+- Added `_orgEpochs` mapping, `orgEpoch(bytes32)` getter, and `OrgEpochUpdated(bytes32 indexed orgId, uint64 newEpoch)` to `PactOrganizationRegistry.sol` & `IPactOrganizationRegistry.sol` (initialized to `1`, incremented atomically on state-changing `transferOrgAdmin` and `setOrganizationActive`, no-op calls unchanged). `PactTreasury.sol` remained byte-for-byte unchanged (`ec0905d4...`).
+- Added registry epoch tests in `PactOrganizationRegistry.t.sol` and `M201TechnicalValidation.t.sol` (`208/208` Foundry tests across `17` suites, `195/195` elevated `10,001`-run fuzz tests across `15` suites, `7/7` three-seed invariants across `0x1111`/`0x2222`/`0x3333` with `0` reverts; `PactOrganizationRegistry` runtime `5,834` B, `PactTreasury` runtime `18,692` B unchanged).
+- Reconciled `docs/M2_EXECUTION_PLAN.md`, `evidence/m2/m201-abi-lock.txt`, `PACT_MASTER_PLAN.md`, `docs/FINANCIAL_ARCHITECTURE.md`, `docs/CURRENT_STATUS.md`, and `docs/PROGRESS.md`.
+- Status: M1 registry correction approved at 96/100; M2.02 authorized and executed locally.
+
+## M2.02 - Governance Origin Implementation
+
+- Applied mandatory `M2.01` findings `F01`–`F06`: epoch-scoped `(orgId, scopeAdmin, scopeEpoch)` authority, root-level recovery lineage caps (`F02` fixture fix + exhaustion test), epoch-scoped governance `executionId`s (`F03`), `syncExistingOrg` for pre-existing orgs (`F04`), reconciled ABI lock (`F05`), and repository hygiene check (`F06`).
+- Implemented `contracts/src/origin/PactGovernanceOrigin.sol` (`6,634` B runtime) and `contracts/test/unit/PactGovernanceOrigin.t.sol` (`14/14` tests passing, including `10,002`-run elevated fuzz test in `evidence/m2/m202-origin-elevated-fuzz.txt`) with `M202-F01`–`M202-F05` resolved.
+- Verified full Foundry regression (`evidence/m2/m202-origin-tests.txt`): **222/222 passed** across `18` suites (`0` failed, `0` skipped); `PactTreasury.sol` remains byte-for-byte unchanged (`ec0905d4...`).
+- Status: M2.02 local verification complete; M2.03 authorized and executed locally.
+
+## M2.03 - Reactive Coordinator Implementation
+
+- Implemented `contracts/src/reactive/PactReactiveCoordinator.sol` (`PactServiceSecurity` + `IReactiveOmniReceiver`) with authenticated `PactOrganizationRegistry` lifecycle sync, `ExistingOrgSynced` pre-existing org onboarding, dynamic per-`orgId` origin `subscribe`/`unsubscribe`, delayed/reordered `PENDING_REGISTRY_SYNC` scope activation, `A -> B -> A` premature scope rejection, canonical `executionId`/`payloadHash` dispatch via `requestCallbackV_1_0` (`0x6407b0c1`), `CallbackExecutionAcknowledged` state handling, and renewable `lREACT` debt/reserve guards.
+- Implemented `contracts/test/unit/PactReactiveCoordinator.t.sol` (`6/6` tests passing, including `10,002` fuzz runs in `evidence/m2/m203-coordinator-tests.txt`).
+- Verified full Foundry regression (`evidence/m2/m203-full-regression.txt`): **228/228 passed** across `19` suites (`0` failed, `0` skipped); `PactTreasury.sol` remains byte-for-byte unchanged (`ec0905d4...`).
+- Status: M2.03 local implementation and verification complete; awaiting independent review before M2.04.
+
 END OF PROGRESS RECORD

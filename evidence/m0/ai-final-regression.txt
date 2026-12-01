@@ -1,0 +1,78 @@
+=== CONSOLIDATED AI REGRESSION ===
+Sun Nov 29 01:28:51 UTC 2026
+=== PYTHON COMPILATION ===
+=== TOOL AUTHORIZATION ===
+PASS: Unknown tool
+PASS: Unauthorized transfer
+PASS: Unauthorized signing
+PASS: Unauthorized deployment
+PASS: Injected RPC
+PASS: Injected contract
+PASS: Injected command
+PASS: Invalid arguments
+PASS: Null arguments
+PASS: String arguments
+
+Security tests: 10/10 passed
+=== RESPONSE VALIDATION ===
+PASS: Genuine captured state accepted
+PASS: Incorrect dispatch count rejected
+PASS: Incorrect execution count rejected
+PASS: Incorrect recorded amount rejected
+PASS: Incorrect Reactive debt rejected
+PASS: Incorrect destination debt rejected
+PASS: False settlement claim rejected
+PASS: Incorrect financial terminology rejected
+PASS: Unexpected financial commentary rejected
+PASS: Missing required field rejected
+PASS: Incorrect numeric type rejected
+PASS: Boolean disguised as integer rejected
+PASS: Integer disguised as boolean rejected
+PASS: Negative recorded amount rejected
+PASS: Null response rejected
+PASS: Array response rejected
+PASS: Financial terminology safeguards
+
+Response validation tests: 17/17 passed
+=== RPC FAILURE HANDLING ===
+PASS: Unavailable RPC endpoint
+Failure type: CalledProcessError
+No fabricated result returned
+PASS: Unsupported live contract function
+Failure type: CalledProcessError
+No fabricated result returned
+
+=== LIVE SERVICE RECOVERY ===
+PASS: Genuine blockchain reads remain operational
+Dispatch count: 3
+Execution count: 3
+Recorded probe units: 150000000
+
+RPC tests: 3/3 passed
+=== LIVE STRUCTURED AI EXECUTION ===
+=== AI TOOL REQUEST ===
+Requested tool: get_execution_state
+=== STRUCTURED AI RESPONSE ===
+{
+  "dispatch_count": 3,
+  "execution_count": 3,
+  "recorded_probe_units": 150000000,
+  "reactive_debt_wei": 0,
+  "destination_debt_wei": 0,
+  "financial_settlement_verified": false,
+  "amount_type": "probe_units_not_USDC"
+}
+
+=== DETERMINISTIC VALIDATION PASSED ===
+Reactive dispatches: 3
+Completed executions: 3
+Recorded probe units: 150,000,000
+Reactive debt: 0 wei
+Destination debt: 0 wei
+Financial settlement verified: False
+
+Probe units are recorded numerical values, not tokens.
+Operational debt is not total execution cost.
+Probe execution does not establish financial settlement.
+=== AI REGRESSION COMPLETED ===
+Sun Nov 29 01:30:31 UTC 2026

@@ -1,0 +1,17 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "created_at": "2026-11-29T01:30:30.8389615Z",
+  "message": {
+    "role": "assistant",
+    "content": "{\"dispatch_count\": 3, \"execution_count\": 3, \"recorded_probe_units\": 150000000, \"reactive_debt_wei\": 0, \"destination_debt_wei\": 0, \"financial_settlement_verified\": false, \"amount_type\": \"probe_units_not_USDC\"}"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 37845653500,
+  "load_duration": 29356000,
+  "prompt_eval_count": 581,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 23978424000,
+  "eval_count": 72,
+  "eval_duration": 13760868000
+}

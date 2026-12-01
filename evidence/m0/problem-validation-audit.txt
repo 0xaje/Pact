@@ -1,0 +1,16 @@
+=== PACT PROBLEM VALIDATION AUDIT ===
+Sun Nov 29 03:00:38 UTC 2026
+=== DOCUMENTED CASES ===
+6
+=== SOURCE LINKS ===
+https://forum.arbitrum.foundation/t/arbitrum-dao-monthly-token-flow-report-genesis-to-july-2024/26434
+https://forum.arbitrum.foundation/t/agv-wind-down-structured-transition-return-of-capital-to-the-dao-treasury/31012
+https://gov.gitcoin.co/t/gitcoin-dao-q3-2026-budget-report/25417
+https://governance.aave.com/t/updated-proposal-aave-grants-dao-renewal/11289/
+https://forum.safefoundation.org/t/discussion-outcomes-based-resource-allocation-framework-obra/4050
+https://governance.aave.com/t/aave-dao-funding-insights/24192
+https://x.com/0xaje_/status/2126873043888918553
+=== DOCUMENT CHECKSUM ===
+1aba0682e511ca22348c68937a797410baff5d6802a02e9b6c3112a1b62d978a  docs/research/PROBLEM_VALIDATION.md
+=== DOCUMENT STATUS ===
+Status: In progress

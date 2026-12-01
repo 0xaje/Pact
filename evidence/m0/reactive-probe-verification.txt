@@ -1,0 +1,37 @@
+=== PACT REACTIVE PROBE VERIFICATION ===
+Sat Nov 28 23:46:31 UTC 2026
+=== COMPILATION ===
+No files changed, compilation skipped
+
+╭-------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract          | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++=====================================================================================================+
+| PactOriginProbe   | 532              | 701               | 24,044             | 48,451              |
+|-------------------+------------------+-------------------+--------------------+---------------------|
+| PactReactiveProbe | 3,877            | 4,123             | 20,699             | 45,029              |
+╰-------------------+------------------+-------------------+--------------------+---------------------╯
+
+=== FUNCTION SELECTORS ===
+{
+  "CALLBACK_GAS_LIMIT()": "33d608f1",
+  "DESTINATION_CHAIN()": "0d114ef8",
+  "EVENT_TOPIC()": "0f28995f",
+  "IGNORE()": "93563e37",
+  "SYSTEM()": "51351d53",
+  "administrator()": "f53d0a8e",
+  "configureDestination(address)": "50860410",
+  "destination()": "b269681d",
+  "dispatchCount()": "1eb11798",
+  "dispatched(bytes32)": "221c40f4",
+  "originOperators(uint256)": "c02abfab",
+  "origins(uint256)": "0885878b",
+  "outstandingDebt()": "06f94a0d",
+  "pay(uint256)": "c290d691",
+  "react((uint256,address,uint256,uint256,uint256,uint256,bytes,uint256,uint256,uint256,uint256,uint256))": "0d152c2c",
+  "registerOrigin(uint256,address,address)": "7544c338",
+  "serviceProvider()": "8d69e95e"
+}
+=== CALLBACK DESTINATION SELECTOR ===
+0x88fa1f17
+=== SOURCE CHECKSUM ===
+570df1da036e2cfbd20be1b481a760431a0f4ac1b885b4c0859f9ccd6bb3a55d  contracts/src/probes/PactReactiveProbe.sol

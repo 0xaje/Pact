@@ -1,0 +1,3 @@
+bf1de5367f165c2070fe26132e35b88a94bb8070255891bae13328da8c230b06  contracts/src/core/PactOrganizationRegistry.sol
+c3bf2dc54075152df1efd7ff7cbb53abb9bba95d9d9823e56ce1b007c82ef136  contracts/src/reactive/PactReactiveCoordinator.sol
+f4ca717b8b312ecb1becc0d11688620b6e938354c6588c035f6d9a25d0bda284  contracts/test/unit/PactReactiveCoordinator.t.sol

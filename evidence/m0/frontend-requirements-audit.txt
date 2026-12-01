@@ -1,0 +1,41 @@
+=== M0.16E FRONTEND REQUIREMENTS AUDIT ===
+Sun Nov 29 03:14:21 UTC 2026
+=== REQUIRED SCREENS ===
+UI-001: Landing page.
+UI-002: Wallet connection.
+UI-003: Organization onboarding.
+UI-004: Treasury dashboard.
+UI-005: Treasury funding.
+UI-006: AI commitment workspace.
+UI-007: AI evaluation results.
+UI-008: Governance overview.
+UI-009: Proposal creation.
+UI-010: Proposal details and voting.
+UI-011: Commitments overview.
+UI-012: Commitment details.
+UI-013: Milestone verification.
+UI-014: Reactive execution center.
+UI-015: Execution details and transaction evidence.
+UI-016: AI provider settings.
+UI-017: Organization permissions.
+UI-018: Documentation and quickstart.
+=== SCREEN COUNT ===
+18
+=== DESIGN TOKENS ===
+Ivory: #F5F2EC
+Burnt Orange: #C44724
+Ink: #20201E
+Clay: #E7D8CA
+White: #FFFFFF
+Success: #18794E
+Pending: #946200
+Failure: #B42318
+Information: #315BB5
+Border: #DDD8D0
+=== EXISTING DESIGN ASSETS ===
+=== CHECKSUM ===
+c8559f90239267fbe03ce89b364cd180fce60bf3933353323f8d88db4a360761  docs/FRONTEND_REQUIREMENTS.md
+=== COMPLETION MARKER ===
+M1 remains blocked until final M0 approval.
+
+END OF FRONTEND REQUIREMENTS
