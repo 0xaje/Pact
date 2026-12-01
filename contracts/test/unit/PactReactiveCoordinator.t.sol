@@ -1592,8 +1592,9 @@ contract PactReactiveCoordinatorTest {
         // Direct local calls must reproduce that substitution explicitly.
         bytes memory deliveredPayload = cb.payload;
         assert(deliveredPayload.length >= 36);
+        address reactiveSender = address(coord);
         assembly {
-            mstore(add(deliveredPayload, 36), and(coord, 0xffffffffffffffffffffffffffffffffffffffff))
+            mstore(add(deliveredPayload, 36), reactiveSender)
         }
         vm.recordLogs();
         vm.prank(proxy);
