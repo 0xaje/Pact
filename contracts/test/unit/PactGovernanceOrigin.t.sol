@@ -100,6 +100,10 @@ contract PactGovernanceOriginTest {
 
         orgA = registry.createOrganization("Org A", ADMIN_A);
         orgB = registry.createOrganization("Org B", ADMIN_B);
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 84532, address(baseOrigin), true);
+        vm.prank(ADMIN_B);
+        registry.configureOrigin(orgB, 84532, address(baseOrigin), true);
 
         _activate(orgA, ADMIN_A, 1, 1);
         vm.prank(ADMIN_A);
@@ -149,10 +153,9 @@ contract PactGovernanceOriginTest {
         vm.prank(ATTACKER);
         vm.expectRevert(
             abi.encodeWithSelector(
-                PactGovernanceOrigin.ScopeNotInitialized.selector,
-                orgA,
-                ATTACKER,
-                uint64(2)
+                PactGovernanceOrigin.ScopeAdminMismatch.selector,
+                ADMIN_A,
+                ATTACKER
             )
         );
         remoteOrigin.setScopeRole(orgA, 2, ATTACKER, 1, true);
@@ -569,9 +572,8 @@ contract PactGovernanceOriginTest {
         vm.prank(EXEC_A);
         vm.expectRevert(
             abi.encodeWithSelector(
-                PactGovernanceOrigin.ScopeNotInitialized.selector,
-                orgA,
-                ADMIN_A,
+                PactGovernanceOrigin.ScopeEpochMismatch.selector,
+                uint64(3),
                 uint64(2)
             )
         );
@@ -644,9 +646,7 @@ contract PactGovernanceOriginTest {
         vm.prank(ADMIN_A);
         vm.expectRevert(
             abi.encodeWithSelector(
-                PactGovernanceOrigin.NonMonotonicEpoch.selector,
-                uint64(1),
-                uint64(1)
+                PactGovernanceOrigin.RemoteScopeRequiresCallback.selector
             )
         );
         remoteOrigin.initializeOrgScope(orgA, 1);
