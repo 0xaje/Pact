@@ -78,3 +78,13 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - This is **local simulation of Reactive SYSTEM and callback proxy delivery**, with fixture token code; it does not establish live Lasna-to-Base delivery, actual callback gas sufficiency, live USDC movement, or recovery of the original pending 5B.08 dispatch.
 - **Local integration gate: PASS. Deployment gate: NOT APPROVED. Overall 5B.09: OPEN.** Existing design-only/no-spending constraints remain in force.
 - Next action: review deployment architecture, current chain state, and independent authorization before any live deployment or transaction. No funding or deployment was performed in this checkpoint.
+
+## 2026-12-01 — User-run expanded read-only preflight
+
+- Script: `bash scripts/preflight-5b09-readonly.sh` on recovery branch; user supplied successful complete output.
+- Chain identities: Base Sepolia 84532, Lasna 5318007; code present at existing Base treasury, origin, receiver, proxy, registry, USDC and Lasna coordinator.
+- Existing immutable/configured links verified: coordinator destination and origin; receiver authorizedReactive, registry, serviceProvider (callback proxy), treasury; treasury registry and reactiveGateway.
+- Organization `0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3`: active, admin `0x3c771501BD95e96e8d68d2C2df66F828A120B52e`, epoch 1, Base origin generation 1 and authorization true.
+- Old Lasna coordinator still uses 600000 default callback gas, lineageCompleted false, outstandingDebt 0. Old Base treasury commitment remains absent (zero record). Old dispatch still PENDING (status 1, zero retries).
+- **Existing-deployment read-only baseline: PASS. Fresh replacement reuse/synchronization: NOT PROVEN. Live execution: NOT PROVEN.** No transactions or funds spent.
+- Next engineering gate: verify event subscriptions and fresh-scope synchronization for a new coordinator, verify current governance-origin authorization and proposal uniqueness, then prepare a no-broadcast deployment rehearsal and cost estimate; obtain explicit approval before any live write.
