@@ -126,3 +126,9 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - Extended `testFreshCoordinatorNewApprovalReceiverTreasuryAckRoundTrip` now passes with local assertions that old coordinator sender and direct proxy bypass are rejected, altered callback fails, and exact duplicate is idempotent without changing treasury approval.
 - Previous targeted test failed due to aliasing the mutable callback byte array in the test harness; corrected by `abi.encodePacked(delivered)` independent copy. No production contract change was needed for that fix.
 - **Local callback-authentication and duplicate-idempotence gate: PASS.** Historical execution replay, stale authority across epoch/generation changes, and real network callback delivery remain separate gates. No deployment or funding authorized.
+
+## 2026-12-01 — Stale authority regression checkpoint
+
+- User-executed full Foundry regression after commit `c0d0a03`: **284 passed, 0 failed, 0 skipped across 21 suites** (19.05 seconds reported).
+- Extended fresh replacement integration test locally verifies rejection of callbacks after origin revocation, after origin reactivation with generation advanced to 3, and after organization deactivation/reactivation with epoch advanced to 3. Previously approved treasury record remains unchanged.
+- **Local stale-authority callback gate: PASS.** This does not prove rejection of old governance logs delivered to a newly deployed coordinator or live Reactive subscription correctness. Historical governance event replay and live network evidence remain open. No deployment/funding authorized.
