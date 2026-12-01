@@ -20,7 +20,8 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     uint256 public constant UNICHAIN_SEPOLIA = 1301;
 
     uint64 public constant MIN_CALLBACK_GAS_LIMIT = 100_000;
-    uint64 public constant DEFAULT_GOVERNANCE_GAS_LIMIT = 600_000;
+    uint64 public constant DEFAULT_GOVERNANCE_GAS_LIMIT = 1_200_000;
+    uint64 public constant MAX_CALLBACK_GAS_LIMIT = 5_000_000;
     uint64 public constant DEFAULT_RECONSIDER_GAS_LIMIT = 2_000_000;
     uint256 public constant MAX_RECONSIDER_SCAN = 25;
 
@@ -1706,6 +1707,18 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     /// @dev The execution identity and payload remain unchanged, allowing destination
     /// idempotency to suppress duplicate financial effects if the first call succeeded.
     function retryGovernanceCallback(bytes32 executionId) external {
+        _retryGovernanceCallback(executionId, _dispatches[executionId].gasLimit);
+    }
+
+    /// @notice Authorized retry with higher callback gas; never alters payload identity.
+    function retryGovernanceCallbackWithGas(bytes32 executionId, uint64 gasLimit) external {
+        DispatchRecord storage d = _dispatches[executionId];
+        if (gasLimit < d.gasLimit || gasLimit > MAX_CALLBACK_GAS_LIMIT)
+            revert InvalidGasLimit(gasLimit);
+        _retryGovernanceCallback(executionId, gasLimit);
+    }
+
+    function _retryGovernanceCallback(bytes32 executionId, uint64 gasLimit) internal {
         DispatchRecord storage d = _dispatches[executionId];
         if (msg.sender != administrator && msg.sender != orgAdmins[d.orgId])
             revert GovernanceRetryUnauthorized();
@@ -1740,7 +1753,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             IReactiveOmniSystem.CallbackConfig({
                 chainId: BASE_SEPOLIA,
                 recipient: destination,
-                gasLimit: d.gasLimit,
+                gasLimit: gasLimit,
                 payload: d.payload
             })
         );
