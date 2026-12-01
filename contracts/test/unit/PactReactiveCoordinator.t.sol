@@ -358,6 +358,16 @@ contract PactReactiveCoordinatorTest {
         );
     }
 
+    function _authorizeRemoteScopeAtGeneration(uint256 chainId, address emitter, bytes32 orgId, address scopeAdmin, uint64 scopeEpoch, uint64 generation) internal {
+        vm.prank(SYSTEM);
+        coord.react(_log(84532, address(registry), uint256(keccak256("RemoteScopeAuthorized(bytes32,uint256,address,address,uint64,uint64)")), uint256(orgId), chainId, uint256(uint160(emitter)), abi.encode(scopeAdmin, scopeEpoch, generation), 45, 0));
+    }
+
+    function _ackRemoteScopeAtGeneration(uint256 chainId, address emitter, bytes32 orgId, address scopeAdmin, uint64 scopeEpoch, uint64 generation) internal {
+        vm.prank(SYSTEM);
+        coord.react(_log(chainId, emitter, uint256(keccak256("RemoteScopeActivated(bytes32,address,uint64,uint64)")), uint256(orgId), uint256(uint160(scopeAdmin)), uint256(scopeEpoch), abi.encode(generation), 46, 0));
+    }
+
     function _activateRemoteScope(
         uint256 chainId,
         address emitter,
@@ -659,7 +669,9 @@ contract PactReactiveCoordinatorTest {
         // Replacement advances the origin authority generation to 3.
         vm.prank(SYSTEM);
         coord.react(_log(84532, address(registry), uint256(keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)")), uint256(orgA), 11155111, uint256(uint160(ethOrigin2)), abi.encode(true, uint64(3)), 30, 0));
-        _activateRemoteScope(11155111, ethOrigin2, orgA, ADMIN_A, 1);
+        // The replacement is generation 3; its activation must use that generation.
+        _authorizeRemoteScopeAtGeneration(11155111, ethOrigin2, orgA, ADMIN_A, 1, 3);
+        _ackRemoteScopeAtGeneration(11155111, ethOrigin2, orgA, ADMIN_A, 1, 3);
 
         IReactiveOmniReceiver.LogRecord memory rec = _log(
             11155111,
@@ -672,7 +684,7 @@ contract PactReactiveCoordinatorTest {
             uint256(orgA),
             uint256(prop),
             uint256(uint160(ADMIN_A)),
-            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(100), EXEC_A),
+            abi.encode(uint64(1), uint64(3), RECIPIENT, uint256(100), EXEC_A),
             31,
             0
         );
@@ -691,22 +703,24 @@ contract PactReactiveCoordinatorTest {
         );
         bytes32 execId = keccak256(
             abi.encode(
-                "PACT_EXEC_V1",
+                "PACT_EXEC_V2",
                 uint8(1),
                 uint256(11155111),
                 ethOrigin2,
                 orgA,
                 uint64(1),
+                uint64(3),
                 cid
             )
         );
         bytes32 payHash = keccak256(
             abi.encode(
-                "PACT_PAY_V1",
+                "PACT_PAY_V2",
                 uint8(1),
                 orgA,
                 ADMIN_A,
                 uint64(1),
+                uint64(3),
                 cid,
                 uint256(11155111),
                 ethOrigin2,
