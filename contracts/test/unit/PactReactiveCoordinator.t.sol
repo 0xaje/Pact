@@ -559,8 +559,10 @@ contract PactReactiveCoordinatorTest {
             3,
             1
         );
-        // Future-epoch authorization is recorded but cannot be dispatched.
-        assert(coord.scopeStatuses(prematureKey3) != PactReactiveCoordinator.ScopeStatus.ACTIVATED);
+        // A known future epoch must not be cached for later delivery.
+        (,,,,,, bool prematureExists,,) = coord.remoteAuthorizations(prematureKey3);
+        assert(!prematureExists);
+        assert(coord.scopeStatuses(prematureKey3) == PactReactiveCoordinator.ScopeStatus.UNSEEN);
 
         // Actual Base registry transfer A -> B.
         vm.chainId(84532);
@@ -605,11 +607,15 @@ contract PactReactiveCoordinatorTest {
             )
         );
 
-        // The earlier epoch-3 acknowledgment did not activate the scope.
-        // Deliver only after authoritative epoch 3 is observed, then acknowledge.
-        assert(coord.scopeStatuses(prematureKey3) != PactReactiveCoordinator.ScopeStatus.ACTIVATED);
+        // Delivering the rejected early key must do nothing even after
+        // the registry reaches epoch 3. A fresh authenticated event is required.
+        uint256 priorAuthDispatches = coord.remoteAuthorizationDispatchCount();
         coord.deliverRemoteAuthorization(prematureKey3);
-        _ackRemoteScopeAtGeneration(11155111, address(ethOrigin), orgA, ADMIN_A, 3, 1);
+        assert(coord.remoteAuthorizationDispatchCount() == priorAuthDispatches);
+        (,,,,,, bool stillAbsent,,) = coord.remoteAuthorizations(prematureKey3);
+        assert(!stillAbsent);
+
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 3);
         assert(coord.scopeStatuses(prematureKey3) == PactReactiveCoordinator.ScopeStatus.ACTIVATED);
         vm.prank(SYSTEM);
         coord.react(
