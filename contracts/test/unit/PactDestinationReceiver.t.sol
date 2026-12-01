@@ -10,6 +10,7 @@ interface VmReceiver {
     function chainId(uint256) external;
     function etch(address, bytes calldata) external;
     function prank(address) external;
+    function expectRevert() external;
     function expectRevert(bytes4) external;
     function expectRevert(bytes calldata) external;
 }
@@ -111,4 +112,53 @@ contract PactDestinationReceiverTest {
         vm.prank(PROXY);
         receiver.executeApprove(REACTIVE, executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
+    function _fundAndApprove() internal {
+        usdc.mint(ADMIN, 30_000_000);
+        vm.prank(ADMIN);
+        usdc.approve(address(treasury), 30_000_000);
+        vm.prank(ADMIN);
+        treasury.deposit(orgId, 30_000_000);
+        _approve(executionId, payloadHash);
+    }
+
+    function _settlementIdentity(uint256 sequence, uint256 amount)
+        internal view returns (bytes32 id, bytes32 hash, uint64 epoch)
+    {
+        epoch = registry.orgEpoch(orgId);
+        id = keccak256(abi.encode("PACT_EXEC_V2", uint8(2), ORIGIN_CHAIN, ORIGIN, orgId, epoch, GENERATION, commitmentId, sequence));
+        hash = keccak256(abi.encode("PACT_PAY_V2", uint8(2), orgId, ADMIN, epoch, GENERATION, commitmentId, sequence, BENEFICIARY, amount, ORIGIN_CHAIN, ORIGIN));
+    }
+
+    function _settle(bytes32 id, bytes32 hash, uint64 epoch, uint256 sequence, uint256 amount) internal {
+        vm.prank(PROXY);
+        receiver.executeSettle(REACTIVE, id, hash, orgId, ADMIN, epoch, GENERATION, commitmentId, sequence, BENEFICIARY, amount, ORIGIN_CHAIN, ORIGIN);
+    }
+
+    function testSettlementTransfersUsdcAndDuplicateCannotPayTwice() public {
+        _fundAndApprove();
+        (bytes32 id, bytes32 hash, uint64 epoch) = _settlementIdentity(1, 8_000_000);
+        _settle(id, hash, epoch, 1, 8_000_000);
+        assert(usdc.balanceOf(BENEFICIARY) == 8_000_000);
+        assert(treasury.globalReserved() == 12_000_000);
+        assert(receiver.executedPayload(id) == hash);
+        _settle(id, hash, epoch, 1, 8_000_000);
+        assert(usdc.balanceOf(BENEFICIARY) == 8_000_000);
+        assert(treasury.globalReserved() == 12_000_000);
+    }
+
+    function testFailedSettlementRollsBackAndCanRetry() public {
+        _fundAndApprove();
+        (bytes32 id, bytes32 hash, uint64 epoch) = _settlementIdentity(1, 8_000_000);
+        usdc.setForceFailTransfer(true);
+        vm.expectRevert();
+        _settle(id, hash, epoch, 1, 8_000_000);
+        assert(receiver.executedPayload(id) == bytes32(0));
+        assert(treasury.globalReserved() == 20_000_000);
+        assert(usdc.balanceOf(BENEFICIARY) == 0);
+        usdc.setForceFailTransfer(false);
+        _settle(id, hash, epoch, 1, 8_000_000);
+        assert(receiver.executedPayload(id) == hash);
+        assert(usdc.balanceOf(BENEFICIARY) == 8_000_000);
+    }
+
 }
