@@ -82,8 +82,8 @@ contract PactDestinationReceiverTest {
 
     function testRejectIncorrectReactiveSender() public {
         uint64 epoch = registry.orgEpoch(orgId);
-        vm.prank(PROXY);
         vm.expectRevert(bytes4(keccak256("UnauthorizedReactiveSender(address)")));
+        vm.prank(PROXY);
         receiver.executeApprove(address(0xBAD), executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 
