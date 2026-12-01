@@ -1201,7 +1201,8 @@ contract PactTreasuryInvariantHandler {
         } else if (r.remainingInPass == 0) {
             r.cursorIdx = 0;
             r.remainingInPass = r.queue.length;
-            r.passEndSeq = refNodeSeq[orgId][r.queue[r.queue.length - 1]];
+            // Match treasury's monotonic pass boundary, including removed tail nodes.
+            r.passEndSeq = r.lastSeq;
             r.passLiquidityVersion = r.liquidityVersion;
         }
 
