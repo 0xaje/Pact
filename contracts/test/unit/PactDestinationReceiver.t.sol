@@ -11,6 +11,7 @@ interface VmReceiver {
     function etch(address, bytes calldata) external;
     function prank(address) external;
     function expectRevert(bytes4) external;
+    function expectRevert(bytes calldata) external;
 }
 
 contract PactDestinationReceiverTest {
@@ -76,32 +77,38 @@ contract PactDestinationReceiverTest {
 
     function testRejectDirectCaller() public {
         uint64 epoch = registry.orgEpoch(orgId);
-        vm.expectRevert(bytes4(keccak256("UnauthorizedService(address)")));
+        vm.expectRevert(abi.encodeWithSelector(bytes4(keccak256("UnauthorizedService(address)")), address(this)));
         receiver.executeApprove(REACTIVE, executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 
     function testRejectIncorrectReactiveSender() public {
         uint64 epoch = registry.orgEpoch(orgId);
-        vm.expectRevert(bytes4(keccak256("UnauthorizedReactiveSender(address)")));
+        vm.expectRevert(abi.encodeWithSelector(bytes4(keccak256("UnauthorizedReactiveSender(address)")), address(0xBAD)));
         vm.prank(PROXY);
         receiver.executeApprove(address(0xBAD), executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 
     function testRejectTamperedPayload() public {
+        uint64 epoch = registry.orgEpoch(orgId);
         vm.expectRevert(PactDestinationReceiver.InvalidPayloadIdentity.selector);
-        _approve(executionId, keccak256("tampered"));
+        vm.prank(PROXY);
+        receiver.executeApprove(REACTIVE, executionId, keccak256("tampered"), orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
         assert(receiver.executedPayload(executionId) == bytes32(0));
     }
 
     function testRejectForgedExecutionIdentity() public {
+        uint64 epoch = registry.orgEpoch(orgId);
         vm.expectRevert(PactDestinationReceiver.InvalidExecutionIdentity.selector);
-        _approve(keccak256("forged"), payloadHash);
+        vm.prank(PROXY);
+        receiver.executeApprove(REACTIVE, keccak256("forged"), payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 
     function testRejectRevokedOrigin() public {
         vm.prank(ADMIN);
         registry.configureOrigin(orgId, ORIGIN_CHAIN, ORIGIN, false);
+        uint64 epoch = registry.orgEpoch(orgId);
         vm.expectRevert(PactDestinationReceiver.InvalidSourceOrigin.selector);
-        _approve(executionId, payloadHash);
+        vm.prank(PROXY);
+        receiver.executeApprove(REACTIVE, executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 }
