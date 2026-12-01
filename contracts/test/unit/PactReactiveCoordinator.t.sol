@@ -1382,4 +1382,58 @@ contract PactReactiveCoordinatorTest {
         assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.PENDING);
     }
 
+    function _retryReconsiderDispatch() internal returns (bytes32 id) {
+        uint256 txHash = 991;
+        uint256 logIndex = 2;
+        vm.prank(SYSTEM);
+        coord.react(_log(
+            84532, TREASURY,
+            uint256(keccak256("LiquidityAvailable(bytes32,uint256)")),
+            uint256(orgA), 0, 0,
+            abi.encode(uint256(100)), txHash, logIndex
+        ));
+        id = keccak256(abi.encode(
+            "PACT_EXEC_V1", uint8(4), uint256(84532), TREASURY,
+            txHash, logIndex, bytes32(0), uint256(0)
+        ));
+        assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.PENDING);
+        assert(coord.getDispatch(id).actionType == 4);
+    }
+
+    function testRetryReconsiderPreservesPayloadAndRejectsUnauthorized() public {
+        bytes32 id = _retryReconsiderDispatch();
+        uint256 count = sys.callbackCount();
+        bytes32 hash = keccak256(sys.lastCallback().payload);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryUnauthorized.selector);
+        vm.prank(ADMIN_B);
+        coord.retryGovernanceCallback(id);
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == count + 1);
+        assert(keccak256(sys.lastCallback().payload) == hash);
+        assert(coord.getDispatch(id).retries == 1);
+    }
+
+    function testRetryReconsiderAcknowledgmentBlocksFurtherRetry() public {
+        bytes32 id = _retryReconsiderDispatch();
+        bytes32 hash = coord.getDispatch(id).payloadHash;
+        _deliverCallbackAck(id, hash, 4, 2);
+        assert(coord.lineageCompleted(id));
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryNotAvailable.selector);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+    }
+
+    function testRetryReconsiderRejectsInactiveOrganization() public {
+        bytes32 id = _retryReconsiderDispatch();
+        _syncLifecycle(orgA, ADMIN_A, 2, false);
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(abi.encodeWithSelector(PactReactiveCoordinator.OrganizationNotActive.selector, orgA));
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(coord.getDispatch(id).retries == 0);
+    }
+
 }
