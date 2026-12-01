@@ -158,3 +158,16 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - **Risk requiring further analysis:** event ordering and delayed delivery can cause a governance event emitted after a selected boundary to arrive before the coordinator is ready; a cutoff alone cannot guarantee delivery or prevent missed events. Investigate subscription start semantics, source-chain finality, and explicit migration freeze/unfreeze operational controls before deployment.
 - **Risk requiring further analysis:** the existing coordinator accepts scope bootstrap events before cutoff lock; stale bootstrap event ordering and mirror rollback need adversarial verification. No live deployment/funding authorized.
 - Preflight update is committed but **has not been run against RPCs in this checkpoint**. Do not infer fresh live network status from the script alone.
+
+## 2026-12-01 — Four-chain read-only RPC verification
+
+User-executed `bash scripts/preflight-5b09-readonly.sh` with `ETHEREUM_RPC=https://ethereum-sepolia-rpc.publicnode.com` and `UNICHAIN_RPC=https://sepolia.unichain.org` completed with `PASS: read-only baseline complete`.
+
+| Chain | Expected chain ID | Observed RPC tip (not finalized cutoff) |
+|---|---:|---:|
+| Base Sepolia | 84532 | 66177202 |
+| Ethereum Sepolia | 11155111 | 12252492 |
+| Unichain Sepolia | 1301 | 69304887 |
+| Reactive Lasna | 5318007 | 9721813 |
+
+Original Base and Lasna bytecode and immutable/one-time cross-contract links passed. Base origin `syncExistingOrg` `eth_call` returned `0x` (read-only, no emitted on-chain event). Original Lasna governance gas remains 600000, `lineageCompleted` false, `outstandingDebt` zero; original treasury commitment returned empty/default fields. This verifies existing state only, **not** a replacement coordinator or successful callback. Outstanding: finalized source-chain boundaries, Reactive subscription start/backfill ordering, stale bootstrap protection, and authorized deployment/real callback evidence. No signing or spending authorized.
