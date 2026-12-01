@@ -985,6 +985,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
 
         return
             a.exists &&
+            !lifecycleConflict[a.orgId] &&
             orgActive[a.orgId] &&
             orgAdmins[a.orgId] == a.scopeAdmin &&
             orgEpochs[a.orgId] == a.scopeEpoch &&
@@ -1366,6 +1367,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         uint64 scopeEpoch,
         uint64 generation
     ) internal view {
+        if (lifecycleConflict[orgId]) revert LifecycleAuthorityConflict(orgId);
         OriginConfig storage cfg = orgOrigins[orgId][chainId];
         if (!cfg.active || cfg.emitter != originContract || generation == 0 || cfg.generation != generation) {
             revert InvalidEventData();
@@ -1670,6 +1672,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             revert DestinationNotConfigured();
         }
         bytes32 orgId = bytes32(record.topic1);
+        if (lifecycleConflict[orgId]) revert LifecycleAuthorityConflict(orgId);
         if (!orgActive[orgId]) {
             revert OrganizationNotActive(orgId);
         }
@@ -1788,6 +1791,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             revert GovernanceRetryExhausted();
         if (block.timestamp < governanceLastDispatchAt[executionId] + GOVERNANCE_RETRY_DELAY)
             revert GovernanceRetryTooEarly();
+        if (lifecycleConflict[d.orgId]) revert LifecycleAuthorityConflict(d.orgId);
         if (!orgActive[d.orgId]) revert OrganizationNotActive(d.orgId);
         if (d.actionType != ACTION_RECONSIDER) {
             GovernanceDispatchAuthority storage authority = governanceDispatchAuthority[executionId];
