@@ -1816,6 +1816,39 @@ contract PactReactiveCoordinatorTest {
         assert(fresh.getDispatch(executionId).status ==
             PactReactiveCoordinator.DispatchStatus.ACKNOWLEDGED);
         assert(!coord.lineageCompleted(executionId));
+
+        // The original coordinator cannot authenticate a callback to the
+        // replacement receiver, even when the proxy itself is trusted.
+        bytes memory oldSenderPayload = cb.payload;
+        address oldSender = address(coord);
+        assembly { mstore(add(oldSenderPayload, 36), oldSender) }
+        vm.prank(proxy);
+        (bool oldSenderAccepted,) = newDestination.call(oldSenderPayload);
+        assert(!oldSenderAccepted);
+
+        // Direct caller bypass of the CallbackProxy must fail.
+        vm.prank(ADMIN_A);
+        (bool directAccepted,) = newDestination.call(delivered);
+        assert(!directAccepted);
+
+        // A changed payload with the original execution identity must fail.
+        bytes memory tampered = abi.encodePacked(delivered);
+        tampered[tampered.length - 1] = bytes1(uint8(tampered[tampered.length - 1]) ^ 1);
+        vm.prank(proxy);
+        (bool tamperedAccepted,) = newDestination.call(tampered);
+        assert(!tamperedAccepted);
+
+        // Exact duplicate callback is idempotent: same payload hash,
+        // no second treasury commitment, and no changed approval amount.
+        vm.prank(proxy);
+        (bool duplicateAccepted,) = newDestination.call(delivered);
+        assert(duplicateAccepted);
+        assert(PactDestinationReceiver(payable(newDestination)).executedPayload(executionId) ==
+            dispatch.payloadHash);
+        (address recipientAfter, uint256 approvedAfter,,,, uint8 statusAfter, bool fundedAfter) =
+            replacementTreasury.getCommitment(orgA, cid);
+        assert(recipientAfter == RECIPIENT && approvedAfter == amount);
+        assert(statusAfter == 1 && !fundedAfter);
     }
 
     function testLocalDispatchReceiverTreasuryAckRoundTrip() public {
