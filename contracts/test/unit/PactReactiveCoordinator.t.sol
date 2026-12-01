@@ -1218,4 +1218,65 @@ contract PactReactiveCoordinatorTest {
         _assertLifecycle(orgA, ADMIN_B, newEpoch, active);
         _assertLifecycle(orgB, ADMIN_B, 1, true);
     }
+    function _retryTestDispatch() internal returns (bytes32 executionId) {
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        bytes32 proposalRef = keccak256("retry-security-proposal");
+        vm.prank(SYSTEM);
+        coord.react(_log(
+            11155111, address(ethOrigin),
+            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
+            uint256(orgA), uint256(proposalRef), uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(100), EXEC_A),
+            921, 0
+        ));
+        bytes32 commitmentId = keccak256(abi.encode(uint256(11155111), address(ethOrigin), orgA, proposalRef));
+        executionId = keccak256(abi.encode("PACT_EXEC_V2", uint8(1), uint256(11155111), address(ethOrigin), orgA, uint64(1), uint64(1), commitmentId));
+        assert(coord.getDispatch(executionId).status == PactReactiveCoordinator.DispatchStatus.PENDING);
+    }
+
+    function testRetryRejectsUnauthorizedCallerAndCooldown() public {
+        bytes32 id = _retryTestDispatch();
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryUnauthorized.selector);
+        vm.prank(ADMIN_B);
+        coord.retryGovernanceCallback(id);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryTooEarly.selector);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == 1);
+    }
+
+    function testRetryUsesIdenticalPayloadAndStopsAfterThreeAttempts() public {
+        bytes32 id = _retryTestDispatch();
+        bytes32 originalHash = keccak256(sys.lastCallback().payload);
+        for (uint256 i; i < 3; ++i) {
+            vm.warp(block.timestamp + 15 minutes);
+            vm.prank(ADMIN_A);
+            coord.retryGovernanceCallback(id);
+            assert(keccak256(sys.lastCallback().payload) == originalHash);
+        }
+        assert(coord.getDispatch(id).retries == 3);
+        assert(sys.callbackCount() == 4);
+        vm.warp(block.timestamp + 15 minutes);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryExhausted.selector);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+    }
+
+    function testRetryStopsAfterAcknowledgment() public {
+        bytes32 id = _retryTestDispatch();
+        bytes32 hash = coord.getDispatch(id).payloadHash;
+        vm.prank(SYSTEM);
+        coord.react(_log(
+            84532, DESTINATION,
+            uint256(keccak256("CallbackExecutionAcknowledged(bytes32,bytes32,uint8,uint8)")),
+            uint256(id), uint256(hash), 0,
+            abi.encode(uint8(1), uint8(2)), 922, 0
+        ));
+        vm.warp(block.timestamp + 15 minutes);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryNotAvailable.selector);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == 1);
+    }
+
 }
