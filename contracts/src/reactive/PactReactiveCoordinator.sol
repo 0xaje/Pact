@@ -581,6 +581,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         if (
             record.chainId == BASE_SEPOLIA && record.contractAddress == registry
         ) {
+            _requireMigrationBoundary(record);
             _handleRegistryEvent(record);
             return;
         }
@@ -590,6 +591,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             record.contractAddress == baseOrigin &&
             record.topic0 == TOPIC_EXISTING_ORG_SYNCED
         ) {
+            _requireMigrationBoundary(record);
             _handleExistingOrgSynced(record);
             return;
         }
@@ -612,6 +614,16 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         }
 
         _handleOriginEvent(record);
+    }
+
+    /// @dev Fail closed for source events until verified migration boundaries
+    /// are locked. Bootstrap and governance must share the same source cutoff.
+    function _requireMigrationBoundary(LogRecord calldata record) internal view {
+        if (!migrationCutoffsLocked) revert MigrationCutoffsNotLocked();
+        uint256 minimum = migrationMinimumBlock[record.chainId];
+        if (record.blockNumber < minimum) {
+            revert HistoricalGovernanceEvent(record.chainId, record.blockNumber, minimum);
+        }
     }
 
     function _handleRegistryEvent(LogRecord calldata record) internal {
@@ -1130,11 +1142,13 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         }
 
         if (record.topic0 == TOPIC_REMOTE_SCOPE_ACTIVATED) {
+            _requireMigrationBoundary(record);
             _processRemoteScopeActivated(record);
             return;
         }
 
         if (record.topic0 == TOPIC_SCOPE_INITIALIZED) {
+            _requireMigrationBoundary(record);
             if (record.chainId != BASE_SEPOLIA) {
                 revert InvalidEventData();
             }
@@ -1160,10 +1174,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         if (record.topic3 != uint256(uint160(record.topic3))) revert InvalidEventData();
         // Migration cutoffs apply to governance actions, not lifecycle and
         // scope bootstrap events. The boundary is inclusive.
-        if (!migrationCutoffsLocked) revert MigrationCutoffsNotLocked();
-        uint256 minimum = migrationMinimumBlock[record.chainId];
-        if (record.blockNumber < minimum)
-            revert HistoricalGovernanceEvent(record.chainId, record.blockNumber, minimum);
+        _requireMigrationBoundary(record);
 
         if (record.topic0 == TOPIC_COMMITMENT_APPROVED) {
             _processApproval(record, orgId);
