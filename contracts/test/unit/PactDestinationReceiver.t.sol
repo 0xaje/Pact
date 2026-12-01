@@ -56,8 +56,9 @@ contract PactDestinationReceiverTest {
     }
 
     function _approve(bytes32 id, bytes32 hash) internal {
+        uint64 epoch = registry.orgEpoch(orgId);
         vm.prank(PROXY);
-        receiver.executeApprove(REACTIVE, id, hash, orgId, ADMIN, registry.orgEpoch(orgId), GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
+        receiver.executeApprove(REACTIVE, id, hash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 
     function testAuthenticatedApprovalUpdatesRealTreasuryAndDuplicateDoesNotDoubleReserve() public {
@@ -74,14 +75,16 @@ contract PactDestinationReceiverTest {
     }
 
     function testRejectDirectCaller() public {
+        uint64 epoch = registry.orgEpoch(orgId);
         vm.expectRevert(bytes4(keccak256("UnauthorizedService(address)")));
-        receiver.executeApprove(REACTIVE, executionId, payloadHash, orgId, ADMIN, registry.orgEpoch(orgId), GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
+        receiver.executeApprove(REACTIVE, executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 
     function testRejectIncorrectReactiveSender() public {
-        vm.expectRevert(bytes4(keccak256("UnauthorizedReactiveSender(address)")));
+        uint64 epoch = registry.orgEpoch(orgId);
         vm.prank(PROXY);
-        receiver.executeApprove(address(0xBAD), executionId, payloadHash, orgId, ADMIN, registry.orgEpoch(orgId), GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
+        vm.expectRevert(bytes4(keccak256("UnauthorizedReactiveSender(address)")));
+        receiver.executeApprove(address(0xBAD), executionId, payloadHash, orgId, ADMIN, epoch, GENERATION, commitmentId, ORIGIN_CHAIN, ORIGIN, proposal, BENEFICIARY, 20_000_000);
     }
 
     function testRejectTamperedPayload() public {
