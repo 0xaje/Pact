@@ -211,6 +211,16 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     // Persistent dispatch & lineage state.
     mapping(bytes32 => DispatchRecord) private _dispatches;
     mapping(bytes32 => bool) public lineageCompleted;
+    uint256 public constant MAX_GOVERNANCE_RETRIES = 3;
+    uint256 public constant GOVERNANCE_RETRY_DELAY = 15 minutes;
+    mapping(bytes32 => uint256) public governanceLastDispatchAt;
+
+    error GovernanceRetryUnauthorized();
+    error GovernanceRetryNotAvailable();
+    error GovernanceRetryTooEarly();
+    error GovernanceRetryExhausted();
+    event GovernanceCallbackRetried(bytes32 indexed executionId, uint256 attempt);
+
 
     event StaleOriginConfigurationIgnored(
         bytes32 indexed orgId,
@@ -1670,6 +1680,39 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         );
     }
 
+    /// @notice Resubmit the identical callback after a delivery/acknowledgment timeout.
+    /// @dev The execution identity and payload remain unchanged, allowing destination
+    /// idempotency to suppress duplicate financial effects if the first call succeeded.
+    function retryGovernanceCallback(bytes32 executionId) external {
+        DispatchRecord storage d = _dispatches[executionId];
+        if (msg.sender != administrator && msg.sender != orgAdmins[d.orgId])
+            revert GovernanceRetryUnauthorized();
+        if (d.status != DispatchStatus.PENDING || lineageCompleted[d.rootExecutionId])
+            revert GovernanceRetryNotAvailable();
+        if (d.retries >= MAX_GOVERNANCE_RETRIES)
+            revert GovernanceRetryExhausted();
+        if (block.timestamp < governanceLastDispatchAt[executionId] + GOVERNANCE_RETRY_DELAY)
+            revert GovernanceRetryTooEarly();
+        if (!orgActive[d.orgId]) revert OrganizationNotActive(d.orgId);
+        if (!hasSufficientOperationalFunding()) {
+            uint256 debt = IReactiveOmniSystem(SYSTEM).debt(address(this));
+            if (debt != 0) revert OutstandingDebtPresent(debt);
+            revert InsufficientOperationalReserve(address(this).balance, minOperationalReserve);
+        }
+
+        d.retries += 1;
+        governanceLastDispatchAt[executionId] = block.timestamp;
+        IReactiveOmniSystem(SYSTEM).requestCallbackV_1_0(
+            IReactiveOmniSystem.CallbackConfig({
+                chainId: BASE_SEPOLIA,
+                recipient: destination,
+                gasLimit: d.gasLimit,
+                payload: d.payload
+            })
+        );
+        emit GovernanceCallbackRetried(executionId, d.retries);
+    }
+
     function _dispatchCallback(
         bytes32 executionId,
         bytes32 payloadHash,
@@ -1708,6 +1751,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             status: DispatchStatus.PENDING
         });
         dispatchCount += 1;
+        governanceLastDispatchAt[executionId] = block.timestamp;
 
         IReactiveOmniSystem(SYSTEM).requestCallbackV_1_0(
             IReactiveOmniSystem.CallbackConfig({
