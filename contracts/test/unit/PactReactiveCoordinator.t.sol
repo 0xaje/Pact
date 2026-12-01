@@ -429,7 +429,7 @@ contract PactReactiveCoordinatorTest {
         IReactiveOmniSystem.CallbackConfig memory cb1 = sys.lastCallback();
         assert(cb1.chainId == 84532 && cb1.recipient == DESTINATION);
         assert(cb1.gasLimit == 600_000);
-        assert(bytes4(cb1.payload) == 0x64b0804a);
+        assert(bytes4(cb1.payload) == bytes4(keccak256("executeApprove(address,bytes32,bytes32,bytes32,address,uint64,uint64,bytes32,uint256,address,bytes32,address,uint256)")));
 
         // Settle from Unichain Sepolia (1301) referencing Ethereum Sepolia commitment.
         vm.prank(SYSTEM);
@@ -458,7 +458,7 @@ contract PactReactiveCoordinatorTest {
             )
         );
         assert(coord.dispatchCount() == 2);
-        assert(bytes4(sys.lastCallback().payload) == 0xc62482e8);
+        assert(bytes4(sys.lastCallback().payload) == bytes4(keccak256("executeSettle(address,bytes32,bytes32,bytes32,address,uint64,uint64,bytes32,uint256,address,uint256,uint256,address)")));
 
         // Cancel from Base Sepolia (84532).
         vm.prank(SYSTEM);
@@ -487,7 +487,7 @@ contract PactReactiveCoordinatorTest {
             )
         );
         assert(coord.dispatchCount() == 3);
-        assert(bytes4(sys.lastCallback().payload) == 0xc66b4c4b);
+        assert(bytes4(sys.lastCallback().payload) == bytes4(keccak256("executeCancel(address,bytes32,bytes32,bytes32,address,uint64,uint64,bytes32,uint256,address,bytes32,uint256,address)")));
     }
 
     function testExistingOrgOnboardingAndDelayedReorderedLifecycle() public {
