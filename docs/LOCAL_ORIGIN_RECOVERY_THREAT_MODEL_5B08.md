@@ -1,6 +1,6 @@
 # 5B.08 — Local-Origin Recovery Feasibility and Threat Model
 
-Status: **RESEARCH ONLY — no live transaction authorized**  
+Status: **EXISTING ORIGIN LOCAL RECOVERY RULED OUT BY SOURCE — no live transaction authorized**  
 Date: 2026-12-01
 
 ## Newly identified contract behavior
@@ -42,3 +42,7 @@ Both paths require the organization to be active, an authorized origin, a valid 
 ## Decision boundary
 
 Do not submit a local-origin transaction unless the origin contract entry point, its authorization, its effect on the pending Lasna dispatch, and the fork tests are all reviewed and the user explicitly approves spending. If the origin has no safe callable recovery entry point, this route is **not feasible without redeployment**. Keep 5B.08 open.
+
+## 2026-12-01 source audit conclusion
+
+Reviewed `contracts/src/origin/PactGovernanceOrigin.sol` on this recovery branch. `approveCommitment()` computes the deterministic commitment ID, checks authorization, and stores `_proposalHashes[scopeKey][proposalRef]`. For a repeated proposal with the same recipient and amount it emits `DuplicateOriginInstructionIgnored` and returns; it does **not** call the treasury or re-emit `OriginCommitmentApproved`. No treasury reference or externally callable treasury-forwarding function was found in this origin implementation. Accordingly, **calling the existing origin approval again cannot restore the missing treasury commitment**. The local-origin path in `PactTreasury` is not accessible by an EOA impersonating `originContract` and is not a viable recovery through this deployed origin as written. Preserve the original evidence and evaluate network-supported replay or a separate, approved deployment; do not send a duplicate approval transaction.
