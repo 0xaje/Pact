@@ -508,17 +508,17 @@ contract PactReactiveCoordinatorTest {
 
         // 1. Out-of-order: OrgScopeInitialized arrives BEFORE ExistingOrgSynced!
         _activateRemoteScope(11155111, address(ethOrigin), orgPre, ADMIN_A, 1);
-        bytes32 key1 = coord.computeScopeInstanceKey(
+        bytes32 key1 = coord.computeRemoteScopeInstanceKey(
             11155111,
             address(ethOrigin),
             orgPre,
             ADMIN_A,
+            1,
             1
         );
-        assert(
-            coord.scopeStatuses(key1) ==
-                PactReactiveCoordinator.ScopeStatus.PENDING_REGISTRY_SYNC
-        );
+        // The registry has not arrived: no remote callback can be requested.
+        assert(coord.remoteAuthorizationDispatchCount() == 0);
+        assert(coord.scopeStatuses(key1) == PactReactiveCoordinator.ScopeStatus.UNSEEN);
 
         // 2. ExistingOrgSynced arrives from baseOrigin -> promotes pending scope to ACTIVATED!
         vm.prank(SYSTEM);
@@ -537,10 +537,12 @@ contract PactReactiveCoordinatorTest {
                 0
             )
         );
-        assert(
-            coord.scopeStatuses(key1) ==
-                PactReactiveCoordinator.ScopeStatus.ACTIVATED
-        );
+        // A delayed lifecycle snapshot does not retroactively dispatch.
+        // Explicit delivery now sees authoritative matching registry state.
+        coord.deliverRemoteAuthorization(key1);
+        assert(coord.remoteAuthorizationDispatchCount() == 1);
+        _ackRemoteScopeAtGeneration(11155111, address(ethOrigin), orgPre, ADMIN_A, 1, 1);
+        assert(coord.scopeStatuses(key1) == PactReactiveCoordinator.ScopeStatus.ACTIVATED);
     }
 
     function testAdminABATransferRejectsPrematureAndStaleAndAllowsReauth()
@@ -549,17 +551,16 @@ contract PactReactiveCoordinatorTest {
         // A initializes epoch 1, and also attempts to pre-initialize future epoch 3 while still at epoch 1.
         _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
         _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 3);
-        bytes32 prematureKey3 = coord.computeScopeInstanceKey(
+        bytes32 prematureKey3 = coord.computeRemoteScopeInstanceKey(
             11155111,
             address(ethOrigin),
             orgA,
             ADMIN_A,
-            3
+            3,
+            1
         );
-        assert(
-            coord.scopeStatuses(prematureKey3) ==
-                PactReactiveCoordinator.ScopeStatus.PENDING_REGISTRY_SYNC
-        );
+        // Future-epoch authorization is recorded but cannot be dispatched.
+        assert(coord.scopeStatuses(prematureKey3) != PactReactiveCoordinator.ScopeStatus.ACTIVATED);
 
         // Actual Base registry transfer A -> B.
         vm.chainId(84532);
@@ -568,10 +569,8 @@ contract PactReactiveCoordinatorTest {
         registry.transferOrgAdmin(orgA, ADMIN_B);
         _relayRecordedSnapshot(orgA, ADMIN_B, 2, true);
 
-        assert(
-            coord.scopeStatuses(prematureKey3) ==
-                PactReactiveCoordinator.ScopeStatus.REJECTED_STALE
-        );
+        // The early epoch-3 acknowledgment was ignored, not activated.
+        assert(coord.scopeStatuses(prematureKey3) != PactReactiveCoordinator.ScopeStatus.ACTIVATED);
 
         // Actual Base registry transfer B -> A.
         vm.recordLogs();
@@ -606,8 +605,12 @@ contract PactReactiveCoordinatorTest {
             )
         );
 
-        // Fresh epoch 3 activation + reauthorization succeeds.
-        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 3);
+        // The earlier epoch-3 acknowledgment did not activate the scope.
+        // Deliver only after authoritative epoch 3 is observed, then acknowledge.
+        assert(coord.scopeStatuses(prematureKey3) != PactReactiveCoordinator.ScopeStatus.ACTIVATED);
+        coord.deliverRemoteAuthorization(prematureKey3);
+        _ackRemoteScopeAtGeneration(11155111, address(ethOrigin), orgA, ADMIN_A, 3, 1);
+        assert(coord.scopeStatuses(prematureKey3) == PactReactiveCoordinator.ScopeStatus.ACTIVATED);
         vm.prank(SYSTEM);
         coord.react(
             _log(
