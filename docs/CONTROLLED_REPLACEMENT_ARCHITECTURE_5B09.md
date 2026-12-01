@@ -105,3 +105,10 @@ Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf3
 - Added `testFreshCoordinatorBootstrapsExistingOrgFromNewEvents` in commit `67445f2`; local test simulates Reactive SYSTEM delivery of actual newly emitted `ExistingOrgSynced` and identical `OriginConfigurationSnapshot` events, checking active/admin/epoch mirror, unchanged origin generation and subscription.
 - **Local lifecycle/origin bootstrap gate: PASS.** This does not establish live subscription/event delivery, new scope authorization/activation, fresh governance approval, or deployed gas sufficiency.
 - **Next gate:** test fresh-coordinator scope authorization and activation from newly emitted authoritative events, including negative ordering cases. No deployment or spending approved.
+
+## 2026-12-01 — Fresh coordinator remote authorization regression checkpoint
+
+- User-executed Foundry full regression: **283 passed, 0 failed, 0 skipped, 21 suites** (reported 20.52 seconds).
+- New `testFreshCoordinatorRemoteScopeAuthorizationActivation` verifies locally simulated new lifecycle and origin events, rejects unsolicited activation, consumes newly emitted registry remote authorization, and acknowledges remote activation for the fresh coordinator.
+- **Local remote authorization and activation gate: PASS.** Simulated SYSTEM log delivery is not evidence of live Reactive event delivery or callback execution. The new test does not itself establish stale-generation rejection, replacement receiver compatibility, or live USDC movement.
+- **Next gate:** fresh-coordinator new-proposal approval -> callback proxy -> fresh receiver -> fresh treasury -> acknowledgment, with explicit rejection of old coordinator/receiver lineage and proof of non-replay. No deployment, funding or other live write authorized.
