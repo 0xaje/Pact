@@ -27,6 +27,7 @@ contract PactDestinationReceiver is IPactDestinationReceiverV2, PactCallbackSecu
     error InvalidPayloadIdentity();
     error InvalidOrganizationAuthority();
     error InvalidSourceOrigin();
+    error StaleOriginGeneration();
     error ConflictingExecution();
 
     constructor(address proxy, address reactiveSender, address treasuryAddress)
@@ -58,6 +59,11 @@ contract PactDestinationReceiver is IPactDestinationReceiverV2, PactCallbackSecu
             revert InvalidSourceOrigin();
     }
 
+    function _generation(bytes32 orgId, uint256 chainId, uint64 generation) internal view {
+        if (generation == 0 || registry.originGeneration(orgId, chainId) != generation)
+            revert StaleOriginGeneration();
+    }
+
     function _duplicate(bytes32 id, bytes32 hash, uint8 action) internal returns (bool) {
         bytes32 existing = executedPayload[id];
         if (existing == bytes32(0)) return false;
@@ -80,6 +86,7 @@ contract PactDestinationReceiver is IPactDestinationReceiverV2, PactCallbackSecu
     ) external onlyAuthenticatedCallback(reactiveSender) {
         _authority(orgId, admin, epoch);
         _origin(orgId, chainId, emitter);
+        _generation(orgId, chainId, generation);
         if (id != keccak256(abi.encode("PACT_EXEC_V2", ACTION_APPROVE, chainId, emitter, orgId, epoch, generation, commitmentId)))
             revert InvalidExecutionIdentity();
         if (hash != keccak256(abi.encode("PACT_PAY_V2", ACTION_APPROVE, orgId, admin, epoch, generation, commitmentId, chainId, emitter, proposal, recipient, amount)))
@@ -96,6 +103,7 @@ contract PactDestinationReceiver is IPactDestinationReceiverV2, PactCallbackSecu
     ) external onlyAuthenticatedCallback(reactiveSender) {
         _authority(orgId, admin, epoch);
         _origin(orgId, sourceChain, source);
+        _generation(orgId, sourceChain, generation);
         if (id != keccak256(abi.encode("PACT_EXEC_V2", ACTION_SETTLE, sourceChain, source, orgId, epoch, generation, commitmentId, sequence)))
             revert InvalidExecutionIdentity();
         if (hash != keccak256(abi.encode("PACT_PAY_V2", ACTION_SETTLE, orgId, admin, epoch, generation, commitmentId, sequence, beneficiary, amount, sourceChain, source)))
@@ -112,6 +120,7 @@ contract PactDestinationReceiver is IPactDestinationReceiverV2, PactCallbackSecu
     ) external onlyAuthenticatedCallback(reactiveSender) {
         _authority(orgId, admin, epoch);
         _origin(orgId, sourceChain, source);
+        _generation(orgId, sourceChain, generation);
         if (id != keccak256(abi.encode("PACT_EXEC_V2", ACTION_CANCEL, sourceChain, source, orgId, epoch, generation, commitmentId)))
             revert InvalidExecutionIdentity();
         if (hash != keccak256(abi.encode("PACT_PAY_V2", ACTION_CANCEL, orgId, admin, epoch, generation, commitmentId, originChain, origin, proposal, sourceChain, source)))
