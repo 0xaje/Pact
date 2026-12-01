@@ -214,11 +214,21 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     uint256 public constant MAX_GOVERNANCE_RETRIES = 3;
     uint256 public constant GOVERNANCE_RETRY_DELAY = 15 minutes;
     mapping(bytes32 => uint256) public governanceLastDispatchAt;
+    struct GovernanceDispatchAuthority {
+        uint256 chainId;
+        address emitter;
+        address scopeAdmin;
+        uint64 epoch;
+        uint64 generation;
+        bool recorded;
+    }
+    mapping(bytes32 => GovernanceDispatchAuthority) public governanceDispatchAuthority;
 
     error GovernanceRetryUnauthorized();
     error GovernanceRetryNotAvailable();
     error GovernanceRetryTooEarly();
     error GovernanceRetryExhausted();
+    error GovernanceRetryStaleAuthority();
     event GovernanceCallbackRetried(bytes32 indexed executionId, uint256 attempt);
 
 
@@ -1474,6 +1484,18 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             a.srcChainId,
             governanceGasLimit
         );
+        // Immutable snapshot of the authority used to produce the original payload.
+        // Do not overwrite it on duplicate source-event delivery.
+        if (!governanceDispatchAuthority[executionId].recorded) {
+            governanceDispatchAuthority[executionId] = GovernanceDispatchAuthority({
+                chainId: a.srcChainId,
+                emitter: a.srcContract,
+                scopeAdmin: a.scopeAdmin,
+                epoch: a.scopeEpoch,
+                generation: a.generation,
+                recorded: true
+            });
+        }
     }
 
     function _processApproval(LogRecord calldata record, bytes32 orgId)
@@ -1694,6 +1716,18 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         if (block.timestamp < governanceLastDispatchAt[executionId] + GOVERNANCE_RETRY_DELAY)
             revert GovernanceRetryTooEarly();
         if (!orgActive[d.orgId]) revert OrganizationNotActive(d.orgId);
+        if (d.actionType != ACTION_RECONSIDER) {
+            GovernanceDispatchAuthority storage authority = governanceDispatchAuthority[executionId];
+            OriginConfig storage origin = orgOrigins[d.orgId][authority.chainId];
+            if (
+                !authority.recorded ||
+                orgAdmins[d.orgId] != authority.scopeAdmin ||
+                orgEpochs[d.orgId] != authority.epoch ||
+                !origin.active ||
+                origin.emitter != authority.emitter ||
+                origin.generation != authority.generation
+            ) revert GovernanceRetryStaleAuthority();
+        }
         if (!hasSufficientOperationalFunding()) {
             uint256 debt = IReactiveOmniSystem(SYSTEM).debt(address(this));
             if (debt != 0) revert OutstandingDebtPresent(debt);
