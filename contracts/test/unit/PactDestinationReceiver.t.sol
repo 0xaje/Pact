@@ -233,4 +233,42 @@ contract PactDestinationReceiverTest {
         assert(receiver.executedPayload(id) == bytes32(0));
     }
 
+    function _reconsiderIdentity(uint256 maxScan) internal view returns (bytes32 id, bytes32 hash) {
+        uint256 sourceTxHash = 12345;
+        uint256 sourceLogIndex = 7;
+        id = keccak256(abi.encode("PACT_EXEC_V1", uint8(4), uint256(84532), address(treasury), sourceTxHash, sourceLogIndex, bytes32(0), uint256(0)));
+        hash = keccak256(abi.encode("PACT_PAY_V1", uint8(4), orgId, maxScan, sourceTxHash, sourceLogIndex, bytes32(0), uint256(0)));
+    }
+
+    function _reconsider(bytes32 id, bytes32 hash, uint256 maxScan) internal {
+        vm.prank(PROXY);
+        receiver.executeReconsider(REACTIVE, id, hash, orgId, maxScan, 12345, 7, bytes32(0), 0);
+    }
+
+    function testReconsiderNoWorkAcknowledgesAndDuplicateIsIdempotent() public {
+        (bytes32 id, bytes32 hash) = _reconsiderIdentity(25);
+        _reconsider(id, hash, 25);
+        assert(receiver.executedPayload(id) == hash);
+        assert(receiver.executedAction(id) == 4);
+        assert(treasury.globalReserved() == 0);
+        _reconsider(id, hash, 25);
+        assert(treasury.globalReserved() == 0);
+    }
+
+    function testReconsiderRejectsTamperedPayloadWithoutAcknowledgment() public {
+        (bytes32 id,) = _reconsiderIdentity(25);
+        vm.expectRevert(PactDestinationReceiver.InvalidPayloadIdentity.selector);
+        vm.prank(PROXY);
+        receiver.executeReconsider(REACTIVE, id, keccak256("tampered"), orgId, 25, 12345, 7, bytes32(0), 0);
+        assert(receiver.executedPayload(id) == bytes32(0));
+    }
+
+    function testReconsiderRejectsInvalidScanWithoutAcknowledgment() public {
+        (bytes32 id, bytes32 hash) = _reconsiderIdentity(0);
+        vm.expectRevert();
+        vm.prank(PROXY);
+        receiver.executeReconsider(REACTIVE, id, hash, orgId, 0, 12345, 7, bytes32(0), 0);
+        assert(receiver.executedPayload(id) == bytes32(0));
+    }
+
 }
