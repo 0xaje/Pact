@@ -1310,4 +1310,40 @@ contract PactReactiveCoordinatorTest {
         assert(coord.getDispatch(id).retries == 0);
     }
 
+    function testRetryRejectsDeactivatedOrganization() public {
+        bytes32 id = _retryTestDispatch();
+        uint256 callbacksBefore = sys.callbackCount();
+        _syncLifecycle(orgA, ADMIN_A, 2, false);
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(abi.encodeWithSelector(PactReactiveCoordinator.OrganizationNotActive.selector, orgA));
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == callbacksBefore);
+        assert(coord.getDispatch(id).retries == 0);
+    }
+
+    function testRetryRejectsOutstandingDebtWithoutConsumingAttempt() public {
+        bytes32 id = _retryTestDispatch();
+        uint256 callbacksBefore = sys.callbackCount();
+        sys.setDebt(address(coord), 1);
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(abi.encodeWithSelector(PactReactiveCoordinator.OutstandingDebtPresent.selector, uint256(1)));
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == callbacksBefore);
+        assert(coord.getDispatch(id).retries == 0);
+    }
+
+    function testRetryRejectsChangedAdministratorEvenAtSameEpoch() public {
+        bytes32 id = _retryTestDispatch();
+        uint256 callbacksBefore = sys.callbackCount();
+        _syncLifecycle(orgA, ADMIN_B, 2, true);
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryStaleAuthority.selector);
+        vm.prank(ADMIN_B);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == callbacksBefore);
+        assert(coord.getDispatch(id).retries == 0);
+    }
+
 }
