@@ -367,8 +367,8 @@ contract PactReactiveCoordinatorTest {
 
         // Execute real PactGovernanceOrigin on Ethereum Sepolia (11155111) for orgA.
         vm.chainId(11155111);
-        vm.prank(ADMIN_A);
-        ethOrigin.initializeOrgScope(orgA, 1);
+        ethOrigin.configureRemoteCallback(address(this), address(coord));
+        ethOrigin.activateAuthorizedScope(address(coord), orgA, ADMIN_A, 1, 1);
         vm.prank(ADMIN_A);
         ethOrigin.setScopeRole(orgA, 1, EXEC_A, 1, true);
         bytes32 prop = keccak256("m203-p1");
