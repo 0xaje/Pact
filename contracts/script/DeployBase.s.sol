@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
-import {Script} from "forge-std/Script.sol";
+interface Vm {
+    function envAddress(string calldata name) external returns (address);
+    function startBroadcast(address signer) external;
+    function stopBroadcast() external;
+}
+
+abstract contract PactDeployScript {
+    Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+}
 import {PactOrganizationRegistry} from "../src/core/PactOrganizationRegistry.sol";
 import {PactTreasury} from "../src/core/PactTreasury.sol";
 import {PactGovernanceOrigin} from "../src/origin/PactGovernanceOrigin.sol";
@@ -10,7 +18,7 @@ import {PactDestinationReceiver} from "../src/destination/PactDestinationReceive
 /// @notice Base Sepolia deployment stage. Simulation is the default when --broadcast is omitted.
 /// @dev The Reactive coordinator must be deployed on Lasna between the core and receiver stages.
 ///      No cross-network state is assumed to exist before it is verified.
-contract DeployBaseCore is Script {
+contract DeployBaseCore is PactDeployScript {
     address constant BASE_USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
 
     function run() external {
@@ -22,14 +30,10 @@ contract DeployBaseCore is Script {
         PactTreasury treasury = new PactTreasury(BASE_USDC, address(registry), admin);
         PactGovernanceOrigin origin = new PactGovernanceOrigin(address(registry));
         vm.stopBroadcast();
-        console2.log("Registry:", address(registry));
-        console2.log("Treasury:", address(treasury));
-        console2.log("Base origin:", address(origin));
-        console2.log("Record these addresses from actual receipts before Lasna deployment");
     }
 }
 
-contract DeployBaseReceiver is Script {
+contract DeployBaseReceiver is PactDeployScript {
     address constant BASE_CALLBACK_PROXY = 0x476F44b11F5C942c58f4c8E3d0300E5710743585;
 
     function run() external {
@@ -44,7 +48,5 @@ contract DeployBaseReceiver is Script {
             new PactDestinationReceiver(BASE_CALLBACK_PROXY, coordinatorAddress, treasuryAddress);
         PactTreasury(treasuryAddress).setReactiveGateway(address(receiver));
         vm.stopBroadcast();
-        console2.log("Receiver:", address(receiver));
-        console2.log("Verify receiver gateway and coordinator destination before proceeding");
     }
 }
