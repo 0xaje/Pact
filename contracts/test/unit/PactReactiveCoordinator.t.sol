@@ -1280,4 +1280,34 @@ contract PactReactiveCoordinatorTest {
         assert(sys.callbackCount() >= 1);
     }
 
+    function testRetryRejectsStaleOrganizationEpoch() public {
+        bytes32 id = _retryTestDispatch();
+        uint256 initialCallbacks = sys.callbackCount();
+        _syncLifecycle(orgA, ADMIN_A, 2, true);
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryStaleAuthority.selector);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == initialCallbacks);
+        assert(coord.getDispatch(id).retries == 0);
+    }
+
+    function testRetryRejectsStaleOriginGeneration() public {
+        bytes32 id = _retryTestDispatch();
+        uint256 initialCallbacks = sys.callbackCount();
+        vm.prank(SYSTEM);
+        coord.react(_log(
+            84532, address(registry),
+            uint256(keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)")),
+            uint256(orgA), 11155111, uint256(uint160(address(ethOrigin))),
+            abi.encode(true, uint64(2)), 923, 0
+        ));
+        vm.warp(coord.governanceLastDispatchAt(id) + coord.GOVERNANCE_RETRY_DELAY() + 1);
+        vm.expectRevert(PactReactiveCoordinator.GovernanceRetryStaleAuthority.selector);
+        vm.prank(ADMIN_A);
+        coord.retryGovernanceCallback(id);
+        assert(sys.callbackCount() == initialCallbacks);
+        assert(coord.getDispatch(id).retries == 0);
+    }
+
 }
