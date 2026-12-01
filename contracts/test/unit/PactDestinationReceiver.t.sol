@@ -150,8 +150,18 @@ contract PactDestinationReceiverTest {
         _fundAndApprove();
         (bytes32 id, bytes32 hash, uint64 epoch) = _settlementIdentity(1, 8_000_000);
         usdc.setForceFailTransfer(true);
-        vm.expectRevert();
-        _settle(id, hash, epoch, 1, 8_000_000);
+        vm.prank(PROXY);
+        (bool succeeded, bytes memory revertData) = address(receiver).call(
+            abi.encodeCall(
+                PactDestinationReceiver.executeSettle,
+                (REACTIVE, id, hash, orgId, ADMIN, epoch, GENERATION, commitmentId, 1, BENEFICIARY, 8_000_000, ORIGIN_CHAIN, ORIGIN)
+            )
+        );
+        assert(!succeeded);
+        assert(revertData.length >= 4);
+        bytes4 actualSelector;
+        assembly { actualSelector := mload(add(revertData, 32)) }
+        assert(actualSelector == bytes4(keccak256("ERC20TransferFailed()")));
         assert(receiver.executedPayload(id) == bytes32(0));
         assert(treasury.globalReserved() == 20_000_000);
         assert(usdc.balanceOf(BENEFICIARY) == 0);
