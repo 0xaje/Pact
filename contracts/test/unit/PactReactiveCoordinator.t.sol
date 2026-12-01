@@ -1616,7 +1616,7 @@ contract PactReactiveCoordinatorTest {
         assert(approved == amount);
         assert(outstanding == 0);
         assert(status == 1 && !funded);
-        assert(PactDestinationReceiver(DESTINATION).executedPayload(id) == dispatch.payloadHash);
+        assert(PactDestinationReceiver(payable(DESTINATION)).executedPayload(id) == dispatch.payloadHash);
         assert(coord.lineageCompleted(id));
         assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.ACKNOWLEDGED);
     }
