@@ -1587,9 +1587,17 @@ contract PactReactiveCoordinatorTest {
         assert(cb.gasLimit == 1_200_000);
 
         vm.chainId(84532);
+        // Reactive callback proxy replaces the reserved first address argument
+        // with the authenticated coordinator sender before invoking the receiver.
+        // Direct local calls must reproduce that substitution explicitly.
+        bytes memory deliveredPayload = cb.payload;
+        assert(deliveredPayload.length >= 36);
+        assembly {
+            mstore(add(deliveredPayload, 36), and(coord, 0xffffffffffffffffffffffffffffffffffffffff))
+        }
         vm.recordLogs();
         vm.prank(proxy);
-        (bool ok,) = DESTINATION.call(cb.payload);
+        (bool ok,) = DESTINATION.call(deliveredPayload);
         assert(ok);
         VmCoord.Log[] memory logs = vm.getRecordedLogs();
         bool ackFound;
