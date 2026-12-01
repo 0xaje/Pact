@@ -727,6 +727,50 @@ contract PactReactiveCoordinatorTest {
         assert(coord.remoteAuthorizationDispatchCount() == 1);
     }
 
+    function testCallbackAckRejectsUntrustedChainAndEmitter() public {
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        bytes32 proposalRef = keccak256("ack-source-proposal");
+        vm.prank(SYSTEM);
+        coord.react(_log(
+            11155111, address(ethOrigin),
+            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
+            uint256(orgA), uint256(proposalRef), uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, uint256(100), EXEC_A),
+            81, 0
+        ));
+        bytes32 commitmentId = keccak256(abi.encode(
+            uint256(11155111), address(ethOrigin), orgA, proposalRef
+        ));
+        bytes32 executionId = keccak256(abi.encode(
+            "PACT_EXEC_V2", uint8(1), uint256(11155111),
+            address(ethOrigin), orgA, uint64(1), uint64(1), commitmentId
+        ));
+        bytes32 payloadHash = coord.getDispatch(executionId).payloadHash;
+        uint256 ackTopic = uint256(keccak256(
+            "CallbackExecutionAcknowledged(bytes32,bytes32,uint8,uint8)"
+        ));
+
+        vm.prank(SYSTEM);
+        vm.expectRevert();
+        coord.react(_log(
+            11155111, DESTINATION, ackTopic, uint256(executionId),
+            uint256(payloadHash), 0, abi.encode(uint8(1), uint8(2)), 82, 0
+        ));
+        assert(!coord.lineageCompleted(executionId));
+
+        vm.prank(SYSTEM);
+        vm.expectRevert();
+        coord.react(_log(
+            84532, address(0xBAD), ackTopic, uint256(executionId),
+            uint256(payloadHash), 0, abi.encode(uint8(1), uint8(2)), 83, 0
+        ));
+        assert(!coord.lineageCompleted(executionId));
+        assert(coord.getDispatch(executionId).status == PactReactiveCoordinator.DispatchStatus.PENDING);
+
+        _deliverCallbackAck(executionId, payloadHash, 1, 2);
+        assert(coord.lineageCompleted(executionId));
+    }
+
     function testCallbackAckUnknownAndConflictingCannotCompleteLineage() public {
         _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
         bytes32 proposalRef = keccak256("ack-identity-proposal");
