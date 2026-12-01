@@ -1,0 +1,71 @@
+# Pact — Controlled Replacement Architecture (5B.09 proposal)
+
+Status: **DESIGN ONLY — not approved for deployment**  
+Date: 2026-12-01  
+Predecessor: 5B.08 original callback failure, still unresolved.
+
+## Scope and non-goals
+
+Build a **new, separately identified** end-to-end validation deployment, without changing the existing Lasna coordinator, Base receiver, Base treasury, or the original pending execution. This is **not** a migration of existing treasury state, not a recovery of the old dispatch, and not permission to replay the original governance approval.
+
+Original execution `0x5f714f314a9254b0795b7e3f232dff8919b885edfaf32c8e206fa12cf365beca` remains PENDING at 600000 stored gas. Original Base receiver authenticates old coordinator, and old treasury has a one-time gateway.
+
+## Proposed topology
+
+- **Lasna:** fresh `PactReactiveCoordinator` built from recovery branch, with 1200000 default governance callback gas and bounded retry gas override. A new coordinator has empty mirror state and must receive verified lifecycle/origin/scope synchronization.
+- **Base Sepolia:** fresh `PactTreasury` and `PactDestinationReceiver` with the receiver constructed using the new coordinator address as immutable `authorizedReactive`. The new treasury must be configured exactly once with the new receiver as `reactiveGateway`.
+- **Registry and governance origin:** reuse existing deployed registry/origin **only after** confirming compatibility of their current role, epoch, generation, event subscriptions, and replay protections. A new registry/origin is an alternative if reuse cannot safely establish a distinct approved test proposal; document cost and trust differences before choosing.
+- **CallbackProxy:** use the supported deployed Reactive CallbackProxy, after verifying its chain-specific address and callback ABI from authoritative network documentation and existing on-chain receipts.
+- **USDC:** use actual Base Sepolia USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e`; no simulated token activity can count as live acceptance.
+
+## Initialization order — each step gated by independent evidence
+
+1. Verify deployed chain IDs, contract code, owner/admin, registry, origin, proxy and token addresses; inspect balances and debt read-only.
+2. Deploy new Base treasury with explicit admin and registry dependencies, then verify bytecode and initial empty accounting.
+3. Determine fresh coordinator address and deploy it with correct immutable registry, treasury, origin and admin values; verify code and subscriptions. **Never assume CREATE nonce/address across chains.**
+4. Deploy new Base receiver with the exact new coordinator address, supported CallbackProxy and new treasury address.
+5. Configure new treasury's one-time gateway and new coordinator's one-time destination, after independently reading their current state.
+6. Sync active organization, admin, epoch, origins and generation through supported authoritative events; verify mirror state and scope activation. Historical events may not be replayable; test fresh authorized events or explicit existing-org sync and avoid relying on old history.
+7. Use a **new, distinct governance proposal reference** and validate its commitment ID and derived execution ID before sending it.
+8. Ensure sufficient callback operational balance, reserve and zero debt. Estimate cost before requesting any funding authorization.
+9. Submit one real approved governance event; verify new Lasna dispatch, CallbackProxy delivery, receiver acknowledgment, new treasury commitment state and completed Lasna lineage.
+10. Run one safe duplicate/replay check without a second financial effect. Do not intentionally trigger fee-bearing duplicates without user approval.
+
+## Invariants
+
+- New receiver only accepts CallbackProxy as `msg.sender` and the new coordinator as `reactiveSender`.
+- New treasury only accepts its configured gateway or legitimate local origin with role and origin identity checks; never use `vm.prank` or state overrides as live evidence.
+- Organization must be active and admin/epoch/origin generation current at execution.
+- Execution ID and payload hash must be stable across retries; conflicting payloads rejected.
+- Repeated identical approval must not increase reserved balance or change recipient, amount or commitment ID.
+- Cancellation tombstone must block late funding.
+- New proposal reference must differ from original `0xfec10eb1d6a60d732d8282349abf3c6b687f87116150a0716abeaaafc9909a40`.
+- The old pending execution must never be presented as acknowledged by success in the new deployment.
+- Successful CallbackProxy **outer** receipt alone does not prove success; require receiver ack event, treasury state and coordinator lineage closure.
+
+## Test plan — before live authorization
+
+**Unit and integration tests**: deploy all fresh contracts in deterministic local environments; verify constructor dependencies, one-time gateway/destination, wrong sender, wrong proxy, stale epoch/generation, wrong origin, duplicate/conflicting approvals, cancellation races, retry gas bounds, retry cooldown and exhaustion.
+
+**Historical Base fork**: reproduce original OOG at 600000 and successful receiver + treasury state at 1200000 for an otherwise equivalent authenticated payload. Demonstrate receiver's idempotency and no double reservation. Record fork block, RPC, commands, logs, gas and state.
+
+**Lasna fork / network simulation**: verify actual network-compatible subscription, callback request and acknowledgment flow as far as available. Local mock SYSTEM tests are useful for logic but **do not prove live Reactive integration**. If a Lasna fork cannot reproduce SYSTEM behavior, document the gap; do not mark the live gate passed.
+
+**Deployment rehearsal**: scripted dry-run with no broadcast, chain assertions, address/role/epoch checks, explicit funding caps, revert-on-mismatch, and evidence artifacts. No `--broadcast` until explicit user approval.
+
+## Open engineering questions
+
+1. Can the existing registry and origin be safely reused by the new coordinator while producing a distinct, current-scope event? Confirm role and epoch synchronization on chain.
+2. Is the deployed Base CallbackProxy address and ABI compatible with the fresh receiver? Confirm from source and authoritative network documentation.
+3. Is 1200000 gas adequate under current Base state, not merely at the historical fork block?
+4. What are the minimum testnet balances, expected fee exposure and operational reserve? Estimate without spending.
+5. What is the safe documented lifecycle of the old coordinator and its remaining REACT balance? Do not attempt withdrawals or abandonment without review.
+
+## Acceptance gate
+
+- Full suite green, targeted negative cases green, fork evidence captured.
+- Architecture reviewed for sender identity, gateway, replay and solvency invariants.
+- Read-only preflight shows correct chain and all required authority.
+- Cost and deployment list disclosed, with explicit approval for each live spend.
+- New real governance event produces new Lasna dispatch, actual CallbackProxy execution, Base receiver ack, treasury commitment and Lasna completed lineage.
+- Old 5B.08 remains OPEN and its pending execution is documented independently. New success must be labeled 5B.09 (or another separately approved milestone), never retroactively closing 5B.08.
