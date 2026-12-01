@@ -17,6 +17,9 @@ import {
 import {
     PactReactiveCoordinator
 } from "../../src/reactive/PactReactiveCoordinator.sol";
+import {PactDestinationReceiver} from "../../src/destination/PactDestinationReceiver.sol";
+import {PactTreasury} from "../../src/core/PactTreasury.sol";
+import {TestUSDCFixture} from "../fixtures/TestUSDCFixture.sol";
 
 interface VmCoord {
     struct Log {
@@ -1541,6 +1544,81 @@ contract PactReactiveCoordinatorTest {
         assert(replacement.governanceGasLimit() == 1_500_000);
         assert(coord.governanceGasLimit() == originalGas);
         assert(replacement.dispatchCount() == 0);
+    }
+
+    /// @notice Local end-to-end callback delivery using actual coordinator payload,
+    /// destination receiver, treasury and receiver-emitted acknowledgment.
+    /// SYSTEM and callback proxy delivery are simulated; not live-chain evidence.
+    function testLocalDispatchReceiverTreasuryAckRoundTrip() public {
+        address proxy = address(0xCA11);
+        address usdcAddress = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
+        vm.chainId(84532);
+        TestUSDCFixture fixture = new TestUSDCFixture();
+        vm.etch(usdcAddress, address(fixture).code);
+        PactTreasury freshTreasury = new PactTreasury(usdcAddress, address(registry), COORD_ADMIN);
+        PactDestinationReceiver receiverImpl =
+            new PactDestinationReceiver(proxy, address(coord), address(freshTreasury));
+        vm.etch(DESTINATION, address(receiverImpl).code);
+        vm.prank(COORD_ADMIN);
+        freshTreasury.setReactiveGateway(DESTINATION);
+        vm.prank(ADMIN_A);
+        registry.configureOrigin(orgA, 11155111, address(ethOrigin), true);
+
+        _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
+        bytes32 prop = keccak256("local-complete-round-trip");
+        uint256 amount = 20_000_000;
+        vm.prank(SYSTEM);
+        coord.react(_log(
+            11155111, address(ethOrigin),
+            uint256(keccak256("OriginCommitmentApproved(bytes32,bytes32,address,uint64,uint64,address,uint256,address)")),
+            uint256(orgA), uint256(prop), uint256(uint160(ADMIN_A)),
+            abi.encode(uint64(1), uint64(1), RECIPIENT, amount, EXEC_A), 601, 0
+        ));
+
+        bytes32 cid = freshTreasury.computeCommitmentId(11155111, address(ethOrigin), orgA, prop);
+        bytes32 id = keccak256(abi.encode(
+            "PACT_EXEC_V2", uint8(1), uint256(11155111),
+            address(ethOrigin), orgA, uint64(1), uint64(1), cid
+        ));
+        PactReactiveCoordinator.DispatchRecord memory dispatch = coord.getDispatch(id);
+        assert(dispatch.status == PactReactiveCoordinator.DispatchStatus.PENDING);
+        IReactiveOmniSystem.CallbackConfig memory cb = sys.lastCallback();
+        assert(cb.recipient == DESTINATION);
+        assert(cb.gasLimit == 1_200_000);
+
+        vm.chainId(84532);
+        vm.recordLogs();
+        vm.prank(proxy);
+        (bool ok,) = DESTINATION.call(cb.payload);
+        assert(ok);
+        VmCoord.Log[] memory logs = vm.getRecordedLogs();
+        bool ackFound;
+        bytes32 ackSignature = keccak256("CallbackExecutionAcknowledged(bytes32,bytes32,uint8,uint8)");
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].emitter != DESTINATION ||
+                logs[i].topics.length < 3 ||
+                logs[i].topics[0] != ackSignature) continue;
+            assert(logs[i].topics[1] == id);
+            assert(logs[i].topics[2] == dispatch.payloadHash);
+            (uint8 actionType, uint8 resultCode) = abi.decode(logs[i].data, (uint8, uint8));
+            vm.prank(SYSTEM);
+            coord.react(_log(
+                84532, DESTINATION, uint256(ackSignature),
+                uint256(id), uint256(dispatch.payloadHash), 0,
+                abi.encode(actionType, resultCode), 602, i
+            ));
+            ackFound = true;
+        }
+        assert(ackFound);
+        (address recipient, uint256 approved,, uint256 outstanding,,
+            uint8 status, bool funded) = freshTreasury.getCommitment(orgA, cid);
+        assert(recipient == RECIPIENT);
+        assert(approved == amount);
+        assert(outstanding == 0);
+        assert(status == 1 && !funded);
+        assert(PactDestinationReceiver(DESTINATION).executedPayload(id) == dispatch.payloadHash);
+        assert(coord.lineageCompleted(id));
+        assert(coord.getDispatch(id).status == PactReactiveCoordinator.DispatchStatus.ACKNOWLEDGED);
     }
 
 }
