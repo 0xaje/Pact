@@ -623,7 +623,9 @@ contract PactReactiveCoordinatorTest {
         _activateRemoteScope(11155111, address(ethOrigin), orgA, ADMIN_A, 1);
 
         // Revoke ethOrigin for orgA -> approval from ethOrigin reverts UnauthorizedOrigin.
-        _syncOriginConfigured(orgA, 11155111, address(ethOrigin), false);
+        // Revocation is a new authoritative configuration generation (2).
+        vm.prank(SYSTEM);
+        coord.react(_log(84532, address(registry), uint256(keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)")), uint256(orgA), 11155111, uint256(uint160(address(ethOrigin))), abi.encode(false, uint64(2)), 29, 0));
         bytes32 prop = keccak256("rev-prop");
         vm.prank(SYSTEM);
         vm.expectRevert(
@@ -654,7 +656,9 @@ contract PactReactiveCoordinatorTest {
 
         // Replace with new origin address(0xE222) and activate scope -> succeeds.
         address ethOrigin2 = address(0xE222);
-        _syncOriginConfigured(orgA, 11155111, ethOrigin2, true);
+        // Replacement advances the origin authority generation to 3.
+        vm.prank(SYSTEM);
+        coord.react(_log(84532, address(registry), uint256(keccak256("OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)")), uint256(orgA), 11155111, uint256(uint160(ethOrigin2)), abi.encode(true, uint64(3)), 30, 0));
         _activateRemoteScope(11155111, ethOrigin2, orgA, ADMIN_A, 1);
 
         IReactiveOmniReceiver.LogRecord memory rec = _log(
