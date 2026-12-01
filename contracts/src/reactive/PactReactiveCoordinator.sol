@@ -215,6 +215,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     bool public migrationCutoffsLocked;
     mapping(uint256 => uint256) public migrationMinimumBlock;
     error MigrationCutoffsAlreadyLocked();
+    error MigrationCutoffsNotLocked();
     error InvalidMigrationCutoff();
     error HistoricalGovernanceEvent(uint256 chainId, uint256 blockNumber, uint256 minimumBlock);
     event MigrationCutoffsLocked(uint256 baseMinimum, uint256 ethereumMinimum, uint256 unichainMinimum);
@@ -1159,11 +1160,10 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         if (record.topic3 != uint256(uint160(record.topic3))) revert InvalidEventData();
         // Migration cutoffs apply to governance actions, not lifecycle and
         // scope bootstrap events. The boundary is inclusive.
-        if (migrationCutoffsLocked) {
-            uint256 minimum = migrationMinimumBlock[record.chainId];
-            if (record.blockNumber < minimum)
-                revert HistoricalGovernanceEvent(record.chainId, record.blockNumber, minimum);
-        }
+        if (!migrationCutoffsLocked) revert MigrationCutoffsNotLocked();
+        uint256 minimum = migrationMinimumBlock[record.chainId];
+        if (record.blockNumber < minimum)
+            revert HistoricalGovernanceEvent(record.chainId, record.blockNumber, minimum);
 
         if (record.topic0 == TOPIC_COMMITMENT_APPROVED) {
             _processApproval(record, orgId);
