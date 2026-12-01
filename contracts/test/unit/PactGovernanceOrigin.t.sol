@@ -35,6 +35,8 @@ contract PactGovernanceOriginTest {
     address private constant RECIPIENT_2 = address(0x2222);
 
     PactGovernanceOrigin private remoteOrigin;
+    address private constant CALLBACK_PROXY = address(0xCA11);
+    address private constant REACTIVE_SENDER = address(0xBEEF);
     PactOrganizationRegistry private registry;
     PactGovernanceOrigin private baseOrigin;
 
@@ -46,6 +48,7 @@ contract PactGovernanceOriginTest {
         bytes32 indexed proposalRef,
         address indexed scopeAdmin,
         uint64 scopeEpoch,
+        uint64 generation,
         address recipient,
         uint256 amount,
         address executor
@@ -63,6 +66,7 @@ contract PactGovernanceOriginTest {
         bytes32 indexed commitmentId,
         address indexed scopeAdmin,
         uint64 scopeEpoch,
+        uint64 generation,
         uint256 milestoneSequence,
         address beneficiary,
         uint256 amount,
@@ -74,6 +78,7 @@ contract PactGovernanceOriginTest {
         bytes32 indexed commitmentId,
         address indexed scopeAdmin,
         uint64 scopeEpoch,
+        uint64 generation,
         uint256 originChainId,
         address originContract,
         bytes32 proposalRef,
@@ -86,24 +91,30 @@ contract PactGovernanceOriginTest {
     );
 
     function setUp() public {
+        vm.chainId(11155111);
         remoteOrigin = new PactGovernanceOrigin(address(0));
+        remoteOrigin.configureRemoteCallback(address(this), REACTIVE_SENDER);
+        vm.chainId(84532);
         registry = new PactOrganizationRegistry();
         baseOrigin = new PactGovernanceOrigin(address(registry));
 
         orgA = registry.createOrganization("Org A", ADMIN_A);
         orgB = registry.createOrganization("Org B", ADMIN_B);
 
-        vm.prank(ADMIN_A);
-        remoteOrigin.initializeOrgScope(orgA, 1);
+        _activate(orgA, ADMIN_A, 1, 1);
         vm.prank(ADMIN_A);
         remoteOrigin.setScopeRole(orgA, 1, EXEC_A, 1, true);
         vm.prank(ADMIN_A);
         remoteOrigin.setScopeRole(orgA, 1, VERIFIER_A, 2, true);
 
-        vm.prank(ADMIN_B);
-        remoteOrigin.initializeOrgScope(orgB, 1);
+        _activate(orgB, ADMIN_B, 1, 1);
         vm.prank(ADMIN_B);
         remoteOrigin.setScopeRole(orgB, 1, EXEC_B, 1, true);
+    }
+
+    function _activate(bytes32 orgId, address admin, uint64 epoch, uint64 generation) internal {
+        vm.chainId(11155111);
+        remoteOrigin.activateAuthorizedScope(REACTIVE_SENDER, orgId, admin, epoch, generation);
     }
 
     function testIndependentOrganizationIsolation() public {
@@ -132,6 +143,7 @@ contract PactGovernanceOriginTest {
     function testUnauthorizedCallerCannotControlAdminScope() public {
         // Attacker initializing (orgA, ATTACKER, 1) cannot grant roles or act under (orgA, ADMIN_A, 1).
         vm.prank(ATTACKER);
+        vm.expectRevert(PactGovernanceOrigin.RemoteScopeRequiresCallback.selector);
         remoteOrigin.initializeOrgScope(orgA, 1);
 
         vm.prank(ATTACKER);
@@ -167,8 +179,7 @@ contract PactGovernanceOriginTest {
     }
 
     function testHistoricalPermissionsNotInheritedByNewEpoch() public {
-        vm.prank(ADMIN_A);
-        remoteOrigin.initializeOrgScope(orgA, 2);
+        _activate(orgA, ADMIN_A, 2, 2);
 
         // EXEC_A and VERIFIER_A from epoch 1 have zero roles in epoch 2.
         vm.prank(EXEC_A);
@@ -324,6 +335,7 @@ contract PactGovernanceOriginTest {
             p1,
             ADMIN_A,
             1,
+            1,
             RECIPIENT_1,
             12_345_678,
             EXEC_A
@@ -473,8 +485,7 @@ contract PactGovernanceOriginTest {
         assert(registry.orgEpoch(orgA) == 3);
 
         // 3. Establish fresh permissions under epoch 3.
-        vm.prank(ADMIN_A);
-        remoteOrigin.initializeOrgScope(orgA, 3);
+        _activate(orgA, ADMIN_A, 3, 3);
         vm.prank(ADMIN_A);
         remoteOrigin.setScopeRole(orgA, 3, EXEC_A, 1, true);
         vm.prank(ADMIN_A);
@@ -486,6 +497,7 @@ contract PactGovernanceOriginTest {
             orgA,
             prop,
             ADMIN_A,
+            3,
             3,
             RECIPIENT_1,
             5_000_000,
@@ -509,6 +521,7 @@ contract PactGovernanceOriginTest {
             expectedCid,
             ADMIN_A,
             3,
+            3,
             1,
             RECIPIENT_1,
             2_000_000,
@@ -518,6 +531,7 @@ contract PactGovernanceOriginTest {
         (mCid1, mid1) = remoteOrigin.authorizeMilestone(
             orgA,
             ADMIN_A,
+            3,
             3,
             11155111,
             address(remoteOrigin),
