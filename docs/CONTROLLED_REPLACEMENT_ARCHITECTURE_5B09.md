@@ -171,3 +171,11 @@ User-executed `bash scripts/preflight-5b09-readonly.sh` with `ETHEREUM_RPC=https
 | Reactive Lasna | 5318007 | 9721813 |
 
 Original Base and Lasna bytecode and immutable/one-time cross-contract links passed. Base origin `syncExistingOrg` `eth_call` returned `0x` (read-only, no emitted on-chain event). Original Lasna governance gas remains 600000, `lineageCompleted` false, `outstandingDebt` zero; original treasury commitment returned empty/default fields. This verifies existing state only, **not** a replacement coordinator or successful callback. Outstanding: finalized source-chain boundaries, Reactive subscription start/backfill ordering, stale bootstrap protection, and authorized deployment/real callback evidence. No signing or spending authorized.
+
+## 2026-12-01 — Bootstrap ordering threat: first-seen same-epoch snapshot
+
+Code inspection found that `_applyLifecycleSnapshot` accepts the first nonzero epoch for a fresh coordinator. If an older valid lifecycle snapshot arrives first, a later contradictory snapshot at the **same epoch** is ignored as a conflict. The later snapshot does not repair the first-seen administrator/active state. The origin configuration handler similarly treats conflicting same-generation snapshots as ignored. These are **ordering/initialization risks**, not proof of malicious forgery or of Reactive backfill behavior.
+
+Characterization test `testFreshCoordinatorSameEpochBootstrapFirstSeenConflictIsNotReconciled` added in commit `5e69ee7` to show the first-seen risk; it has **not yet been executed**. A passing characterization test is evidence of the hazard, not a security fix.
+
+**Gate remains blocked:** determine actual subscription replay/start ordering and whether fresh authoritative lifecycle snapshots can be distinguished from historical snapshots. Do not approve live replacement on the basis of the governance cutoff alone. Consider verified source-block boundaries applied to lifecycle/bootstrap events and a coordinated, auditable snapshot activation protocol; preserve out-of-order reconciliation for genuinely new higher epochs. No deployment or spending authorized.
