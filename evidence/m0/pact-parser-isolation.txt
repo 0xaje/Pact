@@ -1,0 +1,40 @@
+=== RECEIPT PARSER ERROR ISOLATION ===
+Sun Nov 29 01:47:20 UTC 2026
+
+=== V1 deployment ===
+Null receipt fields: ['effectiveGasPrice', 'err', 'to']
+Effective gas price position: 230
+Foundry reported column: 1085
+Gas price field context:
+0c","cumulativeGasUsed":"0x0","effectiveGasPrice":null,"err":null,"from":"0x3c771501bd95e96e8d68d2c2
+Raw response column context:
+Hash":"0x52fee836d13a229ae5f3567eb4f94ed6e9f80fa2db20609280566142d0ff3dbc","transactionIndex":"0x1","type":"0x2"}}
+
+=== V2 deployment ===
+Null receipt fields: ['effectiveGasPrice', 'err', 'to']
+Effective gas price position: 230
+Foundry reported column: 1085
+Gas price field context:
+15","cumulativeGasUsed":"0x0","effectiveGasPrice":null,"err":null,"from":"0x3c771501bd95e96e8d68d2c2
+Raw response column context:
+Hash":"0x1053f0b56c8786256f90a7902cfedb540155faa1b732f490964e4fe8811356a1","transactionIndex":"0x1","type":"0x2"}}
+
+=== Destination configuration ===
+Null receipt fields: ['contractAddress', 'effectiveGasPrice', 'err']
+Effective gas price position: 190
+Foundry reported column: 1575
+Gas price field context:
+ull,"cumulativeGasUsed":"0x0","effectiveGasPrice":null,"err":null,"from":"0x3c771501bd95e96e8d68d2c2
+Raw response column context:
+Hash":"0x56635cd27c0f4ae97190442f948934a495fb7041a7d03b50e6b7810aaf5b034e","transactionIndex":"0x1","type":"0x2"}}
+
+=== Unichain reaction ===
+Null receipt fields: ['contractAddress', 'effectiveGasPrice', 'err']
+Effective gas price position: 190
+Foundry reported column: 3886
+Gas price field context:
+ull,"cumulativeGasUsed":"0x0","effectiveGasPrice":null,"err":null,"from":"0x038e06667e42782e571eab20
+Raw response column context:
+Hash":"0x67916397de2913543286c4e5ebd0db4efa8a2d6b6a0d4d6ad94481bcf96c728b","transactionIndex":"0x1","type":"0x2"}}
+
+=== DIAGNOSTIC COMPLETED ===

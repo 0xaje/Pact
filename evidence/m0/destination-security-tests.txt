@@ -1,0 +1,24 @@
+=== PACT DESTINATION SECURITY TESTS ===
+Sat Nov 28 23:48:55 UTC 2026
+No files changed, compilation skipped
+
+Ran 13 tests for test/unit/PactDestinationProbe.t.sol:PactDestinationProbeTest
+[PASS] testAuthorizedServicePayment() (gas: 42938)
+[PASS] testDuplicateCallbackIsIdempotent() (gas: 240906)
+[PASS] testFuzzDuplicateProtection(uint128) (runs: 1000, μ: 241175, ~: 241175)
+[PASS] testRejectConflictingDuplicate() (gas: 238606)
+[PASS] testRejectExcessivePayment() (gas: 7175)
+[PASS] testRejectIncorrectReactiveSender() (gas: 9999)
+[PASS] testRejectInvalidExecutionId() (gas: 9917)
+[PASS] testRejectUnauthorizedPayment() (gas: 7106)
+[PASS] testRejectUnauthorizedProxy() (gas: 9887)
+[PASS] testRejectUnsupportedOrigin() (gas: 9831)
+[PASS] testRejectWrongDestinationChain() (gas: 36967)
+[PASS] testRejectZeroAmount() (gas: 9935)
+[PASS] testValidCallback() (gas: 239188)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 94.44ms (94.56ms CPU time)
+
+Ran 1 test suite in 97.62ms (94.44ms CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+=== TEST SOURCE CHECKSUM ===
+008e54b40d21128b6039e2affcdfabffb04903af14e278e863f75a2d738fb215  contracts/test/unit/PactDestinationProbe.t.sol
+PASS: Destination security test suite

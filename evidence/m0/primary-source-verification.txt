@@ -1,0 +1,58 @@
+PACT M0.15 PRIMARY SOURCE VERIFICATION
+Date: 2026-11-29
+Method: External webpage retrieval and content review.
+
+SOURCE 001 - PASS
+Arbitrum DAO Monthly Token Flow Report
+Published: August 20, 2024
+https://forum.arbitrum.foundation/t/arbitrum-dao-monthly-token-flow-report-genesis-to-july-2024/26434
+
+ARDC exhausted allocated ARB before meeting
+USD-denominated service-provider commitments.
+
+SOURCE 002 - PASS
+Arbitrum RAD Quarterly Budget Review
+Published: July 1, 2026
+https://forum.arbitrum.foundation/t/rad-budget-quarterly-review-2q2026/31031
+
+Dollar-denominated proposal incentives required
+two to three times more ARB per vote than at launch.
+Per-proposal budgets reduced by 28.6% to 40%.
+
+SOURCE 003 - PASS
+Arbitrum July 2026 Results
+Published: August 10, 2026
+https://forum.arbitrum.foundation/t/rewarding-active-delegates-july-2026-results/31187
+
+Reduced budgets implemented.
+June distribution: 29000 USD.
+July distribution: 23000 USD.
+
+SOURCE 004 - PARTIAL
+Aave Grants DAO Renewal
+Published: January 6, 2023
+https://governance.aave.com/t/updated-proposal-aave-grants-dao-renewal/11289/
+
+Proposed 75% aUSDC and 25% AAVE funding.
+Proposed aUSDC allowance arrangement.
+Historical grant completion figures require further review.
+
+SOURCE 005 - PARTIAL
+SafeDAO OBRA framework
+Published: August 31, 2023
+https://forum.safefoundation.org/t/discussion-outcomes-based-resource-allocation-framework-obra/4050
+
+Draft framework confirms structured resource allocation,
+periodic reviews and proposed funding procedures.
+Final adoption and cancellation procedures not verified.
+
+CONCLUSION
+
+Treasury funding shortfalls: Supported.
+Stablecoin settlement rationale: Supported.
+Structured resource allocation: Supported.
+Cross-chain overlapping commitment prevalence: Unproven.
+AI-specific market demand: Unproven.
+
+External research contributions received: 1.
+No product scope changes authorized.

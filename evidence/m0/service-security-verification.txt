@@ -1,0 +1,19 @@
+=== PACT SERVICE SECURITY VERIFICATION ===
+Sat Nov 28 23:44:57 UTC 2026
+=== COMPILATION ===
+Compiling 2 files with Solc 0.8.29
+Solc 0.8.29 finished in 6.94ms
+Compiler run successful!
+=== SERVICE SECURITY ABI ===
+{
+  "pay(uint256)": "c290d691",
+  "serviceProvider()": "8d69e95e"
+}
+=== CALLBACK SECURITY ABI ===
+{
+  "authorizedReactive()": "54ffdc13",
+  "pay(uint256)": "c290d691",
+  "serviceProvider()": "8d69e95e"
+}
+=== SOURCE CHECKSUM ===
+c61fda1c35fb5d526cba94be0b653197635edd922bfd6098c3b0d459220a253e  contracts/src/security/PactServiceSecurity.sol

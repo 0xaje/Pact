@@ -1,0 +1,22 @@
+Compiling 1 files with Solc 0.8.29
+Solc 0.8.29 finished in 6.10s
+Compiler run successful!
+
+Ran 14 tests for test/unit/PactGovernanceOrigin.t.sol:PactGovernanceOriginTest
+[PASS] testBaseOriginRegistrySyncAndAuthoritativeRoleEnforcement() (gas: 96700)
+[PASS] testDuplicateAndConflictingInstructions() (gas: 51625)
+[PASS] testExecutorAndVerifierRoleSeparation() (gas: 35762)
+[PASS] testFuzzDynamicAmountsAndBeneficiaries(address,uint96,bytes32) (runs: 10002, μ: 73797, ~: 75178)
+[PASS] testHistoricalPermissionsNotInheritedByNewEpoch() (gas: 46702)
+[PASS] testIndependentOrganizationIsolation() (gas: 17146)
+[PASS] testLegitimateReauthorizationUnderNewEpoch() (gas: 337091)
+[PASS] testM202F01_MonotonicEpochAndBaseScopeGuard() (gas: 51530)
+[PASS] testM202F03_NetworkConstructorConfigurations() (gas: 4273529)
+[PASS] testM202F04_CompleteInstructionAndLifecycleCoverage() (gas: 268445)
+[PASS] testMultipleCommitmentsCrossChainIdentityAndEventEncoding() (gas: 107098)
+[PASS] testRejectUnsupportedChainsAndArbitrum() (gas: 48637)
+[PASS] testRevokedRoleCannotEmitAuthorizedInstructions() (gas: 20665)
+[PASS] testUnauthorizedCallerCannotControlAdminScope() (gas: 70954)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 7.96s (7.94s CPU time)
+
+Ran 1 test suite in 7.99s (7.96s CPU time): 14 tests passed, 0 failed, 0 skipped (14 total tests)

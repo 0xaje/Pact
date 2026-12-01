@@ -1,0 +1,13 @@
+=== PACT REACTIVE V2 DEPLOYMENT ===
+Sun Nov 29 00:12:31 UTC 2026
+=== SOURCE INTEGRITY ===
+contracts/src/probes/PactReactiveProbe.sol: OK
+=== WALLET BALANCE ===
+9.910709899999107099
+=== DEPLOYMENT NONCE ===
+1
+=== EXPECTED CONTRACT ADDRESS ===
+Computed Address: 0x1979b3CEaC973E007a2cf532D28e608a92F59415
+=== REACTIVE V2 DEPLOYMENT ===
+No files changed, compilation skipped
+Error: contract was not deployed

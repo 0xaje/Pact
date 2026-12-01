@@ -1,0 +1,39 @@
+=== M0.16H DOCUMENTATION CORRECTIONS ===
+Sun Nov 29 03:20:04 UTC 2026
+=== CORRECTED SECURITY REQUIREMENT ===
+SEC-002: Atomic solvency enforcement.
+New reservations must not exceed available funds.
+Total outstanding reservations must not exceed
+the authoritative treasury balance.
+
+SEC-003: Governance authorization.
+=== MASTER PLAN REFERENCES ===
+## Authoritative Requirements Documents
+
+The following documents supplement this master plan:
+
+- AGENTS.md
+- docs/TECHNICAL_DECISIONS.md
+- docs/JUDGING_CRITERIA.md
+- docs/FUNCTIONAL_REQUIREMENTS.md
+- docs/FRONTEND_REQUIREMENTS.md
+- docs/SECURITY_REQUIREMENTS.md
+- docs/MILESTONE_EXECUTION.md
+- docs/issues/ISSUE_REGISTER.md
+- docs/research/PROBLEM_VALIDATION.md
+- docs/research/COMPETITIVE_LANDSCAPE.md
+- docs/research/AI_FINANCIAL_SAFEGUARDS.md
+- docs/research/RESEARCH_CONCLUSION.md
+
+All documents must remain consistent.
+
+Conflicts must be resolved explicitly before
+implementing affected functionality.
+
+Unverified claims must remain identified as such.
+
+No implementation milestone may advance
+without the required approval.
+=== UPDATED CHECKSUMS ===
+1f3ea0fb3a28b09486677f30a3436e416d80269b61039ca50733d32987a299cc  PACT_MASTER_PLAN.md
+eef1a530e4396853ec50cff7244d49d9f5c02bb5f1047147a04caaac053524ce  docs/SECURITY_REQUIREMENTS.md

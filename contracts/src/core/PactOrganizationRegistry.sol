@@ -18,6 +18,10 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
     mapping(bytes32 => mapping(address => mapping(OrgRole => bool)))
         private _roles;
     mapping(bytes32 => mapping(uint256 => OriginConfig)) private _origins;
+    mapping(bytes32 => uint64) private _orgEpochs;
+
+    mapping(bytes32 => mapping(uint256 => uint64))
+        public originGeneration;
 
     error InvalidAddress();
     error InvalidName();
@@ -27,6 +31,11 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
     error UnauthorizedOrgAdmin(bytes32 orgId, address caller);
     error UnsupportedOriginChain(uint256 chainId);
     error CannotRevokePrimaryAdmin();
+
+    error RemoteAuthorizationRequiresBase();
+    error InvalidRemoteOrigin();
+    error RemoteOriginNotAuthorized();
+
 
     event OrganizationCreated(
         bytes32 indexed orgId,
@@ -64,6 +73,34 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
         bool active
     );
 
+    event OriginConfigurationSnapshot(
+        bytes32 indexed orgId,
+        uint256 indexed chainId,
+        address indexed emitter,
+        bool active,
+        uint64 generation
+    );
+
+    event OrgEpochUpdated(bytes32 indexed orgId, uint64 newEpoch);
+
+    /// @notice Complete authoritative organization lifecycle snapshot.
+    event OrgLifecycleSnapshot(
+        bytes32 indexed orgId,
+        address indexed admin,
+        uint64 epoch,
+        bool active
+    );
+
+    /// @notice Authoritative authorization for a remote scope.
+    event RemoteScopeAuthorized(
+        bytes32 indexed orgId,
+        uint256 indexed destinationChainId,
+        address indexed originContract,
+        address scopeAdmin,
+        uint64 scopeEpoch,
+        uint64 generation
+    );
+
     modifier onlyOrgAdmin(bytes32 orgId) {
         if (_organizations[orgId].createdAt == 0) {
             revert OrganizationNotFound();
@@ -72,6 +109,60 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
             revert UnauthorizedOrgAdmin(orgId, msg.sender);
         }
         _;
+    }
+
+    /// @notice Requests authenticated activation of a remote scope.
+    /// @dev Repeated requests permit recovery of delayed or failed
+    ///      delivery. Remote activation must be idempotent.
+    function authorizeRemoteScope(
+        bytes32 orgId,
+        uint256 destinationChainId,
+        address originContract
+    ) external {
+        if (block.chainid != BASE_SEPOLIA) {
+            revert RemoteAuthorizationRequiresBase();
+        }
+
+        Organization storage org = _organizations[orgId];
+
+        if (org.createdAt == 0) {
+            revert OrganizationNotFound();
+        }
+
+        if (!org.active) {
+            revert OrganizationInactive();
+        }
+
+        if (msg.sender != org.admin) {
+            revert UnauthorizedOrgAdmin(orgId, msg.sender);
+        }
+
+        if (
+            destinationChainId != ETHEREUM_SEPOLIA &&
+            destinationChainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(destinationChainId);
+        }
+
+        if (originContract == address(0)) {
+            revert InvalidRemoteOrigin();
+        }
+
+        OriginConfig storage cfg =
+            _origins[orgId][destinationChainId];
+
+        if (!cfg.active || cfg.emitter != originContract) {
+            revert RemoteOriginNotAuthorized();
+        }
+
+        emit RemoteScopeAuthorized(
+            orgId,
+            destinationChainId,
+            originContract,
+            org.admin,
+            _orgEpochs[orgId],
+            originGeneration[orgId][destinationChainId]
+        );
     }
 
     /// @notice Creates a new isolated organization with `initialAdmin` as its ORG_ADMIN.
@@ -102,9 +193,12 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
         });
 
         _roles[orgId][initialAdmin][OrgRole.ORG_ADMIN] = true;
+        _orgEpochs[orgId] = 1;
 
         emit OrganizationCreated(orgId, initialAdmin, name, currentNonce);
         emit RoleGranted(orgId, initialAdmin, OrgRole.ORG_ADMIN, msg.sender);
+        emit OrgEpochUpdated(orgId, 1);
+        _emitLifecycleSnapshot(orgId);
     }
 
     /// @notice Grants a role within `orgId` to `account`. Only callable by an ORG_ADMIN of `orgId`.
@@ -170,10 +264,14 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
         _organizations[orgId].admin = newAdmin;
         _roles[orgId][newAdmin][OrgRole.ORG_ADMIN] = true;
         _roles[orgId][previousAdmin][OrgRole.ORG_ADMIN] = false;
+        uint64 nextEpoch = _orgEpochs[orgId] + 1;
+        _orgEpochs[orgId] = nextEpoch;
 
         emit OrgAdminTransferred(orgId, previousAdmin, newAdmin);
         emit RoleGranted(orgId, newAdmin, OrgRole.ORG_ADMIN, msg.sender);
         emit RoleRevoked(orgId, previousAdmin, OrgRole.ORG_ADMIN, msg.sender);
+        emit OrgEpochUpdated(orgId, nextEpoch);
+        _emitLifecycleSnapshot(orgId);
     }
 
     /// @notice Activates or deactivates `orgId`.
@@ -181,8 +279,15 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
         bytes32 orgId,
         bool active
     ) external override onlyOrgAdmin(orgId) {
+        if (_organizations[orgId].active == active) {
+            return;
+        }
         _organizations[orgId].active = active;
+        uint64 nextEpoch = _orgEpochs[orgId] + 1;
+        _orgEpochs[orgId] = nextEpoch;
         emit OrganizationStatusUpdated(orgId, active);
+        emit OrgEpochUpdated(orgId, nextEpoch);
+        _emitLifecycleSnapshot(orgId);
     }
 
     /// @notice Registers or updates an authorized governance origin contract for `orgId` on a supported chain.
@@ -203,12 +308,56 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
             revert InvalidAddress();
         }
 
-        _origins[orgId][chainId] = OriginConfig({
-            emitter: emitter,
-            active: active
-        });
+        OriginConfig storage previous =
+            _origins[orgId][chainId];
 
-        emit OriginConfigured(orgId, chainId, emitter, active);
+        uint64 generation =
+            originGeneration[orgId][chainId];
+
+        bool changed =
+            generation == 0 ||
+            previous.emitter != emitter ||
+            previous.active != active;
+
+        if (changed) {
+            generation += 1;
+
+            originGeneration[orgId][chainId] =
+                generation;
+
+            _origins[orgId][chainId] = OriginConfig({
+                emitter: emitter,
+                active: active
+            });
+        }
+
+        // Preserve the legacy event for existing consumers.
+        emit OriginConfigured(
+            orgId, chainId, emitter, active
+        );
+
+        // Authoritative versioned snapshot.
+        // Identical requests re-emit the current generation
+        // without creating a new authority generation.
+        emit OriginConfigurationSnapshot(
+            orgId,
+            chainId,
+            emitter,
+            active,
+            generation
+        );
+    }
+
+    /// @dev Emits all lifecycle fields from the same registry state.
+    function _emitLifecycleSnapshot(bytes32 orgId) internal {
+        Organization storage org = _organizations[orgId];
+
+        emit OrgLifecycleSnapshot(
+            orgId,
+            org.admin,
+            _orgEpochs[orgId],
+            org.active
+        );
     }
 
     function isActiveOrg(bytes32 orgId) external view override returns (bool) {
@@ -249,5 +398,10 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
         uint256 chainId
     ) external view returns (OriginConfig memory) {
         return _origins[orgId][chainId];
+    }
+
+    /// @notice Returns the authoritative lifecycle epoch for `orgId`.
+    function orgEpoch(bytes32 orgId) external view override returns (uint64) {
+        return _orgEpochs[orgId];
     }
 }

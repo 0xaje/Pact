@@ -1,0 +1,126 @@
+=== PACT ORIGIN PROBE VERIFICATION ===
+Sat Nov 28 23:45:34 UTC 2026
+=== COMPILATION ===
+No files changed, compilation skipped
+
+╭-----------------+------------------+-------------------+--------------------+---------------------╮
+| Contract        | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++===================================================================================================+
+| PactOriginProbe | 532              | 701               | 24,044             | 48,451              |
+╰-----------------+------------------+-------------------+--------------------+---------------------╯
+
+=== CONTRACT ABI ===
+[
+  {
+    "type": "constructor",
+    "inputs": [
+      {
+        "name": "initialOperator",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "operator",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "requestCommitment",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "requestId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "sequence",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "CommitmentRequested",
+    "inputs": [
+      {
+        "name": "requestId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "requester",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "InvalidAmount",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidOperator",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "UnauthorizedOperator",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  }
+]
+=== FUNCTION SELECTORS ===
+{
+  "operator()": "570ca735",
+  "requestCommitment(uint256)": "b488f07d",
+  "sequence()": "529d15cc"
+}
+=== COMMITMENT EVENT TOPIC ===
+0x334f362705b2d2240f184078e2d692049146c0cbdab6509541e3ebc78db04e64
+=== SOURCE CHECKSUM ===
+1c420453cf0d82521f185ea3d68eeeec046a59a921ff9a864af445d4749d061c  contracts/src/probes/PactOriginProbe.sol

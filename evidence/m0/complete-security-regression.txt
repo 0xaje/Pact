@@ -1,0 +1,77 @@
+=== PACT COMPLETE SECURITY REGRESSION ===
+Sat Nov 28 23:50:14 UTC 2026
+=== CLEAN COMPILATION ===
+Compiling 8 files with Solc 0.8.29
+Solc 0.8.29 finished in 614.37ms
+Compiler run successful!
+
+╭----------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract             | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++========================================================================================================+
+| PactDestinationProbe | 2,461            | 2,800             | 22,115             | 46,352              |
+|----------------------+------------------+-------------------+--------------------+---------------------|
+| PactOriginProbe      | 532              | 701               | 24,044             | 48,451              |
+|----------------------+------------------+-------------------+--------------------+---------------------|
+| PactReactiveProbe    | 3,877            | 4,123             | 20,699             | 45,029              |
+╰----------------------+------------------+-------------------+--------------------+---------------------╯
+
+=== ALL CONTRACT TESTS ===
+No files changed, compilation skipped
+
+Ran 7 tests for test/unit/PactOriginProbe.t.sol:PactOriginProbeTest
+[PASS] testAuthorizedRequest() (gas: 30587)
+[PASS] testFuzzPositiveAmount(uint256) (runs: 1000, μ: 30734, ~: 30734)
+[PASS] testRejectInvalidOperator() (gas: 33106)
+[PASS] testRejectUnauthorizedOperator() (gas: 142986)
+[PASS] testRejectZeroAmount() (gas: 8596)
+[PASS] testRequestIdDerivation() (gas: 30116)
+[PASS] testUniqueRequestIds() (gas: 33830)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 47.40ms (46.58ms CPU time)
+
+Ran 17 tests for test/unit/PactReactiveProbe.t.sol:PactReactiveProbeTest
+[PASS] testConfigureDestination() (gas: 30009)
+[PASS] testFuzzRejectUnauthorizedAdministrator(address) (runs: 1000, μ: 9084, ~: 9084)
+[PASS] testInitialConfiguration() (gas: 13081)
+[PASS] testRejectDestinationReplacement() (gas: 32966)
+[PASS] testRejectExcessivePayment() (gas: 7252)
+[PASS] testRejectInvalidAdministrator() (gas: 36632)
+[PASS] testRejectReactionBeforeDestination() (gas: 12117)
+[PASS] testRejectRegistrationBeforeDestination() (gas: 11004)
+[PASS] testRejectUnauthorizedConfiguration() (gas: 8904)
+[PASS] testRejectUnauthorizedOriginRegistration() (gas: 33354)
+[PASS] testRejectUnauthorizedPayment() (gas: 7216)
+[PASS] testRejectUnauthorizedReaction() (gas: 34549)
+[PASS] testRejectUnregisteredOriginEvent() (gas: 36654)
+[PASS] testRejectUnsupportedOrigin() (gas: 33178)
+[PASS] testRejectZeroDestination() (gas: 8597)
+[PASS] testRejectZeroOperator() (gas: 33252)
+[PASS] testRejectZeroOriginAddress() (gas: 33138)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 47.26ms (47.47ms CPU time)
+
+Ran 13 tests for test/unit/PactDestinationProbe.t.sol:PactDestinationProbeTest
+[PASS] testAuthorizedServicePayment() (gas: 42938)
+[PASS] testDuplicateCallbackIsIdempotent() (gas: 240906)
+[PASS] testFuzzDuplicateProtection(uint128) (runs: 1000, μ: 241175, ~: 241175)
+[PASS] testRejectConflictingDuplicate() (gas: 238606)
+[PASS] testRejectExcessivePayment() (gas: 7175)
+[PASS] testRejectIncorrectReactiveSender() (gas: 9999)
+[PASS] testRejectInvalidExecutionId() (gas: 9917)
+[PASS] testRejectUnauthorizedPayment() (gas: 7106)
+[PASS] testRejectUnauthorizedProxy() (gas: 9887)
+[PASS] testRejectUnsupportedOrigin() (gas: 9831)
+[PASS] testRejectWrongDestinationChain() (gas: 36967)
+[PASS] testRejectZeroAmount() (gas: 9935)
+[PASS] testValidCallback() (gas: 239188)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 97.64ms (96.82ms CPU time)
+
+Ran 3 test suites in 113.22ms (192.30ms CPU time): 37 tests passed, 0 failed, 0 skipped (37 total tests)
+=== SOURCE CHECKSUMS ===
+5a3a53ba4fa912f5e3d0d2cfcc8a8c30be6bcc2bc0875191a70d43f119c0d997  contracts/src/interfaces/IReactiveOmni.sol
+e73e24ee737b3a7ccf1a0649e2c0fd6a8a61c516687e52044347f2fbc018af35  contracts/src/probes/PactDestinationProbe.sol
+1c420453cf0d82521f185ea3d68eeeec046a59a921ff9a864af445d4749d061c  contracts/src/probes/PactOriginProbe.sol
+570df1da036e2cfbd20be1b481a760431a0f4ac1b885b4c0859f9ccd6bb3a55d  contracts/src/probes/PactReactiveProbe.sol
+c61fda1c35fb5d526cba94be0b653197635edd922bfd6098c3b0d459220a253e  contracts/src/security/PactServiceSecurity.sol
+008e54b40d21128b6039e2affcdfabffb04903af14e278e863f75a2d738fb215  contracts/test/unit/PactDestinationProbe.t.sol
+5ab14ffed09137e06eafb5401189e9570c36d8d71eeadd510664012b0d1eb53d  contracts/test/unit/PactOriginProbe.t.sol
+cc77702fd41b9dee34bd3816589ea5b088e267af487c950f3425fb043d3c15c1  contracts/test/unit/PactReactiveProbe.t.sol
+PASS: Local regression suite

@@ -1,0 +1,35 @@
+=== PACT DESTINATION PROBE VERIFICATION ===
+Sat Nov 28 23:47:12 UTC 2026
+=== COMPILATION ===
+No files changed, compilation skipped
+
+╭----------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract             | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++========================================================================================================+
+| PactDestinationProbe | 2,461            | 2,800             | 22,115             | 46,352              |
+|----------------------+------------------+-------------------+--------------------+---------------------|
+| PactOriginProbe      | 532              | 701               | 24,044             | 48,451              |
+|----------------------+------------------+-------------------+--------------------+---------------------|
+| PactReactiveProbe    | 3,877            | 4,123             | 20,699             | 45,029              |
+╰----------------------+------------------+-------------------+--------------------+---------------------╯
+
+=== DESTINATION FUNCTION SELECTORS ===
+{
+  "DESTINATION_CHAIN()": "0d114ef8",
+  "authorizedReactive()": "54ffdc13",
+  "executeCommitment(address,bytes32,bytes32,uint256,address,address,uint256)": "88fa1f17",
+  "executionCount()": "a17ecef3",
+  "executions(bytes32)": "96150e08",
+  "outstandingDebt()": "06f94a0d",
+  "pay(uint256)": "c290d691",
+  "serviceProvider()": "8d69e95e",
+  "totalRecordedAmount()": "7c37043d"
+}
+=== CALLBACK SELECTOR VALIDATION ===
+0x88fa1f17
+PASS: Expected callback selector
+PASS: Compiled destination selector matches
+=== EXECUTION EVENT TOPIC ===
+0x0a8e3a223e1a9a40b7d410638a30e29ce319df49568753c227dfc26aa0e1cee7
+=== SOURCE CHECKSUM ===
+e73e24ee737b3a7ccf1a0649e2c0fd6a8a61c516687e52044347f2fbc018af35  contracts/src/probes/PactDestinationProbe.sol

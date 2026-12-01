@@ -1,0 +1,8 @@
+=== ARBITRUM SEPOLIA VERIFICATION ===
+Sat Nov 28 22:56:24 UTC 2026
+Expected Chain ID: 421614
+421614
+Latest block:
+333516202
+Pact wallet balance:
+0.000000000000000000

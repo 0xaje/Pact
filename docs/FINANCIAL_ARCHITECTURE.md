@@ -118,6 +118,7 @@ struct OriginConfig {
 
 - `uint256 public orgNonce;`
 - `orgId = keccak256(abi.encode(block.chainid, address(this), initialAdmin, orgNonce))` (monotonically unique; cannot collide with or overwrite existing orgs).
+- `mapping(bytes32 orgId => uint64 epoch) private _orgEpochs;` (`1` on creation; incremented atomically on state-changing `transferOrgAdmin` and `setOrganizationActive`, exposed via `orgEpoch(bytes32)`).
 - `mapping(bytes32 orgId => Organization) public organizations;`
 - `mapping(bytes32 orgId => mapping(address account => mapping(OrgRole role => bool))) public hasRole;`
 - `mapping(bytes32 orgId => mapping(uint256 chainId => OriginConfig)) public orgOrigins;`

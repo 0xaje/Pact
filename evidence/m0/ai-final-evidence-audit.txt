@@ -1,0 +1,58 @@
+=== AI SOURCE CHECKSUMS ===
+9000606fc9d16eb13cdf3cf2d21f5f8efb1f9723319bdf691b4911899f6b86ea  apps/agent/response_validator.py
+e46208c3b13f7871d537895cba3ca6cc379dd96d8a6bfa360bddca62e52c8fcd  apps/agent/test_response_validator.py
+3353fae6edd6c131c629dcdab6b1acbc2f9f41e198fb6279f5b7ba295ab32406  apps/agent/test_rpc_failure.py
+455e4fd00254cbdac233c12b3b84057033f2933b4b5c62908f39118929e78fc1  apps/agent/test_tool_security.py
+2efd41370efbc4fb1c18dda8498ecdbf7cd173e668ad2ca7943c518a13c06dbc  apps/agent/tools/execution_state.py
+0b79ce9d07b7ee3531a0c6cbc5d28f677f11e84e08544234bc0387f82d92c043  apps/agent/validate_ai_tools.py
+464466b6d017d150289039a6b5a5cf31517e3dddcb9f8aa5841b10ca344d1c55  apps/agent/validate_structured_ai.py
+=== AI EVIDENCE FILES ===
+ai-block-snapshot-validation.txt 1029 bytes
+ai-corrected-live-state.json 958 bytes
+ai-corrected-raw-response.json 624 bytes
+ai-corrected-tool-request.json 597 bytes
+ai-corrected-verified-response.json 224 bytes
+ai-end-to-end-validation.txt 2118 bytes
+ai-execution-readiness.txt 410 bytes
+ai-final-evidence-audit.txt 756 bytes
+ai-final-regression.txt 2307 bytes
+ai-inference-test.json 744 bytes
+ai-live-tool-interpretation.json 1818 bytes
+ai-live-tool-request.json 597 bytes
+ai-live-tool-result.json 521 bytes
+ai-live-tool-verification.txt 522 bytes
+ai-model-verification.txt 1276 bytes
+ai-response-validator-tests.txt 787 bytes
+ai-rpc-failure-tests.txt 435 bytes
+ai-structured-validation.txt 741 bytes
+ai-tool-calling-test.json 703 bytes
+ai-tool-security-tests.txt 333 bytes
+=== FINAL LIVE SNAPSHOT EVIDENCE ===
+{
+  "source": "live_testnet_contracts",
+  "read_started_at": "2026-11-29T01:29:38.236996+00:00",
+  "reactive_chain_id": 5318007,
+  "destination_chain_id": 84532,
+  "reactive_contract": "0x1979b3CEaC973E007a2cf532D28e608a92F59415",
+  "destination_contract": "0x4c4bF60f9B7d3b2b9fAE6fc3c9F73C9EAaFff137",
+  "reactive_snapshot": {
+    "chain_id": 5318007,
+    "block_number": 9499203,
+    "block_hash": "0xe595877237424fbd11347669f957983316666772c2aa6d6d444672f6cff7ed72"
+  },
+  "destination_snapshot": {
+    "chain_id": 84532,
+    "block_number": 64969567,
+    "block_hash": "0x1afd1bc489e629298b79f0535db65cfbd4bfa73bca54983662ba805d3e12685a"
+  },
+  "dispatch_count": 3,
+  "execution_count": 3,
+  "recorded_probe_units": 150000000,
+  "reactive_debt_wei": 0,
+  "destination_debt_wei": 0,
+  "financial_settlement_verified": false,
+  "amount_type": "probe_units_not_USDC",
+  "observed_at": "2026-11-29T01:29:52.763083+00:00",
+  "snapshot_hashes_verified": true
+}
+PASS: AI used verified live block snapshots

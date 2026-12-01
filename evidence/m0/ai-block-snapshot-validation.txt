@@ -1,0 +1,29 @@
+=== PINNED BLOCK SNAPSHOT VALIDATION ===
+Sun Nov 29 01:27:39 UTC 2026
+{
+  "source": "live_testnet_contracts",
+  "read_started_at": "2026-11-29T01:27:39.663471+00:00",
+  "reactive_chain_id": 5318007,
+  "destination_chain_id": 84532,
+  "reactive_contract": "0x1979b3CEaC973E007a2cf532D28e608a92F59415",
+  "destination_contract": "0x4c4bF60f9B7d3b2b9fAE6fc3c9F73C9EAaFff137",
+  "reactive_snapshot": {
+    "chain_id": 5318007,
+    "block_number": 9499092,
+    "block_hash": "0x10ea49dab09a9ede777a26bbb03e823df1119ade739555c2985a627c36b82587"
+  },
+  "destination_snapshot": {
+    "chain_id": 84532,
+    "block_number": 64968977,
+    "block_hash": "0x39d82aa3f076c209322a710a02c6267472a51d094e398e9a6aaed444f515f94d"
+  },
+  "dispatch_count": 3,
+  "execution_count": 3,
+  "recorded_probe_units": 150000000,
+  "reactive_debt_wei": 0,
+  "destination_debt_wei": 0,
+  "financial_settlement_verified": false,
+  "amount_type": "probe_units_not_USDC",
+  "observed_at": "2026-11-29T01:27:55.938478+00:00",
+  "snapshot_hashes_verified": true
+}

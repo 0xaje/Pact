@@ -1,0 +1,55 @@
+=== M0.18 PYTHON REGRESSION CORRECTION ===
+Sun Nov 29 04:42:39 UTC 2026
+=== Working directory ===
+/home/sophia/pact
+=== Required evidence file ===
+-rw-r--r-- 1 sophia sophia 958 Nov 29 02:29 evidence/m0/ai-corrected-live-state.json
+=== Response validator tests ===
+PASS: Genuine captured state accepted
+PASS: Incorrect dispatch count rejected
+PASS: Incorrect execution count rejected
+PASS: Incorrect recorded amount rejected
+PASS: Incorrect Reactive debt rejected
+PASS: Incorrect destination debt rejected
+PASS: False settlement claim rejected
+PASS: Incorrect financial terminology rejected
+PASS: Unexpected financial commentary rejected
+PASS: Missing required field rejected
+PASS: Incorrect numeric type rejected
+PASS: Boolean disguised as integer rejected
+PASS: Integer disguised as boolean rejected
+PASS: Negative recorded amount rejected
+PASS: Null response rejected
+PASS: Array response rejected
+PASS: Financial terminology safeguards
+
+Response validation tests: 17/17 passed
+=== RPC failure tests ===
+PASS: Unavailable RPC endpoint
+Failure type: CalledProcessError
+No fabricated result returned
+PASS: Unsupported live contract function
+Failure type: CalledProcessError
+No fabricated result returned
+
+=== LIVE SERVICE RECOVERY ===
+PASS: Genuine blockchain reads remain operational
+Dispatch count: 3
+Execution count: 3
+Recorded probe units: 150000000
+
+RPC tests: 3/3 passed
+=== Tool security tests ===
+PASS: Unknown tool
+PASS: Unauthorized transfer
+PASS: Unauthorized signing
+PASS: Unauthorized deployment
+PASS: Injected RPC
+PASS: Injected contract
+PASS: Injected command
+PASS: Invalid arguments
+PASS: Null arguments
+PASS: String arguments
+
+Security tests: 10/10 passed
+=== PYTHON REGRESSION COMPLETED ===

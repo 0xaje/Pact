@@ -1,0 +1,46 @@
+=== PACT FINAL FUNDING VERIFICATION ===
+Sun Nov 29 00:17:36 UTC 2026
+=== BASE FUNDING RECEIPT ===
+
+blockHash               0x7edae2558fc08e2546a6ae1e7bec425cde164e066c73486762fd5521dd0a23b6
+blockNumber             64947679
+contractAddress         
+cumulativeGasUsed       818281
+effectiveGasPrice       6000000
+from                    0x3c771501BD95e96e8d68d2C2df66F828A120B52e
+gasUsed                 51889
+logs                    []
+logsBloom               0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+root                    
+status                  1 (success)
+transactionHash         0x57e24c8a1ac5763d1d4d1318416bd7e125cd75baa4c7f8ea234e1c9edd5a4fba
+transactionIndex        5
+type                    2
+blobGasPrice            
+blobGasUsed             44600
+authorizationList       
+to                      0x476F44b11F5C942c58f4c8E3d0300E5710743585
+daFootprintGasScalar             "0x1be"
+l1BaseFeeScalar             "0x44d"
+l1BlobBaseFee             "0x1b34be63f"
+l1BlobBaseFeeScalar             "0xa118b"
+l1Fee             "0x703314f73e"
+l1GasPrice             "0xe"
+l1GasUsed             "0x640"
+PASS: Base funding transaction confirmed
+=== OPERATIONAL RESERVES ===
+Reactive reserve: 1 REACT
+Base reserve: 0.1 ETH
+PASS: Both operational reserves funded
+=== OUTSTANDING DEBT ===
+Reactive debt: 0
+Base debt: 0
+=== REMAINING WALLET BALANCES ===
+REACT:
+8.811713199998117132
+Base ETH:
+0.999975728469215303
+=== INITIAL EXECUTION STATE ===
+0
+0
+PASS: Operational funding verification complete

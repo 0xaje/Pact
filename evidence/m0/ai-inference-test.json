@@ -1,0 +1,17 @@
+{
+    "model": "qwen2.5:1.5b",
+    "created_at": "2026-11-28T22:29:36.137873713Z",
+    "message": {
+        "role": "assistant",
+        "content": "{\n  \"available_usdc\": 100,\n  \"shortfall_usdc\": 50,\n  \"decision\": \"approve\",\n  \"reason\": \"The available funds are sufficient to cover the new commitment of 50 USDC, as the treasury balance is 100 USDC and the existing reservations are 70 USDC, leaving 30 USDC available for the new commitment.\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 21136760754,
+    "load_duration": 6751542972,
+    "prompt_eval_count": 89,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 3698460000,
+    "eval_count": 93,
+    "eval_duration": 10672421000
+}

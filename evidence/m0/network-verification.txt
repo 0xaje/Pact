@@ -1,0 +1,22 @@
+=== PACT M0.2 NETWORK VERIFICATION ===
+Sat Nov 28 22:38:19 UTC 2026
+
+=== BASE SEPOLIA ===
+Expected Chain ID: 84532
+84532
+Latest block:
+64918171
+
+=== UNICHAIN SEPOLIA ===
+Expected Chain ID: 1301
+1301
+Latest block:
+69053076
+
+=== REACTIVE LASNA ===
+Expected Chain ID: 5318007
+5318007
+Latest block:
+9489743
+
+=== NETWORK CHECK COMPLETE ===

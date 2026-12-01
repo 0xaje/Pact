@@ -1,0 +1,122 @@
+=== REACTIVE OMNI EXTENDED AUDIT ===
+Sat Nov 28 23:38:04 UTC 2026
+=== REPOSITORY ROOT ===
+total 36
+drwxr-xr-x 5 sophia sophia 4096 Nov 29 00:36 .
+drwxr-xr-x 3 sophia sophia 4096 Nov 29 00:36 ..
+drwxr-xr-x 8 sophia sophia 4096 Nov 29 00:36 .git
+-rw-r--r-- 1 sophia sophia  156 Nov 29 00:36 .gitignore
+-rw-r--r-- 1 sophia sophia   97 Nov 29 00:36 .gitmodules
+-rw-r--r-- 1 sophia sophia    0 Nov 29 00:36 README.md
+-rw-r--r-- 1 sophia sophia  128 Nov 29 00:36 foundry.lock
+-rw-r--r-- 1 sophia sophia  170 Nov 29 00:36 foundry.toml
+drwxr-xr-x 3 sophia sophia 4096 Nov 29 00:36 lib
+drwxr-xr-x 4 sophia sophia 4096 Nov 29 00:36 src
+=== README ===
+=== SUBSCRIPTION INTERFACE ===
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+/**
+ * @title Interface for event subscription service.
+ * @notice Reactive contracts receive notifications about new events matching the criteria of their event subscriptions.
+ */
+interface ISubscriptionService {
+    /// @notice Subscribes the calling contract to receive events matching the criteria specified.
+    /// @param chainId_ EIP155 source chain ID for the event (as a `uint256`), or `0` for all chains.
+    /// @param contract_ Contract address to monitor, or `0` for all contracts.
+    /// @param topic0_ Topic 0 to monitor, or `REACTIVE_IGNORE` for all topics.
+    /// @param topic1_ Topic 1 to monitor, or `REACTIVE_IGNORE` for all topics.
+    /// @param topic2_ Topic 2 to monitor, or `REACTIVE_IGNORE` for all topics.
+    /// @param topic3_ Topic 3 to monitor, or `REACTIVE_IGNORE` for all topics.
+    function subscribe(
+        uint256 chainId_,
+        address contract_,
+        uint256 topic0_,
+        uint256 topic1_,
+        uint256 topic2_,
+        uint256 topic3_
+    ) external;
+
+    /// @notice Removes active subscription of the calling contract, matching the criteria specified, if one exists.
+    /// @param chainId_ Chain ID criterion of the original subscription.
+    /// @param contract_ Contract address criterion of the original subscription.
+    /// @param topic0_ Topic 0 criterion of the original subscription.
+    /// @param topic1_ Topic 0 criterion of the original subscription.
+    /// @param topic2_ Topic 0 criterion of the original subscription.
+    /// @param topic3_ Topic 0 criterion of the original subscription.
+    function unsubscribe(
+        uint256 chainId_,
+        address contract_,
+        uint256 topic0_,
+        uint256 topic1_,
+        uint256 topic2_,
+        uint256 topic3_
+    ) external;
+}
+=== PAYMENT INTERFACE ===
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+/**
+ * @title Common interface for the system contract and the callback proxy, allows contracts to check and pay their debts.
+ */
+interface IPayable {
+    /// @notice Allows contracts to pay their debts and resume subscriptions.
+    receive() external payable;
+
+    /// @notice Allows reactive contracts to check their outstanding debt.
+    /// @param contract_ Reactive contract's address.
+    /// @return debt_ Reactive contract's current debt due to unpaid reactive transactions and/or callbacks.
+    function debt(address contract_) external view returns (uint256 debt_);
+}
+=== PAYER INTERFACE ===
+// SPDX-License-Identifier: UNLICENSED
+
+pragma solidity ^0.8.29;
+
+/**
+ * @title Common interface for the contracts that need to pay for system contract's or proxies' services.
+ */
+interface IPayer {
+    /// @notice Method called by the system contract and/or proxies when payment is due.
+    /// @dev Make sure to check the msg.sender.
+    /// @param amount_ Amount owed due to reactive transactions and/or callbacks.
+    function pay(uint256 amount_) external;
+
+    /// @notice Allows the reactive contracts and callback contracts to receive funds for their operational expenses.
+    receive() external payable;
+}
+=== LICENSE REFERENCES ===
+src/base/AbstractCallback.sol:1:// SPDX-License-Identifier: UNLICENSED
+src/base/AbstractPayer.sol:1:// SPDX-License-Identifier: UNLICENSED
+src/base/AbstractReactive.sol:1:// SPDX-License-Identifier: UNLICENSED
+src/interfaces/IPayable.sol:1:// SPDX-License-Identifier: UNLICENSED
+src/interfaces/IPayer.sol:1:// SPDX-License-Identifier: UNLICENSED
+src/interfaces/IReactive.sol:1:// SPDX-License-Identifier: UNLICENSED
+src/interfaces/ISubscriptionService.sol:1:// SPDX-License-Identifier: UNLICENSED
+src/interfaces/ISystemContract.sol:1:// SPDX-License-Identifier: UNLICENSED
+=== FOUNDRY CONFIGURATION ===
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
+=== TRACKED FILES ===
+.gitignore
+.gitmodules
+README.md
+foundry.lock
+foundry.toml
+lib/forge-std
+src/base/AbstractCallback.sol
+src/base/AbstractPayer.sol
+src/base/AbstractReactive.sol
+src/interfaces/IPayable.sol
+src/interfaces/IPayer.sol
+src/interfaces/IReactive.sol
+src/interfaces/ISubscriptionService.sol
+src/interfaces/ISystemContract.sol

@@ -1,0 +1,34 @@
+name: Pact Solidity verification
+on:
+  push:
+    branches: [dev/m2-integration]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.0.0
+      - name: Compile and report sizes
+        run: |
+          forge --version
+          forge build --sizes
+      - name: Full regression
+        run: forge test --offline -vv
+      - name: Elevated fuzz
+        if: ${{ !cancelled() }}
+        run: forge test --offline --fuzz-runs 10001 --no-match-path 'test/invariant/*' -vv
+      - name: Strict invariant regression
+        if: ${{ !cancelled() }}
+        env:
+          FOUNDRY_INVARIANT_FAIL_ON_REVERT: 'true'
+        run: forge test --offline --match-path 'test/invariant/*' -vv

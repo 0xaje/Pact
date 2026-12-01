@@ -1,0 +1,97 @@
+=== M0.16H FINAL SEMANTIC CORRECTIONS ===
+Sun Nov 29 03:31:04 UTC 2026
+=== LIBRARY LICENSING DECISION ===
+## TD-005: Library Licensing
+
+Status: Permission reported; formal license absent
+
+The inspected Reactive library has UNLICENSED
+SPDX identifiers and no visible license file.
+
+Do not redistribute the upstream implementation.
+
+Use original Pact implementations and minimal
+ABI-compatible interfaces.
+
+Permission was reported through Telegram on 2026-11-29.
+See evidence/m0/upstream-confirmations.txt.
+Respondent authority and correspondence are not
+independently authenticated.
+
+## TD-006: Execution Funding
+=== COMPETITION SOURCE STATUS ===
+## 1. Official source
+
+Reactive Network announcement, November 4, 2026:
+
+https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/
+
+Submission platform:
+
+https://dorahacks.io/hackathon/reactive-omni-buildathon/
+
+The official announcement was independently retrieved
+and reviewed on November 29, 2026.
+DoraHacks returned HTTP 405 during verification.
+
+See evidence/m0/official-competition-verification.txt.
+
+Exact submission cutoff time and any additional
+platform-specific requirements remain unverified.
+
+## 2. Competition information
+=== LICENSING RECONCILIATION ===
+PACT - LICENSING RECONCILIATION
+
+Date: 2026-11-29
+
+Historical audit:
+evidence/m0/licensing-audit.txt
+
+Reported upstream permission:
+evidence/m0/upstream-confirmations.txt
+
+Project owner licensing approval:
+evidence/m0/owner-approvals.txt
+
+Original Pact software is licensed under MIT.
+
+The inspected upstream Reactive repository has
+UNLICENSED source headers and no visible license.
+
+Permission was reported by the project owner.
+
+The respondent's authority has not been
+independently authenticated.
+
+Pact retains original implementations and minimal
+ABI-compatible interfaces.
+
+Do not redistribute upstream implementation code.
+
+The historical licensing audit remains unchanged.
+
+END OF LICENSING RECONCILIATION
+=== COMPETITION RECHECK ===
+END OF OFFICIAL COMPETITION VERIFICATION
+
+INDEPENDENT RECHECK
+2026-11-29T03:30:08.717645+00:00
+Primary announcement retrieved successfully.
+Competition claims checked against source content.
+DoraHacks retrieval returned HTTP 405.
+Exact cutoff and platform requirements remain open.
+
+=== CONFIRMED EXTERNAL SOURCE ACCESS ===
+Sun Nov 29 03:31:04 UTC 2026
+Official Reactive announcement retrieved and reviewed.
+Documented competition requirements confirmed.
+DoraHacks returned HTTP 405.
+Exact submission cutoff remains unverified.
+=== APPROVED PRIORITIES ===
+FR-016 [P0]: Autonomous reconsideration.
+=== CHECKSUMS ===
+b2cc66ef07bc130937ccb5da4ada643f6fc3154c8e3512f2aebfed5baf67e536  docs/TECHNICAL_DECISIONS.md
+f57429f9fb190b7316e4c293989237e91c679cf5bd36731fb7573912f941a2ff  docs/JUDGING_CRITERIA.md
+b60862cb8cad3bdbbbece3adab64970deee9cd1bbaa22b450f8edafc31e1ba56  evidence/m0/licensing-reconciliation.txt
+b219c15941c7be664dbdc5ed11e31ba3f062577651944fa359f05ec0460863fc  evidence/m0/official-competition-verification.txt

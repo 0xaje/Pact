@@ -1,0 +1,14 @@
+Compiling 2 files with Solc 0.8.29
+Solc 0.8.29 finished in 9.99s
+Compiler run successful!
+
+Ran 6 tests for test/unit/PactReactiveCoordinator.t.sol:PactReactiveCoordinatorTest
+[PASS] testAdminABATransferRejectsPrematureAndStaleAndAllowsReauth() (gas: 997872)
+[PASS] testExistingOrgOnboardingAndDelayedReorderedLifecycle() (gas: 766591)
+[PASS] testFuzzDynamicCoordinatorDispatches(bytes32,address,uint96) (runs: 10002, μ: 892299, ~: 909150)
+[PASS] testMultiOrgAllOriginsApprovalSettleCancelAndEncoding() (gas: 2718531)
+[PASS] testOriginRevocationReplacementDuplicateAckAndFunding() (gas: 2440993)
+[PASS] testRejectUnauthorizedServiceAndUnsupportedOrigin() (gas: 17836)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 16.20s (16.19s CPU time)
+
+Ran 1 test suite in 16.28s (16.20s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)

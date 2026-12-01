@@ -1,0 +1,23 @@
+=== COMPETITIVE LANDSCAPE AUDIT ===
+Sun Nov 29 03:02:47 UTC 2026
+=== PRODUCTS REVIEWED ===
+## 1. Zodiac
+## 2. Sablier
+## 3. Superfluid
+## 4. Safe
+## 5. Request Finance
+=== SOURCE LINKS ===
+https://docs.zodiac.eco/developers/roles
+https://docs.sablier.com/apps/features/vesting
+https://docs.sablier.com/support/faq
+https://blog.sablier.com/sablier-labs-is-entering-maintenance-mode
+https://help.superfluid.finance/en/articles/6927461-set-up-vesting-schedules
+https://help.safe.global/articles/3961440620-set-up-and-use-spending-limits
+https://help.safe.global/articles/9640607537-spending-limits-and-the-proposer-role
+https://help.safe.global/articles/5490514177-what-is-a-module
+https://help.safe.global/articles/6605478254-what-is-a-workspace
+https://help.request.finance/en/articles/9825973-approval-policies-overview
+=== CHECKSUM ===
+81ab379e5494b74e31a39354899256ee4b79077723dac95f3ab5f45b2c4edb7d  docs/research/COMPETITIVE_LANDSCAPE.md
+=== STATUS ===
+Status: Partial research completed

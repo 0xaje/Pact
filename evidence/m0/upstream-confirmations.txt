@@ -1,0 +1,42 @@
+PACT — UPSTREAM CONFIRMATIONS
+Date recorded: 2026-11-29
+
+1. REACTIVE OMNI LIBRARY PERMISSION
+
+Question:
+I noticed reactive-lib-omni currently has
+UNLICENSED SPDX identifiers and no LICENSE file.
+Is the library approved for use and redistribution
+in open-source hackathon submissions?
+
+Response:
+Yes, you can use the library as you sit fit
+
+Channel: Telegram
+Evidence: Developer-supplied transcription.
+Screenshot unavailable.
+
+Decision:
+Retain Pact's original implementation and minimal
+interface definitions. Do not claim that the
+upstream repository has a formal open-source license.
+
+2. ARBITRUM SEPOLIA SUPPORT
+
+Reported confirmation:
+Arbitrum Sepolia is not supported.
+
+Decision:
+Exclude Arbitrum Sepolia from Pact's architecture.
+Retain Ethereum Sepolia as a governance origin.
+
+Approved networks:
+- Ethereum Sepolia
+- Unichain Sepolia
+- Base Sepolia
+- Reactive Lasna
+
+Evidence limitation:
+Confirmations are reported by the project developer
+and have not been independently authenticated.
+

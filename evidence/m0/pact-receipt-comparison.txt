@@ -1,0 +1,30 @@
+=== RPC RECEIPT COMPATIBILITY CONTROL ===
+Sun Nov 29 01:50:12 UTC 2026
+
+=== Reactive Lasna ===
+{
+  "network": "Reactive Lasna",
+  "transaction": "0x67916397de2913543286c4e5ebd0db4efa8a2d6b6a0d4d6ad94481bcf96c728b",
+  "status": "0x1",
+  "gasUsed": 129692,
+  "cumulativeGasUsed": 0,
+  "effectiveGasPrice": null,
+  "cumulativeGasInvariant": false,
+  "foundryExitCode": 1,
+  "foundryError": "Error: deserialization error: invalid type: null, expected a 16 byte hex string at line 1 column 3886\n\nContext:\n- invalid type: null, expected a 16 byte hex string at line 1 column 3886"
+}
+
+=== Base Sepolia ===
+{
+  "network": "Base Sepolia",
+  "transaction": "0x5e105d2303aaf7b2173024769e431e941dae662cd4574a3fc2d5dcf10eaf5743",
+  "status": "0x1",
+  "gasUsed": 289073,
+  "cumulativeGasUsed": 408550,
+  "effectiveGasPrice": "0x5b8d80",
+  "cumulativeGasInvariant": true,
+  "foundryExitCode": 0,
+  "foundryError": ""
+}
+
+=== CONTROL COMPARISON COMPLETED ===

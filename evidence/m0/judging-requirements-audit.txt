@@ -1,0 +1,35 @@
+=== M0.16C JUDGING REQUIREMENTS AUDIT ===
+Sun Nov 29 03:10:50 UTC 2026
+=== DOCUMENT SECTIONS ===
+## 1. Official source
+## 2. Competition information
+## 3. Official judging structure
+## 4. Pact internal execution rubric
+## 5. Pact internal integration rubric
+## 6. Pact internal usefulness rubric
+## 7. Pact internal craft rubric
+## 8. Internal acceptance requirements
+## 9. Official submission requirements
+## 10. Additional Pact requirements
+## 11. Outstanding verification
+=== OFFICIAL SOURCES ===
+https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/
+https://dorahacks.io/hackathon/reactive-omni-buildathon/
+=== INTERNAL SCORING ===
+Maximum: 25 points.
+Maximum: 25 points.
+Maximum: 25 points.
+Maximum: 25 points.
+=== OUTSTANDING REQUIREMENTS ===
+## 11. Outstanding verification
+
+- Exact submission deadline time and timezone.
+- Additional DoraHacks submission requirements.
+- Direct user research feedback.
+- Final implementation evidence.
+
+No official judging score is claimed.
+
+END OF JUDGING REQUIREMENTS
+=== CHECKSUM ===
+b4d569b56e571241f3924911b6d615922f0f4f20a2260500bdadebf24ae90044  docs/JUDGING_CRITERIA.md

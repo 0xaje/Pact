@@ -1,0 +1,52 @@
+=== PACT FIVE-NETWORK VERIFICATION ===
+Sat Nov 28 23:02:16 UTC 2026
+
+=== BASE SEPOLIA ===
+Expected chain ID: 84532
+Actual chain ID: 84532
+PASS: Chain ID verified
+Latest block:
+64925341
+Wallet balance:
+0.000000000000000000
+
+=== ARBITRUM SEPOLIA ===
+Expected chain ID: 421614
+Actual chain ID: 421614
+PASS: Chain ID verified
+Latest block:
+333517199
+Wallet balance:
+0.000000000000000000
+
+=== UNICHAIN SEPOLIA ===
+Expected chain ID: 1301
+Actual chain ID: 1301
+PASS: Chain ID verified
+Latest block:
+69054512
+Wallet balance:
+0.000000000000000000
+
+=== ETHEREUM SEPOLIA ===
+Expected chain ID: 11155111
+Actual chain ID: 11155111
+PASS: Chain ID verified
+Latest block:
+12233004
+Wallet balance:
+0.000000000000000000
+
+=== REACTIVE LASNA ===
+Expected chain ID: 5318007
+Actual chain ID: 5318007
+PASS: Chain ID verified
+Latest block:
+9491076
+Wallet balance:
+0.000000000000000000
+
+=== BASE USDC BALANCE ===
+0
+
+=== VERIFICATION COMPLETE ===

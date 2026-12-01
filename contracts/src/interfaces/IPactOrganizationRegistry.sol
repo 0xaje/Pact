@@ -66,4 +66,6 @@ interface IPactOrganizationRegistry {
         uint256 chainId,
         address emitter
     ) external view returns (bool);
+
+    function orgEpoch(bytes32 orgId) external view returns (uint64);
 }

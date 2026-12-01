@@ -1,0 +1,16 @@
+=== RPC FAILURE HANDLING TESTS ===
+Sun Nov 29 01:26:30 UTC 2026
+PASS: Unavailable RPC endpoint
+Failure type: CalledProcessError
+No fabricated result returned
+PASS: Unsupported live contract function
+Failure type: CalledProcessError
+No fabricated result returned
+
+=== LIVE SERVICE RECOVERY ===
+PASS: Genuine blockchain reads remain operational
+Dispatch count: 3
+Execution count: 3
+Recorded probe units: 150000000
+
+RPC tests: 3/3 passed

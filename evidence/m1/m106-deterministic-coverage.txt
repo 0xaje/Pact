@@ -1,0 +1,19 @@
+=== PACT M1.06 DETERMINISTIC OPERATION COVERAGE ===
+Mon Nov 30 20:46:34 UTC 2026
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 11682588)
+    ├─ emit OpCoverage(action: "deposit", succeeded: 4, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "withdraw", succeeded: 1, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "approveFunded", succeeded: 3, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "approveUnfunded", succeeded: 3, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "settlePartial", succeeded: 2, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "settleComplete", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "cancelFunded", succeeded: 2, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "cancelUnfunded", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "cancelTombstone", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "reconsiderLocal", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "reconsiderRemote", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "unsolicited", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "deficitInject", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "deficitRecover", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "unauthorized", succeeded: 0, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+EXIT_CODE=0

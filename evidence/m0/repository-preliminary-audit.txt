@@ -1,0 +1,75 @@
+main
+?? .gitignore
+?? AGENTS.md
+?? LICENSE
+?? PACT_MASTER_PLAN.md
+?? README.md
+?? apps/
+?? contracts/
+?? deployments/
+?? docs/
+?? evidence/
+=== M0.17 PRELIMINARY REPOSITORY AUDIT ===
+
+=== CURRENT BRANCH ===
+
+=== GIT STATUS ===
+
+=== GITIGNORE ===
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystores/
+secrets/
+
+# Build artifacts
+dist/
+build/
+.next/
+out/
+cache/
+broadcast/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+
+=== POTENTIALLY SENSITIVE FILES ===
+Sensitive filename findings: 0
+
+=== LARGE FILES ===
+
+=== SUBMODULES ===
+
+=== ROOT FILES ===
+.git
+.gitignore
+AGENTS.md
+LICENSE
+PACT_MASTER_PLAN.md
+README.md
+apps
+contracts
+deployments
+docs
+evidence
+packages
+scripts
+
+=== SUMMARY ===
+Preliminary repository audit completed.
+Full content-based credential scan remains required.
+No files staged or committed.

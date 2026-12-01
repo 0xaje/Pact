@@ -1,0 +1,100 @@
+=== PACT FOUNDRY VERIFICATION ===
+Sat Nov 28 22:37:21 UTC 2026
+=== FOUNDRY VERSIONS ===
+forge 0.3.0 (5a8bd89 2024-12-20T08:46:21.555250780Z)
+cast 0.3.0 (5a8bd89 2024-12-20T08:46:21.564365462Z)
+anvil 0.3.0 (5a8bd89 2024-12-20T08:46:21.565569027Z)
+=== SOLIDITY COMPILER CACHE ===
+=== FOUNDRY BUILD OPTIONS ===
+Build the project's smart contracts
+
+Usage: forge build [OPTIONS] [PATHS]...
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -j, --threads <THREADS>
+          Number of threads to use. Specifying 0 defaults to the number of logical cores
+          
+          [aliases: jobs]
+
+Build options:
+      --names
+          Print compiled contract names
+
+      --sizes
+          Print compiled contract sizes. Constructor argument length is not included in the calculation of initcode
+          size
+
+      --ignore-eip-3860
+          Ignore initcode contract bytecode size limit introduced by EIP-3860
+
+      --no-cache
+          Disable the cache
+
+      --eof
+          Use EOF-enabled solc binary. Enables via-ir and sets EVM version to Prague. Requires Docker to be
+          installed.
+          
+          Note that this is a temporary solution until the EOF support is merged into the main solc release.
+
+      --skip <SKIP>...
+          Skip building files whose names contain the given filter.
+          
+          `test` and `script` are aliases for `.t.sol` and `.s.sol`.
+
+  [PATHS]...
+          Build source files from specified paths
+
+Cache options:
+      --force
+          Clear the cache and artifacts folder and recompile
+
+Linker options:
+      --libraries <LIBRARIES>
+          Set pre-linked libraries
+          
+          [env: DAPP_LIBRARIES=]
+
+Compiler options:
+      --ignored-error-codes <ERROR_CODES>
+          Ignore solc warnings by error code
+
+      --deny-warnings
+          Warnings will trigger a compiler error
+
+      --no-auto-detect
+          Do not auto-detect the `solc` version
+=== RPC COMMAND SUPPORT ===
+Get the Ethereum chain ID
+
+Usage: cast chain-id [OPTIONS]
+
+Options:
+  -r, --rpc-url <URL>
+          The RPC endpoint
+          
+          [env: ETH_RPC_URL=]
+
+      --flashbots
+          Use the Flashbots RPC URL with fast mode (<https://rpc.flashbots.net/fast>).
+          
+          This shares the transaction privately with all registered builders.
+          
+          See: <https://docs.flashbots.net/flashbots-protect/quick-start#faster-transactions>
+
+      --jwt-secret <JWT_SECRET>
+          JWT Secret for the RPC endpoint.
+          
+          The JWT secret will be used to create a JWT for a RPC. For example, the following can be used to simulate
+          a CL `engine_forkchoiceUpdated` call:
+          
+          cast rpc --jwt-secret <JWT_SECRET> engine_forkchoiceUpdatedV2
+          '["0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc",
+          "0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc",
+          "0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc"]'
+          
+          [env: ETH_RPC_JWT_SECRET=]
+
+=== VERIFICATION COMPLETE ===

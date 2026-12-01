@@ -1,0 +1,15 @@
+{
+  "source": "live_testnet_contracts",
+  "observed_at": "2026-11-29T01:16:17.900570+00:00",
+  "reactive_chain_id": 5318007,
+  "destination_chain_id": 84532,
+  "reactive_contract": "0x1979b3CEaC973E007a2cf532D28e608a92F59415",
+  "destination_contract": "0x4c4bF60f9B7d3b2b9fAE6fc3c9F73C9EAaFff137",
+  "dispatch_count": 3,
+  "execution_count": 3,
+  "recorded_probe_units": 150000000,
+  "reactive_debt_wei": 0,
+  "destination_debt_wei": 0,
+  "financial_settlement_verified": false,
+  "amount_type": "probe_units_not_USDC"
+}

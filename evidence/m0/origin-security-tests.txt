@@ -1,0 +1,18 @@
+=== PACT ORIGIN SECURITY TESTS ===
+Sat Nov 28 23:47:57 UTC 2026
+No files changed, compilation skipped
+
+Ran 7 tests for test/unit/PactOriginProbe.t.sol:PactOriginProbeTest
+[PASS] testAuthorizedRequest() (gas: 30587)
+[PASS] testFuzzPositiveAmount(uint256) (runs: 1000, μ: 30734, ~: 30734)
+[PASS] testRejectInvalidOperator() (gas: 33106)
+[PASS] testRejectUnauthorizedOperator() (gas: 142986)
+[PASS] testRejectZeroAmount() (gas: 8596)
+[PASS] testRequestIdDerivation() (gas: 30116)
+[PASS] testUniqueRequestIds() (gas: 33830)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 35.91ms (34.65ms CPU time)
+
+Ran 1 test suite in 39.99ms (35.91ms CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
+=== TEST SOURCE CHECKSUM ===
+5ab14ffed09137e06eafb5401189e9570c36d8d71eeadd510664012b0d1eb53d  contracts/test/unit/PactOriginProbe.t.sol
+PASS: Origin security test suite

@@ -1,0 +1,35 @@
+=== M0.16D FUNCTIONAL REQUIREMENTS AUDIT ===
+Sun Nov 29 03:12:56 UTC 2026
+=== FUNCTIONAL REQUIREMENTS ===
+FR-001 [P0]: Organization and permissions.
+FR-002 [P0]: Treasury funding.
+FR-003 [P0]: Treasury accounting.
+FR-004 [P0]: AI evaluation.
+FR-005 [P0]: Governance authorization.
+FR-006 [P0]: Multi-chain governance.
+FR-007 [P0]: Atomic reservations.
+FR-008 [P0]: Overcommitment prevention.
+FR-009 [P0]: Reactive coordination.
+FR-010 [P0]: Milestone settlement.
+FR-011 [P0]: Partial payments.
+FR-012 [P0]: Cancellation.
+FR-013 [P0]: Replay protection.
+FR-014 [P0]: Offline execution.
+FR-015 [P0]: Execution monitoring.
+FR-016 [P1]: Autonomous reconsideration.
+FR-017 [P0]: Failure recovery.
+FR-018 [P1]: Alternative AI provider.
+FR-019 [P0]: Repeatable judge testing.
+FR-020 [P0]: Public responsive application.
+=== REQUIREMENT COUNT ===
+20
+=== P0 REQUIREMENT COUNT ===
+18
+=== ACCEPTANCE TEST COUNT ===
+24
+=== CHECKSUM ===
+0db893bc34c1b67da02c2f79809e5e2e44aae919bd94db6343dc62223dc3e35c  docs/FUNCTIONAL_REQUIREMENTS.md
+=== COMPLETION MARKER ===
+M1 remains blocked until final M0 approval.
+
+END OF FUNCTIONAL REQUIREMENTS

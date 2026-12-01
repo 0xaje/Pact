@@ -1,0 +1,61 @@
+PACT M0.15 COMPETITIVE SOURCE VERIFICATION
+Date: 2026-11-29
+
+SAFE - DOCUMENTATION REVIEWED
+https://help.safe.global/articles/9640607537-spending-limits-and-the-proposer-role
+https://help.safe.global/articles/5490514177-what-is-a-module
+
+Supports spending allowances, multisig workflows,
+custom modules and automated DAO execution.
+
+ZODIAC - DOCUMENTATION REVIEWED
+https://docs.zodiac.eco/developers/roles
+https://docs.zodiac.eco/developers/roles/allowances
+
+Supports granular onchain permissions, spending
+quotas and scoped AI-agent access.
+
+SABLIER - DOCUMENTATION REVIEWED
+https://docs.sablier.com/support/faq
+https://docs.sablier.com/reference/flow/diagrams
+
+Supports funded streams, cancellation and
+covered versus uncovered debt accounting.
+
+SUPERFLUID - DOCUMENTATION REVIEWED
+https://help.superfluid.finance/en/articles/6927461-set-up-vesting-schedules
+
+Supports scheduled vesting, payment streams
+and automatic replenishment functionality.
+
+REQUEST FINANCE - DOCUMENTATION REVIEWED
+https://help.request.finance/en/articles/9825973-approval-policies-overview
+
+Supports conditional and multistep
+payment approval workflows.
+
+CONCLUSION
+
+Existing products already provide substantial
+financial automation and spending safeguards.
+
+Pact's proposed differentiation is the combination of:
+
+1. Multiple governance origins.
+2. Authoritative shared treasury accounting.
+3. Atomic solvency and reservation enforcement.
+4. Authorized milestone settlement.
+5. Automatic reconsideration of unfunded approvals.
+6. Runtime AI assessment with deterministic safeguards.
+7. Reactive cross-chain execution.
+
+These are proposed product capabilities.
+Financial implementation remains pending.
+
+Reviewed documentation does not establish
+that competing products cannot implement
+an equivalent workflow.
+
+No claim of universal market uniqueness.
+No competitor runtime testing performed.
+No product scope changes required.

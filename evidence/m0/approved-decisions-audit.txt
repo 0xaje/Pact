@@ -1,0 +1,83 @@
+=== M0.16H APPROVED DECISIONS AUDIT ===
+Sun Nov 29 03:26:05 UTC 2026
+=== FUNCTIONAL REQUIREMENT PRIORITY ===
+FR-016 [P0]: Autonomous reconsideration.
+=== P0 COUNT ===
+19
+=== P1 COUNT ===
+1
+=== LICENSE ===
+MIT License
+
+Copyright (c) 2026 Pact Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+=== README LICENSE SECTION ===
+## License
+
+Original Pact software is licensed under the MIT License.
+
+See [LICENSE](LICENSE) for details.
+
+Third-party dependencies remain subject to their respective
+license terms and applicable permissions.
+=== OWNER APPROVAL ===
+PACT PROJECT OWNER APPROVAL RECORD
+
+Date: 2026-11-29
+Milestone: M0.16H
+Source: Project owner conversation
+
+Exact approval:
+
+"I approve FR-016 as P0 and the repository license decision as MIT."
+
+Decision 1:
+FR-016 autonomous commitment reconsideration
+is classified as P0 - Mandatory.
+
+Decision 2:
+Original Pact software is licensed under MIT.
+
+The MIT license does not override third-party
+licensing terms or establish redistribution rights
+over independently owned software.
+
+This approval does not authorize M1 implementation,
+new deployments, or additional spending.
+
+END OF OWNER APPROVAL RECORD
+=== REMAINING PRIORITY REFERENCES ===
+PACT_MASTER_PLAN.md:52:5. Autonomous reconsideration of unfunded commitments
+PACT_MASTER_PLAN.md:237:Demonstrate autonomous reconsideration of an
+docs/FUNCTIONAL_REQUIREMENTS.md:75:FR-016 [P0]: Autonomous reconsideration.
+docs/FUNCTIONAL_REQUIREMENTS.md:127:Cancellation and reconsideration may occur
+docs/CURRENT_STATUS.md:89:- FR-016 is approved as P0.
+docs/CURRENT_STATUS.md:110:- Verify approved FR-016 priority consistency.
+docs/PROGRESS.md:59:FR-016 promoted to P0 with project owner approval.
+docs/MILESTONE_EXECUTION.md:65:- Eligibility and reconsideration logic.
+docs/MILESTONE_EXECUTION.md:92:- Autonomous commitment reconsideration.
+docs/MILESTONE_EXECUTION.md:163:- Cancellation and reconsideration.
+=== UPDATED CHECKSUMS ===
+f3c879476b0802ecffe5ce6a4bdb02e6fed57934f677a7500d285a69857d9b60  LICENSE
+eecdcfb87d0c8ed0ef69ff808db39c558064e8106dde07ff58ae2968cbffb565  README.md
+50d84fc38b527e90bfdb11625d99fb12d6598d8a7ff357af78ebbd456b15a6e3  docs/FUNCTIONAL_REQUIREMENTS.md
+d8b8070a3784ca91cd32094e7db1ece6c180eaffa0d5aaeb3e43f582b2e68688  docs/CURRENT_STATUS.md
+5bcb93a604b117d546f1985889355690c08ef1ee647bc056f0a9f5b84aaccda4  docs/PROGRESS.md
+6ad814fdbd0142044112d5a2dd7329b3e7c732aebea96b58023a5d0df790c8c9  evidence/m0/owner-approvals.txt

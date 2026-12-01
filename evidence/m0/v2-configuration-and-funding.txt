@@ -1,0 +1,36 @@
+=== PACT V2 CONFIGURATION AND FUNDING ===
+Sun Nov 29 00:14:46 UTC 2026
+=== DESTINATION DEPLOYMENT RECEIPT ===
+
+blockHash               0x3d6758563d664adfa4b275f908a4123ad5c03befca7909c90a2155fbfcaea2b7
+blockNumber             64946945
+contractAddress         0x4c4bF60f9B7d3b2b9fAE6fc3c9F73C9EAaFff137
+cumulativeGasUsed       666433
+effectiveGasPrice       6000000
+from                    0x3c771501BD95e96e8d68d2C2df66F828A120B52e
+gasUsed                 588510
+logs                    []
+logsBloom               0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+root                    
+status                  1 (success)
+transactionHash         0x31266001db2347c26cce4fb3345a5da6592013944a64fdc09412091d0b20edb0
+transactionIndex        2
+type                    2
+blobGasPrice            
+blobGasUsed             774702
+authorizationList       
+daFootprintGasScalar             "0x1be"
+l1BaseFeeScalar             "0x44d"
+l1BlobBaseFee             "0x157f01e4e"
+l1BlobBaseFeeScalar             "0xa118b"
+l1Fee             "0x6044ebb0eb2"
+l1GasPrice             "0xe"
+l1GasUsed             "0x6c97"
+=== DESTINATION AUTHENTICATION ===
+Provider: 0x476F44b11F5C942c58f4c8E3d0300E5710743585
+Authorized Reactive: 0x1979b3CEaC973E007a2cf532D28e608a92F59415
+=== CONFIGURE REACTIVE DESTINATION ===
+Error: deserialization error: invalid type: null, expected a 16 byte hex string at line 1 column 1575
+
+Context:
+- invalid type: null, expected a 16 byte hex string at line 1 column 1575

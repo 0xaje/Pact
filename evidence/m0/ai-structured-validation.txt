@@ -1,0 +1,26 @@
+=== STRUCTURED AI VALIDATION ===
+Sun Nov 29 01:22:01 UTC 2026
+=== AI TOOL REQUEST ===
+Requested tool: get_execution_state
+=== STRUCTURED AI RESPONSE ===
+{
+  "dispatch_count": 3,
+  "execution_count": 3,
+  "recorded_probe_units": 150000000,
+  "reactive_debt_wei": 0,
+  "destination_debt_wei": 0,
+  "financial_settlement_verified": false,
+  "amount_type": "probe_units_not_USDC"
+}
+
+=== DETERMINISTIC VALIDATION PASSED ===
+Reactive dispatches: 3
+Completed executions: 3
+Recorded probe units: 150,000,000
+Reactive debt: 0 wei
+Destination debt: 0 wei
+Financial settlement verified: False
+
+Probe units are recorded numerical values, not tokens.
+Operational debt is not total execution cost.
+Probe execution does not establish financial settlement.

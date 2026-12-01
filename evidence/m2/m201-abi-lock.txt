@@ -1,0 +1,98 @@
+=== PACT M2.01 / M2.02 AUTHORITATIVE ABI & SELECTOR LOCK ===
+Date: 2026-12-01T00:04:07Z
+Base Commit: 86a18680500422f52a84fa9ebd0fe82bf8baae2b
+Compiler: forge 0.3.0 (5a8bd89 2024-12-20T08:46:21.555250780Z)
+
+=== 1. EXISTING PACT TREASURY M2-FACING SELECTORS ===
+  "approveCommitment(bytes32,bytes32,uint256,address,bytes32,address,uint256)": "5945fde6",
+  "cancelRemoteCommitment(bytes32,bytes32,uint256,address,bytes32,uint256,address)": "1fd73ed0",
+  "computeCommitmentId(uint256,address,bytes32,bytes32)": "8571ee03",
+  "getCommitment(bytes32,bytes32)": "c19cc87a",
+  "getOrgAccounting(bytes32)": "9c996700",
+  "getReconsiderationState(bytes32)": "e1de8354",
+  "reconsiderRemoteCommitments(bytes32,uint256)": "e0c232fb",
+  "setReactiveGateway(address)": "9a3710cc",
+  "settleRemoteMilestone(bytes32,bytes32,uint256,address,uint256,uint256,address)": "b3da6fe9",
+
+=== 2. UPDATED PACT ORGANIZATION REGISTRY SELECTORS & EVENTS ===
+{
+  "BASE_SEPOLIA()": "506e0dac",
+  "ETHEREUM_SEPOLIA()": "698b29b9",
+  "UNICHAIN_SEPOLIA()": "49eadc96",
+  "checkRole(bytes32,address,uint8)": "8f17383d",
+  "configureOrigin(bytes32,uint256,address,bool)": "e8c6530c",
+  "createOrganization(string,address)": "69cbf44f",
+  "getOrganization(bytes32)": "22b3cd4e",
+  "getOriginConfig(bytes32,uint256)": "e1c9c2e6",
+  "grantRole(bytes32,address,uint8)": "7f8c70a8",
+  "isActiveOrg(bytes32)": "04e4c241",
+  "isAuthorizedOrigin(bytes32,uint256,address)": "f9fb8115",
+  "orgEpoch(bytes32)": "7a83d5bf",
+  "orgNonce()": "c838740b",
+  "revokeRole(bytes32,address,uint8)": "8508b019",
+  "setOrganizationActive(bytes32,bool)": "db90d3d2",
+  "transferOrgAdmin(bytes32,address)": "21bebfd5"
+}
+{
+  "OrgAdminTransferred(bytes32,address,address)": "0x18ecd4284d1a44e972a7f5c72ffd4be113035c7b85d56425ab30ebde0ea1ec76",
+  "OrgEpochUpdated(bytes32,uint64)": "0xe1b3f07c64bd18f56b7a2f8b36d47e21bd7d4b2b073f753e3721cd401991e5c0",
+  "OrganizationCreated(bytes32,address,string,uint256)": "0x3e593b27b72277702561f73a85195c02dd25b324183253d096a6e84b53d7ce74",
+  "OrganizationStatusUpdated(bytes32,bool)": "0x4df16f1cebd12abb3691779d4511e7ef6510f8a84a7d8da9f7b679270a4897a4",
+  "OriginConfigured(bytes32,uint256,address,bool)": "0x879c83727db4c53e6f99712b8312b19844a97957cbe00d6408fbfcc9e6a32ff0",
+  "RoleGranted(bytes32,address,uint8,address)": "0xb3010ba2f2e052beaecab32c502de510afd2d96b03236fdeed8284456aff86e7",
+  "RoleRevoked(bytes32,address,uint8,address)": "0x174efb0bc45c0afef0799cf77a11458784d7737bb5d1dd13fc535ecc096258a8"
+}
+
+=== 3. COMPILED PactGovernanceOrigin SELECTORS & EVENTS (M2.02) ===
+{
+  "BASE_SEPOLIA()": "506e0dac",
+  "ETHEREUM_SEPOLIA()": "698b29b9",
+  "ROLE_EXECUTOR()": "d958ddf6",
+  "ROLE_VERIFIER()": "ecf496f7",
+  "UNICHAIN_SEPOLIA()": "49eadc96",
+  "approveCommitment(bytes32,address,uint64,bytes32,address,uint256)": "cb144b05",
+  "authorizeMilestone(bytes32,address,uint64,uint256,address,bytes32,uint256,address,uint256)": "bcc3ab4e",
+  "cancelCommitment(bytes32,address,uint64,uint256,address,bytes32)": "7bdb5a56",
+  "computeCommitmentId(uint256,address,bytes32,bytes32)": "8571ee03",
+  "computeMilestoneId(bytes32,uint256)": "7eba9e29",
+  "computeScopeKey(bytes32,address,uint64)": "c4e7e4c6",
+  "highestInitializedEpoch(bytes32,address)": "53e212b5",
+  "initializeOrgScope(bytes32,uint64)": "102f65ca",
+  "registry()": "7b103999",
+  "scopeInitialized(bytes32)": "b7a4514b",
+  "scopeRoles(bytes32,address)": "6b1f1253",
+  "setScopeRole(bytes32,uint64,address,uint8,bool)": "d55eb6e1",
+  "syncExistingOrg(bytes32)": "45f5f208"
+}
+{
+  "DuplicateOriginInstructionIgnored(bytes32,bytes32)": "0x2ecf4df7e2f478ee96a114cb07ea1b81d1d1d783acfd98c3ca4b8d13a0b808c5",
+  "ExistingOrgSynced(bytes32,address,uint64,bool)": "0x61088f6a869c2abe993d387e29a0383178471d6b19136fa9e832c0577360eff5",
+  "OrgScopeInitialized(bytes32,address,uint64)": "0x24966a587e4dff664bd0c74fc91caf22c22315e808cbaf575cad7b66e6e9781f",
+  "OriginCommitmentApproved(bytes32,bytes32,address,uint64,address,uint256,address)": "0x5a637d97f85509fb3ac01faa4a47da0b610fdd9935d6e5fc29510765a769e09f",
+  "OriginCommitmentCancelled(bytes32,bytes32,address,uint64,uint256,address,bytes32,address)": "0xcf8bd8f52b9d075efd63a875e0793a4ee4f734ca954e0d70fec8496c734229f2",
+  "OriginMilestoneAuthorized(bytes32,bytes32,address,uint64,uint256,address,uint256,address)": "0x660931f34f587f891cc3c840f1dfef48c5a2c43456d58ec38916012cc011c941",
+  "ScopeRoleUpdated(bytes32,address,uint64,address,uint8)": "0xfa72fcd418cf317468d83c89f4e477752055ed091acb84ac6b91a5850cd8838c"
+}
+
+=== 4. EXISTING IReactiveOmni SELECTORS ===
+requestCallbackV_1_0((uint256,address,uint64,bytes)): 0x6407b0c1
+subscribe(uint256,address,uint256,uint256,uint256,uint256): 0x5a6aced0
+unsubscribe(uint256,address,uint256,uint256,uint256,uint256): 0x2f807336
+debt(address): 0x9b6c56ec
+pay(uint256): 0xc290d691
+react((uint256,address,uint256,uint256,uint256,uint256,bytes,uint256,uint256,uint256,uint256,uint256)): 0x0d152c2c
+
+=== 5. PROPOSED M2 PactDestinationReceiver & PactReactiveCoordinator SELECTORS & EVENTS ===
+executeApprove(address,bytes32,bytes32,bytes32,address,uint64,bytes32,uint256,address,bytes32,address,uint256): 0x64b0804a
+executeSettle(address,bytes32,bytes32,bytes32,address,uint64,bytes32,uint256,address,uint256,uint256,address): 0xc62482e8
+executeCancel(address,bytes32,bytes32,bytes32,address,uint64,bytes32,uint256,address,bytes32,uint256,address): 0xc66b4c4b
+executeReconsider(address,bytes32,bytes32,bytes32,uint256,uint256,uint256,bytes32,uint256): 0x37ce20e8
+event CallbackExecutionAcknowledged(bytes32 indexed executionId, bytes32 indexed payloadHash, uint8 actionType, uint8 resultCode): 0x24bd423609ef75a072aa0ec9f9616d896623cecec97cd22cb130888f62093a4e
+event DuplicateExecutionIgnored(bytes32 indexed executionId): 0x2df33182606262ba439ddfe93e5b80276dbd94585beae6e719b587edb290f455
+retryCallback(bytes32,uint64): 0x47181d2a
+retryReconsiderationWithSmallerBatch(bytes32,uint256,uint64): 0x998359fc
+resetExhaustedDispatch(bytes32): 0xaab491cb
+setReconsiderBatchSize(uint256): 0x5740b1ba
+coverDebt(): 0x7a90b990
+event CallbackDispatched(bytes32 indexed executionId, bytes32 indexed payloadHash, uint8 actionType, uint256 indexed sourceChainId, bytes32 orgId, uint64 gasLimit): 0x526070ee56a1692a4cb54a87151f59a22b69459936f174d3575f9297cc153ec2
+event CallbackAcknowledged(bytes32 indexed executionId, bytes32 indexed payloadHash, uint8 actionType, uint8 resultCode): 0xdb78abc2c08041a0c6ca8ddf7dead08b7efcd38df33aeec3d374167e9630ece2

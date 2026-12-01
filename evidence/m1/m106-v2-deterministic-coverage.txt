@@ -1,0 +1,30 @@
+=== PACT M1.06 V2 DETERMINISTIC TARGETED & COVERAGE ===
+Mon Nov 30 21:01:05 UTC 2026
+No files changed, compilation skipped
+
+Ran 4 tests for test/invariant/PactTreasury.invariant.t.sol:PactTreasuryAdversarialTest
+[PASS] testDeterministic_ActivePassQueueMutations() (gas: 11831789)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 13917998)
+[PASS] testDeterministic_CustodyDeficitAllEntryPoints() (gas: 950813)
+[PASS] testDeterministic_ZeroFunded26ItemContinuation() (gas: 7799235)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 12.07ms (20.72ms CPU time)
+
+Ran 1 test suite in 14.71ms (12.07ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+[PASS] testDeterministic_AllTransitionsAndCoverage() (gas: 13917998)
+    ├─ emit OpCoverage(action: "deposit", succeeded: 5, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "withdraw", succeeded: 1, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "approveFunded", succeeded: 3, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "approveUnfunded", succeeded: 3, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "settlePartial", succeeded: 2, expectedRejected: 3, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "settleComplete", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 2)
+    ├─ emit OpCoverage(action: "cancelFunded", succeeded: 2, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "cancelUnfunded", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "cancelTombstone", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "reconsiderProductive", succeeded: 2, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "reconsiderNoOp", succeeded: 0, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 1)
+    ├─ emit OpCoverage(action: "tokenFailure", succeeded: 2, expectedRejected: 2, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "unsolicited", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "deficitInject", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "deficitRecover", succeeded: 1, expectedRejected: 0, unexpectedFailed: 0, idempotentNoOp: 0)
+    ├─ emit OpCoverage(action: "unauthorized", succeeded: 0, expectedRejected: 1, unexpectedFailed: 0, idempotentNoOp: 0)
+EXIT_CODE=0
