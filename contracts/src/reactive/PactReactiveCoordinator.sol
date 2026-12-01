@@ -310,6 +310,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     event DuplicateEventIgnored(bytes32 indexed executionId);
     event UnknownExecutionAckIgnored(bytes32 indexed executionId);
     event DuplicateAckIgnored(bytes32 indexed executionId);
+    event UnrecognizedAckResultIgnored(bytes32 indexed executionId, uint8 resultCode);
     event ConflictingAckIgnored(
         bytes32 indexed executionId,
         bytes32 expectedPayloadHash,
@@ -1650,6 +1651,13 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                 d.payloadHash,
                 ackPayloadHash
             );
+            return;
+        }
+        // Fail closed until M2.04 defines and verifies the receiver result ABI.
+        // Existing coordinator tests use 2 as their successful outcome.
+        // This provisional allowlist must be reconciled with the actual receiver.
+        if (resultCode != 2) {
+            emit UnrecognizedAckResultIgnored(executionId, resultCode);
             return;
         }
         d.status = DispatchStatus.ACKNOWLEDGED;
