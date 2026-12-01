@@ -348,12 +348,12 @@ contract PactReactiveCoordinatorTest {
                 chainId,
                 emitter,
                 uint256(
-                    keccak256("OrgScopeInitialized(bytes32,address,uint64)")
+                    keccak256("RemoteScopeActivated(bytes32,address,uint64,uint64)")
                 ),
                 uint256(orgId),
                 uint256(uint160(scopeAdmin)),
                 uint256(scopeEpoch),
-                "",
+                abi.encode(uint64(1)),
                 3,
                 0
             )
