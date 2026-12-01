@@ -618,6 +618,7 @@ contract PactGovernanceOriginTest {
     }
 
     function testBaseOriginRegistrySyncAndAuthoritativeRoleEnforcement() public {
+        vm.chainId(84532);
         vm.expectEmit(true, true, false, true);
         emit ExistingOrgSynced(orgA, ADMIN_A, 1, true);
         baseOrigin.syncExistingOrg(orgA);
