@@ -394,4 +394,16 @@ They cannot replace genuine testnet acceptance evidence.
 - **VR-014 — Stop on critical uncertainty:** When essential financial, security or implementation information cannot be verified, stop the affected operation and disclose the blocker.
 - **VR-015 — Final quality gate:** Before submitting any completed milestone, perform a second review of the implementation, documentation, tests, evidence and acceptance criteria. Passing tests alone do not establish complete correctness.
 
+## Continuous Owner-Instruction Compliance (VR-016 to VR-022)
+
+- **VR-016 — Continuous compliance:** Before, during and after every meaningful action, and at least every minute during active development work, recheck the approved plan, owner instructions, current milestone, repository state and authorization boundaries. Repeat this check before every tool call, command, edit, prompt, commit, push or deployment. Do not rely on memory alone when authoritative records are available.
+- **VR-017 — No unilateral overrides:** Never replace, reinterpret away, weaken or supersede an explicit owner instruction or approved decision without explicit owner approval of that specific change. Permission for one action does not imply permission for another.
+- **VR-018 — Main-only development:** Enforce Section 16. Verify the target branch is main before every repository mutation. Do not create, switch to, develop on or push to another branch without explicit owner authorization.
+- **VR-019 — Stop on contradiction:** If a proposed or completed action conflicts with any approved instruction, stop the affected work, disclose the conflict, preserve existing work and obtain approval for any necessary corrective action outside existing authorization.
+- **VR-020 — Maintain continuity:** Keep a current record of approved decisions, completed actions, outstanding work, errors, evidence and next authorized steps. Re-read relevant records after interruptions or context changes.
+- **VR-021 — Verify actual outcomes:** Compare every action's actual result against its intended outcome and the approved acceptance criteria. Correct discrepancies before progressing; never report an unexecuted or unverified action as successful.
+- **VR-022 — Final compliance check:** Before reporting progress or proposing the next action, review all applicable rules and verify that the report, proposed action and actual project state agree. Disclose blockers, deviations and unresolved verification honestly.
+
+These rules supplement all existing instructions; none of the existing rules are revoked. Continuous checks apply while actively working, not while the agent is idle or unavailable.
+
 END OF MANDATORY INSTRUCTIONS
