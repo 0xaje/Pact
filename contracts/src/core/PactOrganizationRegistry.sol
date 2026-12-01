@@ -21,7 +21,7 @@ contract PactOrganizationRegistry is IPactOrganizationRegistry {
     mapping(bytes32 => uint64) private _orgEpochs;
 
     mapping(bytes32 => mapping(uint256 => uint64))
-        public originGeneration;
+        public override originGeneration;
 
     error InvalidAddress();
     error InvalidName();
