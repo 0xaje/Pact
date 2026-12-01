@@ -17,6 +17,30 @@ COMMITMENT="0x1ac63b01c2bb86c31e4c0d2cef984ac271b2705cf7b9fd9907a5d0ce9f20a029"
 die(){ echo "FAIL: $*" >&2; exit 1; }
 check_eq(){ local actual="$1" expected="$2" name="$3"; actual="${actual%% *}"; [[ "${actual,,}" == "${expected,,}" ]] || die "$name: expected $expected, got $actual"; echo "PASS $name: $actual"; }
 call(){ local rpc="$1" addr="$2" sig="$3"; shift 3; cast call "$addr" "$sig" "$@" --rpc-url "$rpc"; }
+echo "=== Source-chain block observations (NOT migration cutoff approval) ==="
+echo "INFO: RPC tip heights are not finalized migration boundaries."
+echo "INFO: Record block hashes, finality evidence, event ordering, and an authorized migration freeze before selecting any cutoff."
+echo "INFO: A cutoff must exclude ALL pre-migration governance logs while retaining the first authorized new governance event."
+echo "INFO: Never copy these observed heights directly into lockMigrationCutoffs without independent verification."
+for entry in "Base_Sepolia|$BASE_RPC|84532" "Lasna|$LASNA_RPC|5318007"; do
+  IFS='|' read -r label rpc expected <<< "$entry"
+  observed_id="$(cast chain-id --rpc-url "$rpc")" || die "$label RPC chain-id unavailable"
+  [[ "$observed_id" == "$expected" ]] || die "$label chain-id mismatch"
+  tip="$(cast block-number --rpc-url "$rpc")" || die "$label block-number unavailable"
+  echo "OBSERVED $label chain=$observed_id tip=$tip (not a cutoff)"
+done
+for entry in "Ethereum_Sepolia|ETHEREUM_RPC|11155111" "Unichain_Sepolia|UNICHAIN_RPC|1301"; do
+  IFS='|' read -r label envvar expected <<< "$entry"
+  rpc="${!envvar:-}"
+  if [[ -z "$rpc" ]]; then
+    echo "UNVERIFIED $label: set $envvar to read chain identity and current tip"
+    continue
+  fi
+  observed_id="$(cast chain-id --rpc-url "$rpc")" || die "$label RPC chain-id unavailable"
+  [[ "$observed_id" == "$expected" ]] || die "$label chain-id mismatch: expected $expected, got $observed_id"
+  tip="$(cast block-number --rpc-url "$rpc")" || die "$label block-number unavailable"
+  echo "OBSERVED $label chain=$observed_id tip=$tip (not a cutoff)"
+done
 echo "=== Chain identity ==="
 check_eq "$(cast chain-id --rpc-url "$BASE_RPC")" "84532" "Base Sepolia"
 check_eq "$(cast chain-id --rpc-url "$LASNA_RPC")" "5318007" "Lasna"
