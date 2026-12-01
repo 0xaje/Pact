@@ -32,11 +32,29 @@ latest=$((latest_hex))
 start=$((latest > window ? latest - window : 0))
 printf 'Base search range: %d..%d (latest, NOT approved cutoffs)\n' "$start" "$latest"
 start_hex="$(printf '0x%x' "$start")"
+# The public Base RPC enforces a maximum eth_getLogs block span of 200.
+# Keep requests at 100 blocks inclusive to tolerate inclusive/exclusive limits.
+chunk_size="${LOG_CHUNK_SIZE:-100}"
+[[ "$chunk_size" =~ ^[0-9]+$ ]] && (( chunk_size >= 1 && chunk_size <= 100 )) || { echo "LOG_CHUNK_SIZE must be 1..100" >&2; exit 2; }
 for entry in "Registry|$REGISTRY" "BaseOrigin|$ORIGIN"; do
   IFS='|' read -r label addr <<< "$entry"
   echo "$label logs for organization $ORG:"
   # orgId is indexed topic1 in the relevant lifecycle and origin events.
-  cast rpc eth_getLogs "$(jq -nc --arg from "$start_hex" --arg to "$latest_hex" --arg addr "$addr" --arg org "$ORG" '{fromBlock:$from,toBlock:$to,address:$addr,topics:[null,$org]}')" --rpc-url "$BASE_RPC" |
-    jq '[.[] | {blockNumber,blockHash,transactionHash,logIndex,address,topics,data}]'
+  for (( from=start; from<=latest; from+=chunk_size )); do
+    to=$(( from + chunk_size - 1 ))
+    (( to > latest )) && to="$latest"
+    from_hex="$(printf '0x%x' "$from")"
+    to_hex="$(printf '0x%x' "$to")"
+    filter="$(jq -nc --arg from "$from_hex" --arg to "$to_hex" --arg addr "$addr" --arg org "$ORG" '{fromBlock:$from,toBlock:$to,address:$addr,topics:[null,$org]}')"
+    logs="$(cast rpc eth_getLogs "$filter" --rpc-url "$BASE_RPC")" || {
+      echo "FAILED: $label eth_getLogs range $from..$to; do not treat output as complete" >&2
+      exit 1
+    }
+    echo "$logs" | jq -c --arg label "$label" --argjson from "$from" --argjson to "$to" '
+      if type != "array" then error("eth_getLogs returned non-array") else
+        .[] | {source:$label,queryFrom:$from,queryTo:$to,blockNumber,blockHash,transactionHash,logIndex,address,topics,data}
+      end'
+  done
+  echo "PASS: $label queried all chunks in range $start..$latest (zero lines means no matching logs)"
 done
 echo "READ-ONLY COMPLETE: logs and hashes are observations, not finality proof, migration cutoff approval, or Reactive delivery proof."
