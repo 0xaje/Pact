@@ -8,6 +8,8 @@ solc_version = "0.8.29"
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
+# Required for V2 receiver callbacks with 13 static ABI arguments.
+via_ir = true
 
 [fuzz]
 runs = 1000
