@@ -27,8 +27,8 @@ contract DeployBaseCore is PactDeployScript {
         require(admin != address(0), "admin missing");
         vm.startBroadcast(admin);
         PactOrganizationRegistry registry = new PactOrganizationRegistry();
-        PactTreasury treasury = new PactTreasury(BASE_USDC, address(registry), admin);
-        PactGovernanceOrigin origin = new PactGovernanceOrigin(address(registry));
+        new PactTreasury(BASE_USDC, address(registry), admin);
+        new PactGovernanceOrigin(address(registry));
         vm.stopBroadcast();
     }
 }
