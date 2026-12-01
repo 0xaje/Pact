@@ -1086,6 +1086,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             revert OrganizationNotActive(orgId);
         }
 
+        if (record.topic3 != uint256(uint160(record.topic3))) revert InvalidEventData();
         if (record.topic0 == TOPIC_COMMITMENT_APPROVED) {
             _processApproval(record, orgId);
         } else if (record.topic0 == TOPIC_MILESTONE_AUTHORIZED) {
@@ -1260,8 +1261,13 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         address originContract,
         bytes32 orgId,
         address scopeAdmin,
-        uint64 scopeEpoch
+        uint64 scopeEpoch,
+        uint64 generation
     ) internal view {
+        OriginConfig storage cfg = orgOrigins[orgId][chainId];
+        if (!cfg.active || cfg.emitter != originContract || generation == 0 || cfg.generation != generation) {
+            revert InvalidEventData();
+        }
         address authAdmin = orgAdmins[orgId];
         if (scopeAdmin != authAdmin) {
             revert ScopeAdminMismatch(authAdmin, scopeAdmin);
@@ -1271,12 +1277,13 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
             revert ScopeEpochMismatch(authEpoch, scopeEpoch);
         }
         if (chainId != BASE_SEPOLIA) {
-            bytes32 key = computeScopeInstanceKey(
+            bytes32 key = computeRemoteScopeInstanceKey(
                 chainId,
                 originContract,
                 orgId,
                 scopeAdmin,
-                scopeEpoch
+                scopeEpoch,
+                generation
             );
             if (
                 scopeStatuses[key] != ScopeStatus.ACTIVATED ||
@@ -1293,6 +1300,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         bytes32 orgId;
         address scopeAdmin;
         uint64 scopeEpoch;
+        uint64 generation;
         bytes32 commitmentId;
         uint256 chainOrSeq;
         address addrA;
@@ -1310,23 +1318,25 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         if (a.actionType == ACTION_SETTLE) {
             executionId = keccak256(
                 abi.encode(
-                    "PACT_EXEC_V1",
+                    "PACT_EXEC_V2",
                     ACTION_SETTLE,
                     a.srcChainId,
                     a.srcContract,
                     a.orgId,
                     a.scopeEpoch,
+                    a.generation,
                     a.commitmentId,
                     a.chainOrSeq
                 )
             );
             payloadHash = keccak256(
                 abi.encode(
-                    "PACT_PAY_V1",
+                    "PACT_PAY_V2",
                     ACTION_SETTLE,
                     a.orgId,
                     a.scopeAdmin,
                     a.scopeEpoch,
+                    a.generation,
                     a.commitmentId,
                     a.chainOrSeq,
                     a.addrB,
@@ -1343,6 +1353,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                 a.orgId,
                 a.scopeAdmin,
                 a.scopeEpoch,
+                a.generation,
                 a.commitmentId,
                 a.chainOrSeq,
                 a.addrB,
@@ -1353,22 +1364,24 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         } else if (a.actionType == ACTION_CANCEL) {
             executionId = keccak256(
                 abi.encode(
-                    "PACT_EXEC_V1",
+                    "PACT_EXEC_V2",
                     ACTION_CANCEL,
                     a.srcChainId,
                     a.srcContract,
                     a.orgId,
                     a.scopeEpoch,
+                    a.generation,
                     a.commitmentId
                 )
             );
             payloadHash = keccak256(
                 abi.encode(
-                    "PACT_PAY_V1",
+                    "PACT_PAY_V2",
                     ACTION_CANCEL,
                     a.orgId,
                     a.scopeAdmin,
                     a.scopeEpoch,
+                    a.generation,
                     a.commitmentId,
                     a.chainOrSeq,
                     a.addrA,
@@ -1385,6 +1398,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                 a.orgId,
                 a.scopeAdmin,
                 a.scopeEpoch,
+                a.generation,
                 a.commitmentId,
                 a.chainOrSeq,
                 a.addrA,
@@ -1395,22 +1409,24 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         } else {
             executionId = keccak256(
                 abi.encode(
-                    "PACT_EXEC_V1",
+                    "PACT_EXEC_V2",
                     ACTION_APPROVE,
                     a.srcChainId,
                     a.srcContract,
                     a.orgId,
                     a.scopeEpoch,
+                    a.generation,
                     a.commitmentId
                 )
             );
             payloadHash = keccak256(
                 abi.encode(
-                    "PACT_PAY_V1",
+                    "PACT_PAY_V2",
                     ACTION_APPROVE,
                     a.orgId,
                     a.scopeAdmin,
                     a.scopeEpoch,
+                    a.generation,
                     a.commitmentId,
                     a.srcChainId,
                     a.srcContract,
@@ -1427,6 +1443,7 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
                 a.orgId,
                 a.scopeAdmin,
                 a.scopeEpoch,
+                a.generation,
                 a.commitmentId,
                 a.srcChainId,
                 a.srcContract,
@@ -1451,24 +1468,26 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
     {
         bytes32 proposalRef = bytes32(record.topic2);
         address scopeAdmin = address(uint160(record.topic3));
-        (uint64 scopeEpoch, address recipient, uint256 amount, ) = abi.decode(
+        (uint64 scopeEpoch, uint64 generation, address recipient, uint256 amount, ) = abi.decode(
             record.data,
-            (uint64, address, uint256, address)
+            (uint64, uint64, address, uint256, address)
         );
         _requireActiveAuthority(
             record.chainId,
             record.contractAddress,
             orgId,
             scopeAdmin,
-            scopeEpoch
+            scopeEpoch,
+            generation
         );
 
         GovPayloadArgs memory a;
-        a.selector = 0x64b0804a;
+        a.selector = bytes4(keccak256("executeApprove(address,bytes32,bytes32,bytes32,address,uint64,uint64,bytes32,uint256,address,bytes32,address,uint256)"));
         a.actionType = ACTION_APPROVE;
         a.orgId = orgId;
         a.scopeAdmin = scopeAdmin;
         a.scopeEpoch = scopeEpoch;
+        a.generation = generation;
         a.commitmentId = keccak256(
             abi.encode(record.chainId, record.contractAddress, orgId, proposalRef)
         );
@@ -1484,26 +1503,28 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         internal
     {
         GovPayloadArgs memory a;
-        a.selector = 0xc62482e8;
+        a.selector = bytes4(keccak256("executeSettle(address,bytes32,bytes32,bytes32,address,uint64,uint64,bytes32,uint256,address,uint256,uint256,address)"));
         a.actionType = ACTION_SETTLE;
         a.orgId = orgId;
         a.commitmentId = bytes32(record.topic2);
         a.scopeAdmin = address(uint160(record.topic3));
         (
             a.scopeEpoch,
+            a.generation,
             a.chainOrSeq,
             a.addrB,
             a.amount,
         ) = abi.decode(
                 record.data,
-                (uint64, uint256, address, uint256, address)
+                (uint64, uint64, uint256, address, uint256, address)
             );
         _requireActiveAuthority(
             record.chainId,
             record.contractAddress,
             orgId,
             a.scopeAdmin,
-            a.scopeEpoch
+            a.scopeEpoch,
+            a.generation
         );
         a.srcChainId = record.chainId;
         a.srcContract = record.contractAddress;
@@ -1514,26 +1535,28 @@ contract PactReactiveCoordinator is PactServiceSecurity, IReactiveOmniReceiver {
         internal
     {
         GovPayloadArgs memory a;
-        a.selector = 0xc66b4c4b;
+        a.selector = bytes4(keccak256("executeCancel(address,bytes32,bytes32,bytes32,address,uint64,uint64,bytes32,uint256,address,bytes32,uint256,address)"));
         a.actionType = ACTION_CANCEL;
         a.orgId = orgId;
         a.commitmentId = bytes32(record.topic2);
         a.scopeAdmin = address(uint160(record.topic3));
         (
             a.scopeEpoch,
+            a.generation,
             a.chainOrSeq,
             a.addrA,
             a.propOrZero,
         ) = abi.decode(
                 record.data,
-                (uint64, uint256, address, bytes32, address)
+                (uint64, uint64, uint256, address, bytes32, address)
             );
         _requireActiveAuthority(
             record.chainId,
             record.contractAddress,
             orgId,
             a.scopeAdmin,
-            a.scopeEpoch
+            a.scopeEpoch,
+            a.generation
         );
         a.srcChainId = record.chainId;
         a.srcContract = record.contractAddress;
