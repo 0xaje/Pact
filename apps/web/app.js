@@ -59,12 +59,81 @@ function evaluate(){
  el.textContent=ok?'Within currently available accounting funds at block '+snapshot.block+'. This does not reserve funds or grant governance approval.':'Exceeds available accounting funds at block '+snapshot.block+'. Pact should not promise this amount without additional available funds.';
  }catch(e){el.textContent=e.message}
 }
-async function connect(){
- if(!window.ethereum){set('wallet-state','No injected wallet detected');return}
- try{
- const wallet=new BrowserProvider(window.ethereum);const accounts=await wallet.send('eth_requestAccounts',[]);
- const network=await wallet.getNetwork();set('wallet-state',(accounts[0]||'').slice(0,6)+'…'+(accounts[0]||'').slice(-4)+(network.chainId===CHAIN?' · Base Sepolia':' · Wrong network'));
- }catch(e){set('wallet-state','Wallet connection declined or unavailable')}
+let connectedAccount=null;
+let walletProvider=null;
+let walletChain=null;
+const walletButton=$('connect'),walletMenu=$('wallet-menu');
+function walletRender(){
+ const active=Boolean(connectedAccount);
+ walletButton.textContent=active?'Connected':'Connect wallet';
+ walletButton.setAttribute('aria-expanded',String(active&&!walletMenu.hidden));
+ $('wallet-address').textContent=active?connectedAccount:'';
+ $('wallet-network').textContent=walletChain===CHAIN?'Base Sepolia · 84532':'Wallet network differs from Base Sepolia';
+ $('switch-network').hidden=!active||walletChain===CHAIN;
+ if(!active)walletMenu.hidden=true;
 }
-$('refresh').addEventListener('click',load);$('evaluate-button').addEventListener('click',evaluate);$('connect').addEventListener('click',connect);
-load();
+function walletReset(){
+ connectedAccount=null;walletProvider=null;walletChain=null;walletMenu.hidden=true;walletRender();
+}
+async function syncWallet(){
+ if(!window.ethereum||!connectedAccount)return;
+ try{
+  const accounts=await window.ethereum.request({method:'eth_accounts'});
+  if(!accounts.some(a=>a.toLowerCase()===connectedAccount.toLowerCase())){walletReset();return}
+  walletChain=BigInt(await window.ethereum.request({method:'eth_chainId'}));walletRender();
+ }catch{walletReset()}
+}
+async function connect(){
+ if(connectedAccount){walletMenu.hidden=!walletMenu.hidden;walletRender();return}
+ if(!window.ethereum){status('No injected wallet found. Install a supported wallet extension to connect.','error');return}
+ try{
+  walletProvider=new BrowserProvider(window.ethereum);
+  const accounts=await walletProvider.send('eth_requestAccounts',[]);
+  if(!accounts.length)throw Error('No wallet account selected');
+  connectedAccount=accounts[0];
+  walletChain=BigInt(await window.ethereum.request({method:'eth_chainId'}));
+  walletMenu.hidden=true;walletRender();
+  if(walletChain!==CHAIN){walletMenu.hidden=false;walletRender();status('Wallet connected. Select Switch to Base Sepolia in the wallet menu before any future transaction.');}
+ }catch(e){walletReset();status('Wallet connection was not completed: '+(e?.shortMessage||e?.message||String(e)),'error')}
+}
+async function switchNetwork(){
+ if(!window.ethereum||!connectedAccount)return;
+ try{
+  await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x14a34'}]});
+  await syncWallet();
+ }catch(e){
+  if(e?.code===4902){
+   try{await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x14a34',chainName:'Base Sepolia',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[BASE_RPC],blockExplorerUrls:['https://sepolia.basescan.org']}]});await syncWallet()}
+   catch(err){status('Network addition was not completed: '+(err?.message||String(err)),'error')}
+  }else status('Network switch was not completed: '+(e?.message||String(e)),'error');
+ }
+}
+const routeNames=new Set(['home','overview','evaluate','commitments','activity','settings']);
+function route(){
+ const requested=location.hash.slice(1),current=routeNames.has(requested)?requested:'home';
+ for(const name of routeNames){const panel=$(name);panel.hidden=name!==current}
+ document.querySelectorAll('[data-route]').forEach(link=>{
+  const active=link.dataset.route===current;
+  link.classList.toggle('selected',active);
+  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ });
+ document.querySelector('.breadcrumb').textContent='Workspace / '+({home:'Home',overview:'Treasury dashboard',evaluate:'Commitment workshop',commitments:'Commitment details',activity:'Reactive activities',settings:'AI & agent settings'}[current]);
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+$('refresh').addEventListener('click',load);
+$('evaluate-button').addEventListener('click',evaluate);
+walletButton.addEventListener('click',connect);
+$('disconnect').addEventListener('click',()=>{walletReset();status('Disconnected from Pact interface. Wallet extension permissions are managed in your wallet settings.');});
+$('switch-network').addEventListener('click',switchNetwork);
+document.addEventListener('click',event=>{if(connectedAccount&&!event.target.closest('.wallet-control')){walletMenu.hidden=true;walletRender()}});
+if(window.ethereum){
+ window.ethereum.on?.('accountsChanged',accounts=>{
+  if(!connectedAccount)return;
+  if(!accounts.length){walletReset();return}
+  connectedAccount=accounts[0];syncWallet();
+ });
+ window.ethereum.on?.('chainChanged',()=>{if(connectedAccount)syncWallet()});
+ window.ethereum.on?.('disconnect',walletReset);
+}
+window.addEventListener('hashchange',route);
+walletRender();route();load();
