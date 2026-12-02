@@ -1,7 +1,7 @@
 # Pact — Recovered Frontend Design Reference Register
 
 Date: 2026-12-01
-Status: Original approved web artwork is tracked under `apps/web/assets/`. The three original reference boards remain in the approved asset archive and are not tracked in GitHub; browser comparison remains open.
+Status: Original approved web artwork and the three reference boards are tracked under `apps/web/assets/` and `design/references/`; browser comparison remains open.
 Milestone: M4 preparation only. M2 remains open.
 
 ## Recovered image references
@@ -9,7 +9,7 @@ Milestone: M4 preparation only. M2 remains open.
 1. **Pact UI Mockup Suite.png** — six-panel reference showing landing page, treasury dashboard, AI commitment workspace, commitment detail, Reactive activity, and AI & Agent settings.
 2. **Pact Fintech Dashboard UI Collage.png** — expanded desktop landing design, mobile landing design, dashboard, AI workspace, governance, commitment detail, Reactive activity, settings, and mobile treasury layout.
 
-These references were visually inspected from conversation file search on 2026-12-01. The four web artwork files were installed from the approved asset archive on 2026-12-02. The reference boards remain available in that archive but are not in this repository. The reference images contain illustrative balances and events, not blockchain evidence.
+These references were visually inspected from conversation file search on 2026-12-01 and installed from the approved asset archive on 2026-12-02. The reference images contain illustrative balances and events, not blockchain evidence.
 
 ## Verified design constraints
 
@@ -26,7 +26,7 @@ AGENTS.md and PACT_MASTER_PLAN.md require milestone-by-milestone approval. Front
 
 ## Next actions
 
-1. Render and compare the implementation against the original reference boards from the approved archive at desktop and mobile widths.
+1. Render and compare the implementation against the tracked original reference boards at desktop and mobile widths.
 2. Complete and approve the current M2 gate, then M3 as applicable.
 3. Implement the approved frontend in apps/web with real chain reads and authorized wallet writes.
 4. Verify desktop/mobile UI against the references, with no simulated product data.
