@@ -108,16 +108,17 @@ async function switchNetwork(){
   }else status('Network switch was not completed: '+(e?.message||String(e)),'error');
  }
 }
-const routeNames=new Set(['home','overview','evaluate','commitments','activity','settings']);
+const routeNames=new Set(['home','overview','evaluate','commitments','activity','settings','product','how','docs']);
 function route(){
  const requested=location.hash.slice(1),current=routeNames.has(requested)?requested:'home';
+ document.body.classList.toggle('public-mode',['home','product','how','docs'].includes(current));document.body.classList.remove('nav-open');$('mobile-menu').setAttribute('aria-expanded','false');
  for(const name of routeNames){const panel=$(name);panel.hidden=name!==current}
  document.querySelectorAll('[data-route]').forEach(link=>{
   const active=link.dataset.route===current;
   link.classList.toggle('selected',active);
   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  });
- document.querySelector('.breadcrumb').textContent='Workspace / '+({home:'Home',overview:'Treasury dashboard',evaluate:'Commitment workshop',commitments:'Commitment details',activity:'Reactive activities',settings:'AI & agent settings'}[current]);
+ document.querySelector('.breadcrumb').textContent='Workspace / '+({home:'Home',overview:'Treasury dashboard',evaluate:'Commitment workshop',commitments:'Commitment details',activity:'Reactive activities',settings:'AI & agent settings',product:'Product',how:'How it works',docs:'Docs & evidence'}[current]);
  window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 $('refresh').addEventListener('click',load);
@@ -136,4 +137,5 @@ if(window.ethereum){
  window.ethereum.on?.('disconnect',walletReset);
 }
 window.addEventListener('hashchange',route);
+$('mobile-menu').addEventListener('click',()=>{$('mobile-menu').setAttribute('aria-expanded',String(document.body.classList.toggle('nav-open')))});
 walletRender();route();load();
