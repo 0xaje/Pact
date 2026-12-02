@@ -59,6 +59,21 @@ function evaluate(){
  el.textContent=ok?'Within currently available accounting funds at block '+snapshot.block+'. This does not reserve funds or grant governance approval.':'Exceeds available accounting funds at block '+snapshot.block+'. Pact should not promise this amount without additional available funds.';
  }catch(e){el.textContent=e.message}
 }
+async function askAI(){
+ const el=$('ai-result'),button=$('ai-button');
+ el.className='evaluation';el.textContent='Requesting a fresh Base Sepolia snapshot and local Ollama assessment.';
+ button.disabled=true;
+ try{
+  const response=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({org_id:ORG,amount:$('amount').value.trim()}),cache:'no-store'});
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||'Local assessment unavailable');
+  const s=result.snapshot;
+  if(s.chain_id!==84532||s.org_id.toLowerCase()!==ORG.toLowerCase()||s.treasury.toLowerCase()!==TREASURY.toLowerCase())throw Error('Assessment source mismatch');
+  el.classList.add(s.affordable_at_snapshot?'pass':'fail');
+  el.textContent=`${result.ai.recommendation.toUpperCase()}: ${result.ai.reason} Verified at Base Sepolia block ${s.block} (${s.block_hash}). Model: ${result.model}. No funds were reserved and no authorization was granted.`;
+ }catch(e){el.classList.add('fail');el.textContent='AI assessment unavailable: '+(e?.message||String(e))+'. No AI result was substituted.'}
+ finally{button.disabled=false}
+}
 let connectedAccount=null;
 let walletProvider=null;
 let walletChain=null;
@@ -123,6 +138,7 @@ function route(){
 }
 $('refresh').addEventListener('click',load);
 $('evaluate-button').addEventListener('click',evaluate);
+$('ai-button').addEventListener('click',askAI);
 walletButton.addEventListener('click',connect);
 $('disconnect').addEventListener('click',()=>{walletReset();status('Disconnected from Pact interface. Wallet extension permissions are managed in your wallet settings.');});
 $('switch-network').addEventListener('click',switchNetwork);

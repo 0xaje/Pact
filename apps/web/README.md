@@ -13,6 +13,8 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open `http://127.0.0.1:4173` in your browser. Requires internet access to load ethers from jsDelivr and to query the public Base Sepolia RPC. If the browser blocks RPC CORS or the RPC rate-limits, the interface displays an error and no fabricated financial figures.
 
+For the optional local AI assessment, run `python3 apps/agent/financial_service.py` from the repository root instead. Install Foundry `cast` and run Ollama locally with `qwen3.5:4b-q4_K_M`. This serves the same frontend and `/api/assess` at `http://127.0.0.1:4173`, bound to loopback. Configure `PACT_BASE_RPC`, `PACT_REGISTRY_ADDRESS`, `PACT_TREASURY_ADDRESS`, `PACT_OLLAMA_URL`, and `PACT_OLLAMA_MODEL` as needed. The treasury address must match the address in `apps/web/app.js`; after replacement deployment update both before public use. AI errors fail closed, and no transaction is signed.
+
 ## Implemented
 
 - Responsive Pact financial dashboard using documented ivory / burnt-orange / ink palette.
@@ -26,10 +28,10 @@ Open `http://127.0.0.1:4173` in your browser. Requires internet access to load e
 
 ## Not yet implemented or verified
 
-- Real financial AI agent and safe judge-accessible provider.
+- Public judge-accessible AI provider; the optional local financial AI endpoint has only isolated tests, not a verified end-to-end Ollama and Base run.
 - Commitment creation, governance voting, funding or settlement transaction UI.
 - Reactive callback delivery and new 5B.09 replacement deployment.
-- Independent ERC20 token balance reconciliation or on-chain end-to-end user flow.
+- On-chain end-to-end user flow. The optional local AI endpoint independently checks USDC custody at its pinned block; the browser-only dashboard does not.
 - Browser execution, RPC CORS and mobile screenshots have **not yet been verified**.
 - Approved visual design reference images have not been recovered; this is a requirements-aligned initial implementation, not claimed pixel-perfect.
 
