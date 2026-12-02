@@ -1,0 +1,681 @@
+=== Reactive service security ===
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.29;
+
+import {
+    IReactiveServicePayer
+} from "../interfaces/IReactiveOmni.sol";
+
+abstract contract PactServiceSecurity
+    is IReactiveServicePayer
+{
+    error InvalidAddress();
+    error UnauthorizedService(address caller);
+    error UnauthorizedReactiveSender(address sender);
+    error InsufficientOperationalFunds(
+        uint256 required,
+        uint256 available
+    );
+    error ServicePaymentFailed();
+
+    address public immutable serviceProvider;
+
+    event OperationalFundingReceived(
+        address indexed sender,
+        uint256 amount
+    );
+
+    event ServicePaymentCompleted(
+        address indexed provider,
+        uint256 amount
+    );
+
+    constructor(address provider) {
+        if (provider == address(0)) {
+            revert InvalidAddress();
+        }
+
+        serviceProvider = provider;
+    }
+
+    modifier onlyServiceProvider() {
+        if (msg.sender != serviceProvider) {
+            revert UnauthorizedService(msg.sender);
+        }
+        _;
+    }
+
+    receive() external payable virtual override {
+        emit OperationalFundingReceived(
+            msg.sender,
+            msg.value
+        );
+    }
+
+    function pay(uint256 amount)
+        external
+        override
+        onlyServiceProvider
+    {
+        uint256 available = address(this).balance;
+
+        if (amount > available) {
+            revert InsufficientOperationalFunds(
+                amount,
+                available
+            );
+        }
+
+        if (amount != 0) {
+            (bool success, ) =
+                payable(serviceProvider).call{
+                    value: amount
+                }("");
+
+            if (!success) {
+                revert ServicePaymentFailed();
+            }
+        }
+
+        emit ServicePaymentCompleted(
+            serviceProvider,
+            amount
+        );
+    }
+}
+
+abstract contract PactCallbackSecurity
+    is PactServiceSecurity
+{
+    address public immutable authorizedReactive;
+
+    constructor(
+        address proxy,
+        address reactiveSender
+    ) PactServiceSecurity(proxy) {
+        if (reactiveSender == address(0)) {
+            revert InvalidAddress();
+        }
+
+        authorizedReactive = reactiveSender;
+    }
+
+    modifier onlyAuthenticatedCallback(
+        address reactiveSender
+    ) {
+        if (msg.sender != serviceProvider) {
+            revert UnauthorizedService(msg.sender);
+        }
+
+        if (reactiveSender != authorizedReactive) {
+            revert UnauthorizedReactiveSender(
+                reactiveSender
+            );
+        }
+
+        _;
+    }
+}
+=== Reactive system interfaces ===
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.29;
+
+// Minimal ABI declarations for Reactive Omni interoperability.
+// Reference:
+// https://github.com/Reactive-Network/reactive-lib-omni
+// Inspected commit:
+// 3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8
+
+interface IReactiveOmniSystem {
+    struct CallbackConfig {
+        uint256 chainId;
+        address recipient;
+        uint64 gasLimit;
+        bytes payload;
+    }
+
+    function subscribe(
+        uint256 chainId,
+        address emitter,
+        uint256 topic0,
+        uint256 topic1,
+        uint256 topic2,
+        uint256 topic3
+    ) external;
+
+    function unsubscribe(
+        uint256 chainId,
+        address emitter,
+        uint256 topic0,
+        uint256 topic1,
+        uint256 topic2,
+        uint256 topic3
+    ) external;
+
+    function requestCallbackV_1_0(
+        CallbackConfig calldata config
+    ) external;
+
+    function debt(
+        address account
+    ) external view returns (uint256);
+}
+
+interface IReactiveOmniReceiver {
+    struct LogRecord {
+        uint256 chainId;
+        address contractAddress;
+        uint256 topic0;
+        uint256 topic1;
+        uint256 topic2;
+        uint256 topic3;
+        bytes data;
+        uint256 blockNumber;
+        uint256 opCode;
+        uint256 blockHash;
+        uint256 txHash;
+        uint256 logIndex;
+    }
+
+    function react(LogRecord calldata record) external;
+}
+
+interface IReactiveServicePayer {
+    function pay(uint256 amount) external;
+
+    receive() external payable;
+}
+=== Coordinator initialization and funding functions ===
+    function lockMigrationCutoffs(
+        uint256 baseMinimum,
+        uint256 ethereumMinimum,
+        uint256 unichainMinimum
+    ) external onlyAdministrator {
+        if (migrationCutoffsLocked) revert MigrationCutoffsAlreadyLocked();
+        if (baseMinimum == 0 || ethereumMinimum == 0 || unichainMinimum == 0)
+            revert InvalidMigrationCutoff();
+        migrationMinimumBlock[BASE_SEPOLIA] = baseMinimum;
+        migrationMinimumBlock[ETHEREUM_SEPOLIA] = ethereumMinimum;
+        migrationMinimumBlock[UNICHAIN_SEPOLIA] = unichainMinimum;
+        migrationCutoffsLocked = true;
+        emit MigrationCutoffsLocked(baseMinimum, ethereumMinimum, unichainMinimum);
+    }
+
+    function configureDestination(address target) external onlyAdministrator {
+        if (target == address(0)) {
+            revert InvalidAddress();
+        }
+        if (destination != address(0)) {
+            revert DestinationAlreadyConfigured();
+        }
+        destination = target;
+        IReactiveOmniSystem(SYSTEM).subscribe(
+            BASE_SEPOLIA,
+            target,
+            TOPIC_CALLBACK_ACK,
+            IGNORE,
+            IGNORE,
+            IGNORE
+        );
+        emit DestinationConfigured(target);
+    }
+
+    function setReconsiderBatchSize(uint256 newBatchSize)
+        external
+        onlyAdministrator
+    {
+        if (newBatchSize == 0 || newBatchSize > MAX_RECONSIDER_SCAN) {
+            revert InvalidBatchSize(newBatchSize);
+        }
+        reconsiderBatchSize = newBatchSize;
+        emit ReconsiderBatchSizeUpdated(newBatchSize);
+    }
+
+    function setCallbackGasLimits(
+        uint64 newGovernanceGasLimit,
+        uint64 newReconsiderGasLimit
+    ) external onlyAdministrator {
+        if (newGovernanceGasLimit < MIN_CALLBACK_GAS_LIMIT) {
+            revert InvalidGasLimit(newGovernanceGasLimit);
+        }
+        if (newReconsiderGasLimit < MIN_CALLBACK_GAS_LIMIT) {
+            revert InvalidGasLimit(newReconsiderGasLimit);
+        }
+        governanceGasLimit = newGovernanceGasLimit;
+        reconsiderGasLimit = newReconsiderGasLimit;
+        emit CallbackGasLimitsUpdated(
+            newGovernanceGasLimit,
+            newReconsiderGasLimit
+        );
+    }
+
+    function setMinOperationalReserve(uint256 newMinReserve)
+        external
+        onlyAdministrator
+    {
+        minOperationalReserve = newMinReserve;
+        emit MinOperationalReserveUpdated(newMinReserve);
+    }
+
+    function coverDebt() external {
+        uint256 currentDebt = IReactiveOmniSystem(SYSTEM).debt(address(this));
+        if (currentDebt == 0) {
+            return;
+        }
+        uint256 available = address(this).balance;
+        uint256 payment = currentDebt <= available ? currentDebt : available;
+        if (payment == 0) {
+            revert InsufficientOperationalReserve(0, currentDebt);
+        }
+        (bool success, ) = payable(SYSTEM).call{value: payment}("");
+        if (!success) {
+            revert ServicePaymentFailed();
+        }
+        emit DebtCovered(payment);
+    }
+
+    function outstandingDebt() external view returns (uint256) {
+        return IReactiveOmniSystem(SYSTEM).debt(address(this));
+    }
+
+    function operationalBalance() external view returns (uint256) {
+        return address(this).balance;
+    }
+
+    function hasSufficientOperationalFunding() public view returns (bool) {
+        return
+            address(this).balance >= minOperationalReserve &&
+            IReactiveOmniSystem(SYSTEM).debt(address(this)) == 0;
+    }
+
+    function getDispatch(bytes32 executionId)
+        external
+        view
+        returns (DispatchRecord memory)
+    {
+        return _dispatches[executionId];
+    }
+
+    function computeRemoteScopeInstanceKey(
+        uint256 chainId,
+        address originContract,
+        bytes32 orgId,
+        address scopeAdmin,
+        uint64 scopeEpoch,
+        uint64 generation
+    ) public pure returns (bytes32) {
+        return keccak256(
+            abi.encode(
+                chainId,
+                originContract,
+                orgId,
+                scopeAdmin,
+                scopeEpoch,
+                generation
+            )
+        );
+    }
+
+    function computeScopeInstanceKey(
+        uint256 chainId,
+        address originContract,
+        bytes32 orgId,
+        address scopeAdmin,
+        uint64 scopeEpoch
+    ) public pure returns (bytes32) {
+        return
+            keccak256(
+                abi.encode(
+                    chainId,
+                    originContract,
+                    orgId,
+                    scopeAdmin,
+                    scopeEpoch
+                )
+            );
+    }
+
+    /// @notice Permissionlessly promotes a pending scope once Base Sepolia registry state matches.
+    function activatePendingScope(bytes32 orgId) external {
+        PendingScope memory p = pendingScopes[orgId];
+        if (!p.exists) {
+            return;
+        }
+        _tryPromotePendingScope(orgId, p);
+    }
+
+    function react(LogRecord calldata record)
+        external
+        override
+        onlyServiceProvider
+    {
+        if (
+            record.chainId == BASE_SEPOLIA && record.contractAddress == registry
+        ) {
+            _requireMigrationBoundary(record);
+            _handleRegistryEvent(record);
+            return;
+        }
+
+        if (
+            record.chainId == BASE_SEPOLIA &&
+            record.contractAddress == baseOrigin &&
+            record.topic0 == TOPIC_EXISTING_ORG_SYNCED
+        ) {
+            _requireMigrationBoundary(record);
+            _handleExistingOrgSynced(record);
+            return;
+        }
+
+        if (
+            record.chainId == BASE_SEPOLIA &&
+            record.contractAddress == destination &&
+            destination != address(0) &&
+            record.topic0 == TOPIC_CALLBACK_ACK
+        ) {
+            _handleAckEvent(record);
+            return;
+        }
+
+        if (
+            record.chainId == BASE_SEPOLIA && record.contractAddress == treasury
+        ) {
+            _handleTreasuryEvent(record);
+            return;
+        }
+
+        _handleOriginEvent(record);
+    }
+
+    /// @dev Fail closed for source events until verified migration boundaries
+    /// are locked. Bootstrap and governance must share the same source cutoff.
+    function _requireMigrationBoundary(LogRecord calldata record) internal view {
+        if (!migrationCutoffsLocked) revert MigrationCutoffsNotLocked();
+        uint256 minimum = migrationMinimumBlock[record.chainId];
+        if (record.blockNumber < minimum) {
+            revert HistoricalGovernanceEvent(record.chainId, record.blockNumber, minimum);
+        }
+    }
+
+    function _handleRegistryEvent(LogRecord calldata record) internal {
+        if (record.topic0 == TOPIC_LIFECYCLE_SNAPSHOT) {
+            _applyLifecycleSnapshot(record);
+        } else if (record.topic0 == TOPIC_REMOTE_SCOPE_AUTHORIZED) {
+            _recordRemoteAuthorization(record);
+        } else if (record.topic0 == TOPIC_ORIGIN_CONFIGURED) {
+            _applyOriginConfiguration(record);
+        } else {
+            revert InvalidEventData();
+        }
+    }
+
+    function _applyOriginConfiguration(
+        LogRecord calldata record
+    ) internal {
+        bytes32 orgId = bytes32(record.topic1);
+        uint256 chainId = record.topic2;
+        address emitter = address(uint160(record.topic3));
+
+        (bool active, uint64 generation) =
+            abi.decode(record.data, (bool, uint64));
+
+        _requireSupportedOriginChain(chainId);
+
+        if (
+            orgId == bytes32(0) ||
+=== Migration and subscription enforcement ===
+contracts/src/reactive/PactReactiveCoordinator.sol:221:    bool public migrationCutoffsLocked;
+contracts/src/reactive/PactReactiveCoordinator.sol:222:    mapping(uint256 => uint256) public migrationMinimumBlock;
+contracts/src/reactive/PactReactiveCoordinator.sol:429:        if (migrationCutoffsLocked) revert MigrationCutoffsAlreadyLocked();
+contracts/src/reactive/PactReactiveCoordinator.sol:432:        migrationMinimumBlock[BASE_SEPOLIA] = baseMinimum;
+contracts/src/reactive/PactReactiveCoordinator.sol:433:        migrationMinimumBlock[ETHEREUM_SEPOLIA] = ethereumMinimum;
+contracts/src/reactive/PactReactiveCoordinator.sol:434:        migrationMinimumBlock[UNICHAIN_SEPOLIA] = unichainMinimum;
+contracts/src/reactive/PactReactiveCoordinator.sol:435:        migrationCutoffsLocked = true;
+contracts/src/reactive/PactReactiveCoordinator.sol:628:        if (!migrationCutoffsLocked) revert MigrationCutoffsNotLocked();
+contracts/src/reactive/PactReactiveCoordinator.sol:629:        uint256 minimum = migrationMinimumBlock[record.chainId];
+contracts/src/reactive/PactReactiveCoordinator.sol:635:    function _handleRegistryEvent(LogRecord calldata record) internal {
+contracts/src/reactive/PactReactiveCoordinator.sol:1077:    function _handleExistingOrgSynced(
+contracts/src/reactive/PactReactiveCoordinator.sol:1084:    function _applyLifecycleSnapshot(
+contracts/src/reactive/PactReactiveCoordinator.sol:1145:    function _handleOriginEvent(LogRecord calldata record) internal {
+contracts/src/reactive/PactReactiveCoordinator.sol:1434:    function _dispatchGov(GovPayloadArgs memory a) internal {
+contracts/src/reactive/PactReactiveCoordinator.sol:1680:    function _handleTreasuryEvent(LogRecord calldata record) internal {
+contracts/src/reactive/PactReactiveCoordinator.sol:1744:    function _handleAckEvent(LogRecord calldata record) internal {
+contracts/src/reactive/PactReactiveCoordinator.sol:1843:    function _dispatchCallback(
+=== Registry authorization and configuration ===
+    event RemoteScopeAuthorized(
+        bytes32 indexed orgId,
+        uint256 indexed destinationChainId,
+        address indexed originContract,
+        address scopeAdmin,
+        uint64 scopeEpoch,
+        uint64 generation
+    );
+
+    modifier onlyOrgAdmin(bytes32 orgId) {
+        if (_organizations[orgId].createdAt == 0) {
+            revert OrganizationNotFound();
+        }
+        if (!_roles[orgId][msg.sender][OrgRole.ORG_ADMIN]) {
+            revert UnauthorizedOrgAdmin(orgId, msg.sender);
+        }
+        _;
+    }
+
+    /// @notice Requests authenticated activation of a remote scope.
+    /// @dev Repeated requests permit recovery of delayed or failed
+    ///      delivery. Remote activation must be idempotent.
+    function authorizeRemoteScope(
+        bytes32 orgId,
+        uint256 destinationChainId,
+        address originContract
+    ) external {
+        if (block.chainid != BASE_SEPOLIA) {
+            revert RemoteAuthorizationRequiresBase();
+        }
+
+        Organization storage org = _organizations[orgId];
+
+        if (org.createdAt == 0) {
+            revert OrganizationNotFound();
+        }
+
+        if (!org.active) {
+            revert OrganizationInactive();
+        }
+
+        if (msg.sender != org.admin) {
+            revert UnauthorizedOrgAdmin(orgId, msg.sender);
+        }
+
+        if (
+            destinationChainId != ETHEREUM_SEPOLIA &&
+            destinationChainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(destinationChainId);
+        }
+
+        if (originContract == address(0)) {
+            revert InvalidRemoteOrigin();
+        }
+
+        OriginConfig storage cfg =
+            _origins[orgId][destinationChainId];
+
+        if (!cfg.active || cfg.emitter != originContract) {
+            revert RemoteOriginNotAuthorized();
+        }
+
+        emit RemoteScopeAuthorized(
+            orgId,
+            destinationChainId,
+            originContract,
+            org.admin,
+            _orgEpochs[orgId],
+            originGeneration[orgId][destinationChainId]
+        );
+    }
+
+    /// @notice Creates a new isolated organization with `initialAdmin` as its ORG_ADMIN.
+    function createOrganization(
+        string calldata name,
+        address initialAdmin
+    ) external override returns (bytes32 orgId) {
+        if (bytes(name).length == 0) {
+            revert InvalidName();
+        }
+        if (initialAdmin == address(0)) {
+            revert InvalidAddress();
+        }
+
+        uint256 currentNonce = orgNonce;
+        orgNonce = currentNonce + 1;
+
+        orgId = keccak256(
+            abi.encode(block.chainid, address(this), initialAdmin, currentNonce)
+        );
+
+        _organizations[orgId] = Organization({
+            orgId: orgId,
+            name: name,
+            admin: initialAdmin,
+        bool active
+    ) external override onlyOrgAdmin(orgId) {
+        if (_organizations[orgId].active == active) {
+            return;
+        }
+        _organizations[orgId].active = active;
+        uint64 nextEpoch = _orgEpochs[orgId] + 1;
+        _orgEpochs[orgId] = nextEpoch;
+        emit OrganizationStatusUpdated(orgId, active);
+        emit OrgEpochUpdated(orgId, nextEpoch);
+        _emitLifecycleSnapshot(orgId);
+    }
+
+    /// @notice Registers or updates an authorized governance origin contract for `orgId` on a supported chain.
+    function configureOrigin(
+        bytes32 orgId,
+        uint256 chainId,
+        address emitter,
+        bool active
+    ) external override onlyOrgAdmin(orgId) {
+        if (
+            chainId != BASE_SEPOLIA &&
+            chainId != ETHEREUM_SEPOLIA &&
+            chainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(chainId);
+        }
+        if (emitter == address(0)) {
+            revert InvalidAddress();
+        }
+
+        OriginConfig storage previous =
+            _origins[orgId][chainId];
+
+        uint64 generation =
+            originGeneration[orgId][chainId];
+
+        bool changed =
+            generation == 0 ||
+            previous.emitter != emitter ||
+            previous.active != active;
+
+        if (changed) {
+            generation += 1;
+
+            originGeneration[orgId][chainId] =
+                generation;
+
+            _origins[orgId][chainId] = OriginConfig({
+                emitter: emitter,
+                active: active
+            });
+        }
+
+        // Preserve the legacy event for existing consumers.
+        emit OriginConfigured(
+            orgId, chainId, emitter, active
+        );
+
+        // Authoritative versioned snapshot.
+        // Identical requests re-emit the current generation
+        // without creating a new authority generation.
+        emit OriginConfigurationSnapshot(
+            orgId,
+            chainId,
+            emitter,
+            active,
+            generation
+        );
+    }
+
+    /// @dev Emits all lifecycle fields from the same registry state.
+    function _emitLifecycleSnapshot(bytes32 orgId) internal {
+        Organization storage org = _organizations[orgId];
+
+        emit OrgLifecycleSnapshot(
+            orgId,
+            org.admin,
+            _orgEpochs[orgId],
+            org.active
+        );
+    }
+
+    function isActiveOrg(bytes32 orgId) external view override returns (bool) {
+        return _organizations[orgId].active;
+    }
+=== Existing organization synchronization ===
+        }
+
+        uint8 updated = active
+            ? (scopeRoles[scopeKey][account] | roleMask)
+            : (scopeRoles[scopeKey][account] & ~roleMask);
+        scopeRoles[scopeKey][account] = updated;
+        emit ScopeRoleUpdated(orgId, msg.sender, scopeEpoch, account, updated);
+    }
+
+    /// @notice Emits authoritative Base Sepolia organization state for orgs created before Coordinator subscription.
+    function syncExistingOrg(bytes32 orgId) external {
+        if (address(registry) == address(0)) {
+            revert RegistryNotConfigured();
+        }
+        IPactOrganizationRegistry.Organization memory org = registry
+            .getOrganization(orgId);
+        if (org.createdAt == 0) {
+            revert OrganizationNotFound(orgId);
+        }
+        emit ExistingOrgSynced(
+            orgId,
+            org.admin,
+            registry.orgEpoch(orgId),
+            org.active
+        );
+    }
+
+    /// @notice Approves a commitment originating on this chain.
+    function approveCommitment(
+        bytes32 orgId,
+        address scopeAdmin,
+        uint64 scopeEpoch,
+        bytes32 proposalRef,
+        address recipient,
+        uint256 amount
+    ) external returns (bytes32 commitmentId) {
+        if (proposalRef == bytes32(0)) {
+            revert InvalidProposalRef();
+        }
+        if (recipient == address(0)) {
+            revert InvalidAddress();
+        }
+        if (amount == 0) {
+            revert InvalidAmount();
+        }
+
+=== Evidence and working tree ===
+?? evidence/recovery/coordinator-deployment-estimate.txt
+?? evidence/recovery/finality-and-funding-preflight.txt
+?? evidence/recovery/initialization-and-funding-inspection.txt
+?? evidence/recovery/receiver-rehearsal-preparation.txt
+?? evidence/recovery/replacement-deployment-fork.txt
+?? evidence/recovery/treasury-deployment-estimate.txt
+=== INITIALIZATION INSPECTION COMPLETE ===

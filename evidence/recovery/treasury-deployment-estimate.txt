@@ -1,0 +1,17 @@
+=== Chain verification ===
+=== Treasury creation bytecode ===
+=== Treasury deployment gas estimation ===
+"0x326af6"
+=== Current gas price ===
+6000000
+=== Existing organization origin configurations ===
+=== Origin chain 84532 ===
+(0x0A15E453E588e3948b1435f83CED8F1D80223F50, true)
+1
+=== Origin chain 11155111 ===
+(0x0000000000000000000000000000000000000000, false)
+0
+=== Origin chain 1301 ===
+(0x0000000000000000000000000000000000000000, false)
+0
+=== REHEARSAL STEP COMPLETE ===

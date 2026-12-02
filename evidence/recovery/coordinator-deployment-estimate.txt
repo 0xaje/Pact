@@ -1,0 +1,100 @@
+=== Chain verification ===
+=== Predict replacement Treasury address ===
+Base nonce: 17
+Predicted Treasury: 0x9ba8349dd1Ac3752dB41f6DA291d494F155c7B29
+=== Coordinator constructor inspection ===
+    constructor(
+        address initialRegistry,
+        address initialTreasury,
+        address initialBaseOrigin,
+        address initialAdmin
+    ) payable PactServiceSecurity(SYSTEM) {
+        if (
+            initialRegistry == address(0) ||
+            initialTreasury == address(0) ||
+            initialBaseOrigin == address(0) ||
+            initialAdmin == address(0)
+        ) {
+            revert InvalidAddress();
+        }
+        registry = initialRegistry;
+        treasury = initialTreasury;
+        baseOrigin = initialBaseOrigin;
+        administrator = initialAdmin;
+
+        // Subscribe to authoritative Base Sepolia registry lifecycle & existing-org sync events.
+        IReactiveOmniSystem sys = IReactiveOmniSystem(SYSTEM);
+        sys.subscribe(BASE_SEPOLIA, initialRegistry, TOPIC_LIFECYCLE_SNAPSHOT, IGNORE, IGNORE, IGNORE);
+        sys.subscribe(BASE_SEPOLIA, initialRegistry, TOPIC_ORIGIN_CONFIGURED, IGNORE, IGNORE, IGNORE);
+        sys.subscribe(BASE_SEPOLIA, initialRegistry, TOPIC_REMOTE_SCOPE_AUTHORIZED, IGNORE, IGNORE, IGNORE);
+        sys.subscribe(BASE_SEPOLIA, initialBaseOrigin, TOPIC_EXISTING_ORG_SYNCED, IGNORE, IGNORE, IGNORE);
+
+        // Subscribe to Base Sepolia treasury reconsideration triggers.
+        sys.subscribe(BASE_SEPOLIA, initialTreasury, TOPIC_LIQUIDITY_AVAILABLE, IGNORE, IGNORE, IGNORE);
+        sys.subscribe(BASE_SEPOLIA, initialTreasury, TOPIC_RECONSIDER_CONTINUATION, IGNORE, IGNORE, IGNORE);
+    }
+
+    modifier onlyAdministrator() {
+        if (msg.sender != administrator) {
+            revert UnauthorizedAdministrator();
+        }
+        _;
+    }
+
+    /// @notice Permanently reject governance events below the verified
+    /// post-migration source-chain block on every supported origin chain.
+    /// @dev The caller must supply externally verified finalized block heights.
+    /// This does not prove event finality or prevent fabricated SYSTEM logs.
+    function lockMigrationCutoffs(
+        uint256 baseMinimum,
+        uint256 ethereumMinimum,
+        uint256 unichainMinimum
+    ) external onlyAdministrator {
+        if (migrationCutoffsLocked) revert MigrationCutoffsAlreadyLocked();
+        if (baseMinimum == 0 || ethereumMinimum == 0 || unichainMinimum == 0)
+            revert InvalidMigrationCutoff();
+        migrationMinimumBlock[BASE_SEPOLIA] = baseMinimum;
+        migrationMinimumBlock[ETHEREUM_SEPOLIA] = ethereumMinimum;
+        migrationMinimumBlock[UNICHAIN_SEPOLIA] = unichainMinimum;
+        migrationCutoffsLocked = true;
+        emit MigrationCutoffsLocked(baseMinimum, ethereumMinimum, unichainMinimum);
+    }
+
+    function configureDestination(address target) external onlyAdministrator {
+        if (target == address(0)) {
+            revert InvalidAddress();
+        }
+        if (destination != address(0)) {
+            revert DestinationAlreadyConfigured();
+        }
+        destination = target;
+        IReactiveOmniSystem(SYSTEM).subscribe(
+            BASE_SEPOLIA,
+            target,
+            TOPIC_CALLBACK_ACK,
+            IGNORE,
+            IGNORE,
+            IGNORE
+        );
+        emit DestinationConfigured(target);
+    }
+
+    function setReconsiderBatchSize(uint256 newBatchSize)
+        external
+        onlyAdministrator
+    {
+        if (newBatchSize == 0 || newBatchSize > MAX_RECONSIDER_SCAN) {
+            revert InvalidBatchSize(newBatchSize);
+        }
+        reconsiderBatchSize = newBatchSize;
+        emit ReconsiderBatchSizeUpdated(newBatchSize);
+    }
+
+=== Coordinator creation bytecode ===
+=== Coordinator deployment gas estimate ===
+"0x5014b6"
+=== Lasna gas price ===
+112000000000
+=== Lasna block gas limit ===
+1000000000
+=== COORDINATOR REHEARSAL COMPLETE ===

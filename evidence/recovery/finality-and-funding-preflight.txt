@@ -1,0 +1,42 @@
+=== Finalized source-chain observations ===
+=== Base ===
+{
+  "number": "0x3f8124b",
+  "hash": "0x720fef1069a4f489ff1cb7f3d20ff040fb9406bd2133a24f3c02dd4e0a31532d",
+  "timestamp": "0x6b107168"
+}
+=== Ethereum ===
+{
+  "number": "0xbb0d20",
+  "hash": "0x6e5d05070d251860ef228f70ef98037cb0d46f4ba779e99cbddc51c1ff21e460",
+  "timestamp": "0x6b107254"
+}
+=== Unichain ===
+{
+  "number": "0x422c495",
+  "hash": "0xac76bf4863e9615bca1eb174278a7fe0dacd65283c693358046ad0f76ebf8606",
+  "timestamp": "0x6b1071e1"
+}
+=== Administrator testnet balances ===
+Base ETH:
+1.298872408366736841
+Lasna REACT:
+7.784223999997864316
+Base USDC (raw units):
+102000000 [1.02e8]
+=== Existing coordinator funding ===
+0.374151800000000000
+0
+0
+=== Existing receiver funding ===
+0.000996681995200000
+0
+0
+=== CallbackProxy gas parameters ===
+_extraGas
+80000 [8e4]
+_maxChargeGas
+50000 [5e4]
+_gasPriceCoeffPer1000
+1100
+=== READ-ONLY INSPECTION COMPLETE ===

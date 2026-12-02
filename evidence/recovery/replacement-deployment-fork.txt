@@ -1,0 +1,52 @@
+=== Replacement deployment fork rehearsal ===
+Compiling 1 files with Solc 0.8.29
+Solc 0.8.29 finished in 5.64s
+Compiler run successful!
+
+Ran 1 test for test/PactReplacementDeploymentRehearsal.t.sol:PactReplacementDeploymentRehearsal
+[PASS] testReplacementDeploymentRehearsal() (gas: 4354994)
+Traces:
+  [4354994] PactReplacementDeploymentRehearsal::testReplacementDeploymentRehearsal()
+    ├─ [2980601] → new PactTreasury@0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f
+    │   └─ ← [Return] 14770 bytes of code
+    ├─ emit GasMeasured(operation: "Treasury creation", gasUsed: 3017084 [3.017e6])
+    ├─ [2939] PactTreasury::reactiveGateway() [staticcall]
+    │   └─ ← [Return] 0x0000000000000000000000000000000000000000
+    ├─ [1245093] → new PactDestinationReceiver@0x2e234DAe75C793f67A35089C9d99245E1C58470b
+    │   ├─ [482] PactTreasury::registry() [staticcall]
+    │   │   └─ ← [Return] 0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e
+    │   └─ ← [Return] 6209 bytes of code
+    ├─ emit GasMeasured(operation: "Receiver creation", gasUsed: 1278321 [1.278e6])
+    ├─ [0] VM::prank(0x3c771501BD95e96e8d68d2C2df66F828A120B52e)
+    │   └─ ← [Return]
+    ├─ [22079] PactTreasury::setReactiveGateway(PactDestinationReceiver: [0x2e234DAe75C793f67A35089C9d99245E1C58470b])
+    │   ├─ emit ReactiveGatewayConfigured(gateway: PactDestinationReceiver: [0x2e234DAe75C793f67A35089C9d99245E1C58470b])
+    │   └─ ← [Stop]
+    ├─ emit GasMeasured(operation: "Gateway configuration", gasUsed: 22562 [2.256e4])
+    ├─ [482] PactTreasury::registry() [staticcall]
+    │   └─ ← [Return] 0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e
+    ├─ [386] PactDestinationReceiver::registry() [staticcall]
+    │   └─ ← [Return] 0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e
+    ├─ [364] PactDestinationReceiver::treasury() [staticcall]
+    │   └─ ← [Return] PactTreasury: [0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f]
+    ├─ [342] PactDestinationReceiver::authorizedReactive() [staticcall]
+    │   └─ ← [Return] 0x4793B123b4103980387224FaDC895e1f9eCFEe34
+    ├─ [408] PactDestinationReceiver::serviceProvider() [staticcall]
+    │   └─ ← [Return] 0x476F44b11F5C942c58f4c8E3d0300E5710743585
+    ├─ [939] PactTreasury::reactiveGateway() [staticcall]
+    │   └─ ← [Return] PactDestinationReceiver: [0x2e234DAe75C793f67A35089C9d99245E1C58470b]
+    ├─ emit AddressVerified(component: "Treasury", value: PactTreasury: [0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f])
+    ├─ emit AddressVerified(component: "Receiver", value: PactDestinationReceiver: [0x2e234DAe75C793f67A35089C9d99245E1C58470b])
+    ├─ emit AddressVerified(component: "Registry", value: 0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e)
+    ├─ emit AddressVerified(component: "Coordinator", value: 0x4793B123b4103980387224FaDC895e1f9eCFEe34)
+    ├─ emit AddressVerified(component: "CallbackProxy", value: 0x476F44b11F5C942c58f4c8E3d0300E5710743585)
+    ├─ [0] VM::prank(0x3c771501BD95e96e8d68d2C2df66F828A120B52e)
+    │   └─ ← [Return]
+    ├─ [930] PactTreasury::setReactiveGateway(PactDestinationReceiver: [0x2e234DAe75C793f67A35089C9d99245E1C58470b])
+    │   └─ ← [Revert] GatewayAlreadyConfigured()
+    └─ ← [Return]
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.94s (2.34s CPU time)
+
+Ran 1 test suite in 5.81s (3.94s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+=== REHEARSAL PASSED ===

@@ -1,0 +1,390 @@
+=== Default gas and operational reserve ===
+22:    uint64 public constant MIN_CALLBACK_GAS_LIMIT = 100_000;
+24:    uint64 public constant MAX_CALLBACK_GAS_LIMIT = 5_000_000;
+161:    uint64 public governanceGasLimit = DEFAULT_GOVERNANCE_GAS_LIMIT;
+162:    uint64 public reconsiderGasLimit = DEFAULT_RECONSIDER_GAS_LIMIT;
+163:    uint256 public minOperationalReserve;
+283:        uint64 governanceGasLimit,
+284:        uint64 reconsiderGasLimit
+473:        if (newGovernanceGasLimit < MIN_CALLBACK_GAS_LIMIT) {
+476:        if (newReconsiderGasLimit < MIN_CALLBACK_GAS_LIMIT) {
+479:        governanceGasLimit = newGovernanceGasLimit;
+480:        reconsiderGasLimit = newReconsiderGasLimit;
+491:        minOperationalReserve = newMinReserve;
+522:            address(this).balance >= minOperationalReserve &&
+1060:                gasLimit: governanceGasLimit,
+1564:            governanceGasLimit
+1740:            reconsiderGasLimit
+1795:        if (gasLimit < d.gasLimit || gasLimit > MAX_CALLBACK_GAS_LIMIT)
+1827:            revert InsufficientOperationalReserve(address(this).balance, minOperationalReserve);
+1862:        if (address(this).balance < minOperationalReserve) {
+1865:                minOperationalReserve
+=== Origin event authorization ===
+    function _handleOriginEvent(LogRecord calldata record) internal {
+        _requireSupportedOriginChain(record.chainId);
+        bytes32 orgId = bytes32(record.topic1);
+        OriginConfig storage cfg = orgOrigins[orgId][record.chainId];
+        if (!cfg.active || cfg.emitter != record.contractAddress) {
+            revert UnauthorizedOrigin(
+                orgId,
+                record.chainId,
+                record.contractAddress
+            );
+        }
+
+        if (record.topic0 == TOPIC_REMOTE_SCOPE_ACTIVATED) {
+            _requireMigrationBoundary(record);
+            _processRemoteScopeActivated(record);
+            return;
+        }
+
+        if (record.topic0 == TOPIC_SCOPE_INITIALIZED) {
+            _requireMigrationBoundary(record);
+            if (record.chainId != BASE_SEPOLIA) {
+                revert InvalidEventData();
+            }
+            address scopeAdmin = address(uint160(record.topic2));
+            uint64 scopeEpoch = uint64(record.topic3);
+            _processScopeInitialized(
+                record.chainId,
+                record.contractAddress,
+                orgId,
+                scopeAdmin,
+                scopeEpoch
+            );
+            return;
+        }
+
+        if (destination == address(0)) {
+            revert DestinationNotConfigured();
+        }
+        if (lifecycleConflict[orgId]) revert LifecycleAuthorityConflict(orgId);
+        if (!orgActive[orgId]) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        if (record.topic3 != uint256(uint160(record.topic3))) revert InvalidEventData();
+        // Migration cutoffs apply to governance actions, not lifecycle and
+        // scope bootstrap events. The boundary is inclusive.
+        _requireMigrationBoundary(record);
+
+        if (record.topic0 == TOPIC_COMMITMENT_APPROVED) {
+            _processApproval(record, orgId);
+        } else if (record.topic0 == TOPIC_MILESTONE_AUTHORIZED) {
+            _processMilestone(record, orgId);
+        } else if (record.topic0 == TOPIC_COMMITMENT_CANCELLED) {
+            _processCancellation(record, orgId);
+        } else {
+            revert InvalidEventData();
+        }
+    }
+
+    function _processRemoteScopeActivated(
+        LogRecord calldata record
+    ) internal {
+        if (record.chainId == BASE_SEPOLIA) {
+            revert InvalidEventData();
+        }
+
+        bytes32 orgId = bytes32(record.topic1);
+        address scopeAdmin =
+            address(uint160(record.topic2));
+
+        uint64 scopeEpoch = uint64(record.topic3);
+
+        uint64 generation =
+            abi.decode(record.data, (uint64));
+
+        if (
+            scopeAdmin == address(0) ||
+            scopeEpoch == 0 ||
+            generation == 0 ||
+            record.topic2 != uint256(uint160(scopeAdmin)) ||
+            record.topic3 != uint256(scopeEpoch)
+        ) {
+            revert InvalidEventData();
+        }
+
+        bytes32 key = computeRemoteScopeInstanceKey(
+            record.chainId,
+            record.contractAddress,
+            orgId,
+            scopeAdmin,
+            scopeEpoch,
+            generation
+        );
+
+        RemoteAuthorization storage a =
+            remoteAuthorizations[key];
+
+        if (!a.exists || !a.requested) {
+            emit UnrequestedScopeIgnored(key);
+            return;
+        }
+=== Governance dispatch ===
+    function _dispatchGov(GovPayloadArgs memory a) internal {
+        bytes32 executionId;
+        bytes32 payloadHash;
+        bytes memory payload;
+        if (a.actionType == ACTION_SETTLE) {
+            executionId = keccak256(
+                abi.encode(
+                    "PACT_EXEC_V2",
+                    ACTION_SETTLE,
+                    a.srcChainId,
+                    a.srcContract,
+                    a.orgId,
+                    a.scopeEpoch,
+                    a.generation,
+                    a.commitmentId,
+                    a.chainOrSeq
+                )
+            );
+            payloadHash = keccak256(
+                abi.encode(
+                    "PACT_PAY_V2",
+                    ACTION_SETTLE,
+                    a.orgId,
+                    a.scopeAdmin,
+                    a.scopeEpoch,
+                    a.generation,
+                    a.commitmentId,
+                    a.chainOrSeq,
+                    a.addrB,
+                    a.amount,
+                    a.srcChainId,
+                    a.srcContract
+                )
+            );
+            // All callback arguments are static ABI words; concatenation preserves their encoding.
+            payload = bytes.concat(
+                abi.encodeWithSelector(a.selector, address(0), executionId, payloadHash, a.orgId, a.scopeAdmin, a.scopeEpoch, a.generation),
+                abi.encode(a.commitmentId,
+                a.chainOrSeq,
+                a.addrB,
+                a.amount,
+                a.srcChainId,
+                a.srcContract)
+            );
+        } else if (a.actionType == ACTION_CANCEL) {
+            executionId = keccak256(
+                abi.encode(
+                    "PACT_EXEC_V2",
+                    ACTION_CANCEL,
+                    a.srcChainId,
+                    a.srcContract,
+                    a.orgId,
+                    a.scopeEpoch,
+                    a.generation,
+                    a.commitmentId
+                )
+            );
+            payloadHash = keccak256(
+                abi.encode(
+                    "PACT_PAY_V2",
+                    ACTION_CANCEL,
+                    a.orgId,
+                    a.scopeAdmin,
+                    a.scopeEpoch,
+                    a.generation,
+                    a.commitmentId,
+                    a.chainOrSeq,
+                    a.addrA,
+                    a.propOrZero,
+                    a.srcChainId,
+                    a.srcContract
+                )
+            );
+            // All callback arguments are static ABI words; concatenation preserves their encoding.
+            payload = bytes.concat(
+                abi.encodeWithSelector(a.selector, address(0), executionId, payloadHash, a.orgId, a.scopeAdmin, a.scopeEpoch, a.generation),
+                abi.encode(a.commitmentId,
+                a.chainOrSeq,
+                a.addrA,
+                a.propOrZero,
+                a.srcChainId,
+                a.srcContract)
+            );
+        } else {
+            executionId = keccak256(
+                abi.encode(
+                    "PACT_EXEC_V2",
+                    ACTION_APPROVE,
+                    a.srcChainId,
+                    a.srcContract,
+                    a.orgId,
+                    a.scopeEpoch,
+                    a.generation,
+                    a.commitmentId
+                )
+            );
+            payloadHash = keccak256(
+                abi.encode(
+                    "PACT_PAY_V2",
+                    ACTION_APPROVE,
+                    a.orgId,
+                    a.scopeAdmin,
+=== Treasury event handling ===
+    function _handleTreasuryEvent(LogRecord calldata record) internal {
+        if (
+            record.topic0 != TOPIC_LIQUIDITY_AVAILABLE &&
+            record.topic0 != TOPIC_RECONSIDER_CONTINUATION
+        ) {
+            revert InvalidEventData();
+        }
+        if (destination == address(0)) {
+            revert DestinationNotConfigured();
+        }
+        bytes32 orgId = bytes32(record.topic1);
+        if (lifecycleConflict[orgId]) revert LifecycleAuthorityConflict(orgId);
+        if (!orgActive[orgId]) {
+            revert OrganizationNotActive(orgId);
+        }
+
+        uint256 batchSize = reconsiderBatchSize;
+        bytes32 executionId = keccak256(
+            abi.encode(
+                "PACT_EXEC_V1",
+                ACTION_RECONSIDER,
+                BASE_SEPOLIA,
+                treasury,
+                record.txHash,
+                record.logIndex,
+                bytes32(0),
+                uint256(0)
+            )
+        );
+        bytes32 payloadHash = keccak256(
+            abi.encode(
+                "PACT_PAY_V1",
+                ACTION_RECONSIDER,
+                orgId,
+                batchSize,
+                record.txHash,
+                record.logIndex,
+                bytes32(0),
+                uint256(0)
+            )
+        );
+        bytes memory payload = abi.encodeWithSelector(
+            0x37ce20e8,
+            address(0),
+            executionId,
+            payloadHash,
+            orgId,
+            batchSize,
+            record.txHash,
+            record.logIndex,
+            bytes32(0),
+            uint256(0)
+        );
+        _dispatchCallback(
+            executionId,
+            payloadHash,
+            payload,
+            orgId,
+            ACTION_RECONSIDER,
+            BASE_SEPOLIA,
+            reconsiderGasLimit
+        );
+    }
+
+=== Callback dispatch and funding enforcement ===
+    function _dispatchCallback(
+        bytes32 executionId,
+        bytes32 payloadHash,
+        bytes memory payload,
+        bytes32 orgId,
+        uint8 actionType,
+        uint256 sourceChainId,
+        uint64 gasLimit
+    ) internal {
+        DispatchRecord storage existing = _dispatches[executionId];
+        if (existing.status != DispatchStatus.NONE) {
+            emit DuplicateEventIgnored(executionId);
+            return;
+        }
+
+        uint256 currentDebt = IReactiveOmniSystem(SYSTEM).debt(address(this));
+        if (currentDebt != 0) {
+            revert OutstandingDebtPresent(currentDebt);
+        }
+        if (address(this).balance < minOperationalReserve) {
+            revert InsufficientOperationalReserve(
+                address(this).balance,
+                minOperationalReserve
+            );
+        }
+
+        _dispatches[executionId] = DispatchRecord({
+            rootExecutionId: executionId,
+            parentExecutionId: bytes32(0),
+            payloadHash: payloadHash,
+            payload: payload,
+            orgId: orgId,
+            actionType: actionType,
+            gasLimit: gasLimit,
+            retries: 0,
+            status: DispatchStatus.PENDING
+        });
+        dispatchCount += 1;
+        governanceLastDispatchAt[executionId] = block.timestamp;
+
+        IReactiveOmniSystem(SYSTEM).requestCallbackV_1_0(
+            IReactiveOmniSystem.CallbackConfig({
+                chainId: BASE_SEPOLIA,
+                recipient: destination,
+                gasLimit: gasLimit,
+                payload: payload
+            })
+        );
+
+        emit CallbackDispatched(
+            executionId,
+            payloadHash,
+            actionType,
+            sourceChainId,
+            orgId,
+            gasLimit
+        );
+    }
+
+    function _requireSupportedOriginChain(uint256 chainId) internal pure {
+        if (
+            chainId != BASE_SEPOLIA &&
+            chainId != ETHEREUM_SEPOLIA &&
+            chainId != UNICHAIN_SEPOLIA
+        ) {
+            revert UnsupportedOriginChain(chainId);
+        }
+    }
+}
+=== Existing organization mirror getters ===
+167:    mapping(bytes32 => address) public orgAdmins;
+168:    mapping(bytes32 => bool) public orgActive;
+169:    mapping(bytes32 => uint64) public orgEpochs;
+172:    mapping(bytes32 => bool) public lifecycleConflict;
+176:    mapping(bytes32 => mapping(uint256 => OriginConfig)) public orgOrigins;
+181:    mapping(bytes32 => ScopeStatus) public scopeStatuses;
+182:    mapping(bytes32 => PendingScope) public pendingScopes;
+222:    mapping(uint256 => uint256) public migrationMinimumBlock;
+230:    mapping(bytes32 => bool) public lineageCompleted;
+233:    mapping(bytes32 => uint256) public governanceLastDispatchAt;
+242:    mapping(bytes32 => GovernanceDispatchAuthority) public governanceDispatchAuthority;
+534:    function computeRemoteScopeInstanceKey(
+554:    function computeScopeInstanceKey(
+574:    function activatePendingScope(bytes32 orgId) external {
+647:    function _applyOriginConfiguration(
+730:    function _updateOriginSubscriptions(
+1084:    function _applyLifecycleSnapshot(
+1145:    function _handleOriginEvent(LogRecord calldata record) internal {
+1204:    function _processRemoteScopeActivated(
+1274:    function _processScopeInitialized(
+1342:    function _reconcilePendingScope(bytes32 orgId) internal {
+1350:    function _tryPromotePendingScope(bytes32 orgId, PendingScope memory p)
+1902:    function _requireSupportedOriginChain(uint256 chainId) internal pure {
+=== Base synchronization transaction estimate ===
+38777
+=== Origin configuration transaction estimate ===
+37147
+=== FINAL SAFETY INSPECTION COMPLETE ===
