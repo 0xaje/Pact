@@ -36,3 +36,12 @@ Open `http://127.0.0.1:4173` in your browser. Requires internet access to load e
 ## Security
 
 Only public on-chain reads. Never enter a private key or seed phrase. All contract addresses are testnet. No synthetic data is substituted for unavailable chain state.
+
+## Navigation and wallet update (2026-12-02)
+
+- Hash-routed, separate application views: landing, treasury, workshop, commitment details, Reactive activities and AI settings. The last two functional workspaces still have explicit unimplemented states.
+- Wallet header shows `Connected` with a menu containing account, network, Switch to Base Sepolia (when necessary), and Disconnect. Disconnect clears only Pact's local session; revoke dapp permission separately in the wallet extension.
+- Wallet switching requests chain ID `0x14a34` (84532) and asks the wallet to add Base Sepolia if missing; user approval required.
+- Responsive containment fixes applied; real browser tests at 360/390/768/1024/1440 remain open.
+- The current landing is an initial implementation, not the previously approved reference design. Approved reference images must still be recovered and matched.
+- No write actions, deployment, paid API, or live Reactive execution added.
