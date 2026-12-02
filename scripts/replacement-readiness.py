@@ -55,6 +55,16 @@ def check_chain(label, url, expected):
     finalized = rpc(url, "eth_getBlockByNumber", ["finalized", False])
     if not latest or not finalized:
         raise RuntimeError(f"{label} block response missing")
+    if int(finalized["number"], 16) > int(latest["number"], 16):
+        # Public RPC load balancers can serve consecutive requests from nodes
+        # at different sync points. Re-read once; never accept an impossible pair.
+        latest = rpc(url, "eth_getBlockByNumber", ["latest", False])
+        if not latest or int(finalized["number"], 16) > int(latest["number"], 16):
+            raise RuntimeError(f"{label}: finalized height exceeds latest tip; "
+                               "RPC responses are inconsistent; do not select a cutoff")
+    same_height = rpc(url, "eth_getBlockByNumber", [finalized["number"], False])
+    if not same_height or same_height.get("hash", "").lower() != finalized.get("hash", "").lower():
+        raise RuntimeError(f"{label}: finalized block hash disagrees with height lookup")
     print(f"{label}: chain={chain} tip={int(latest['number'], 16)} "
           f"finalized={int(finalized['number'], 16)} "
           f"finalized_hash={finalized['hash']}")
