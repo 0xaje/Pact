@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Read-only network observations for a proposed Pact replacement.
+
+No wallet, key, signing, simulation, or transaction is used. Run before and
+after deployment; a pre-deployment run cannot certify future subscriptions.
+"""
+
+import json
+import os
+import subprocess
+import sys
+from urllib.request import Request, urlopen
+
+BASE = os.environ.get("BASE_RPC", "https://sepolia.base.org")
+LASNA = os.environ.get("LASNA_RPC", "https://lasna-rpc.rnk.dev")
+PROXY = "0x476F44b11F5C942c58f4c8E3d0300E5710743585"
+SYSTEM = "0x8888888888888888888888888888888888888888"
+REGISTRY = "0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e"
+ORIGIN = "0x0A15E453E588e3948b1435f83CED8F1D80223F50"
+TREASURY = os.environ.get("PACT_TREASURY_ADDRESS")
+COORDINATOR = os.environ.get("PACT_COORDINATOR_ADDRESS")
+
+
+def rpc(url, method, params=None):
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method,
+                       "params": [] if params is None else params}).encode()
+    req = Request(url, body, {"Content-Type": "application/json"})
+    with urlopen(req, timeout=25) as response:
+        result = json.load(response)
+    if "error" in result or "result" not in result:
+        raise RuntimeError(f"{method}: {result.get('error', 'missing result')}")
+    return result["result"]
+
+
+def address(value):
+    if not isinstance(value, str) or len(value) != 42 or not value.startswith("0x"):
+        raise ValueError("Expected 20-byte address")
+    int(value[2:], 16)
+    return value.lower()
+
+
+def check_chain(label, url, expected):
+    chain = int(rpc(url, "eth_chainId"), 16)
+    if chain != expected:
+        raise RuntimeError(f"{label} chain mismatch: {chain}")
+    latest = rpc(url, "eth_getBlockByNumber", ["latest", False])
+    finalized = rpc(url, "eth_getBlockByNumber", ["finalized", False])
+    if not latest or not finalized:
+        raise RuntimeError(f"{label} block response missing")
+    print(f"{label}: chain={chain} tip={int(latest['number'], 16)} "
+          f"finalized={int(finalized['number'], 16)} "
+          f"finalized_hash={finalized['hash']}")
+    print("  OBSERVATION ONLY: these heights are not approved migration cutoffs")
+
+
+def fee_settings(label, url, contract):
+    for name in ("_gasPriceCoeffPer1000", "_extraGas", "_maxChargeGas"):
+        selector = subprocess.run(["cast", "sig", name + "()"], check=True,
+                                  capture_output=True, text=True, timeout=10).stdout.strip()
+        value = rpc(url, "eth_call", [{"to": contract, "data": selector}, "latest"])
+        print(f"{label} {name}: {int(value, 16)}")
+
+
+def subscriptions():
+    if not COORDINATOR:
+        print("UNVERIFIED: set PACT_COORDINATOR_ADDRESS after deployment to inspect live filters")
+        return
+    coordinator = address(COORDINATOR)
+    result = rpc(LASNA, "rnk_getFilters")
+    filters = result.get("topicFilters") if isinstance(result, dict) else None
+    if not isinstance(filters, list):
+        raise RuntimeError("Unexpected rnk_getFilters structure")
+    active = [f for f in filters if any(
+        isinstance(c, dict) and c.get("Active") is True and
+        str(c.get("Contract", "")).lower() == coordinator
+        for c in f.get("Configs", []))]
+    print(f"Coordinator {coordinator}: {len(active)} active filters (index version {result.get('version')})")
+    expected = [address(REGISTRY), address(ORIGIN)]
+    if TREASURY:
+        expected.append(address(TREASURY))
+    else:
+        print("UNVERIFIED: set PACT_TREASURY_ADDRESS to check its event filters")
+    for emitter in expected:
+        matches = [f for f in active if int(f.get("ChainId", -1)) == 84532 and
+                   str(f.get("Contract", "")).lower() == emitter]
+        if not matches:
+            raise RuntimeError(f"Missing active Base Sepolia filter for {emitter}")
+        print(f"  PASS Base emitter {emitter}: {len(matches)} active filter(s)")
+    print("Filter presence does not prove delivery, log ordering, or callback success")
+
+
+if __name__ == "__main__":
+    try:
+        check_chain("Base Sepolia", BASE, 84532)
+        check_chain("Reactive Lasna", LASNA, 5318007)
+        fee_settings("Lasna system", LASNA, SYSTEM)
+        fee_settings("Base callback proxy", BASE, PROXY)
+        subscriptions()
+    except Exception as exc:
+        print(f"READINESS INCOMPLETE: {exc}", file=sys.stderr)
+        sys.exit(1)
