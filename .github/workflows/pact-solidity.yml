@@ -18,10 +18,11 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: v1.0.0
-      - name: Compile and report sizes
+      - name: Compile all and check deployable sizes
         run: |
           forge --version
-          forge build --sizes
+          forge build
+          forge build --sizes --skip test --skip script
       - name: Full regression
         run: forge test --offline -vv
       - name: Elevated fuzz
