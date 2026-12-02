@@ -16,6 +16,8 @@ from urllib.error import HTTPError
 
 BASE = os.environ.get("BASE_RPC", "https://sepolia.base.org")
 LASNA = os.environ.get("LASNA_RPC", "https://lasna-rpc.rnk.dev")
+ETHEREUM = os.environ.get("ETHEREUM_RPC")
+UNICHAIN = os.environ.get("UNICHAIN_RPC")
 PROXY = "0x476F44b11F5C942c58f4c8E3d0300E5710743585"
 SYSTEM = "0x8888888888888888888888888888888888888888"
 REGISTRY = "0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e"
@@ -121,6 +123,12 @@ if __name__ == "__main__":
     try:
         check_chain("Base Sepolia", BASE, 84532)
         check_chain("Reactive Lasna", LASNA, 5318007)
+        for label, url, chain_id in (("Ethereum Sepolia", ETHEREUM, 11155111),
+                                     ("Unichain Sepolia", UNICHAIN, 1301)):
+            if url:
+                check_chain(label, url, chain_id)
+            else:
+                print(f"UNVERIFIED {label}: set {'ETHEREUM_RPC' if chain_id == 11155111 else 'UNICHAIN_RPC'}")
         fee_settings("Lasna system", LASNA, SYSTEM)
         fee_settings("Base callback proxy", BASE, PROXY)
         subscriptions()
