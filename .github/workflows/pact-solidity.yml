@@ -22,7 +22,7 @@ jobs:
         run: |
           forge --version
           forge build
-          forge build --sizes --skip test --skip script
+          forge build --sizes --force src
       - name: Full regression
         run: forge test --offline -vv
       - name: Elevated fuzz
