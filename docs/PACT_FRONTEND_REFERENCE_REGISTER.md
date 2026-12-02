@@ -1,7 +1,7 @@
 # Pact — Recovered Frontend Design Reference Register
 
 Date: 2026-12-01
-Status: Reference images located in prior ChatGPT conversation files; original binary assets not yet committed to this repository.
+Status: Original approved artwork and reference boards installed under `apps/web/assets/` and `design/references/`; browser comparison remains open.
 Milestone: M4 preparation only. M2 remains open.
 
 ## Recovered image references
@@ -9,7 +9,7 @@ Milestone: M4 preparation only. M2 remains open.
 1. **Pact UI Mockup Suite.png** — six-panel reference showing landing page, treasury dashboard, AI commitment workspace, commitment detail, Reactive activity, and AI & Agent settings.
 2. **Pact Fintech Dashboard UI Collage.png** — expanded desktop landing design, mobile landing design, dashboard, AI workspace, governance, commitment detail, Reactive activity, settings, and mobile treasury layout.
 
-These references were visually inspected from conversation file search on 2026-12-01. Their exact binary assets have **not** been added to GitHub. Do not claim the repo contains these images. The reference images contain illustrative balances and events, not blockchain evidence.
+These references were visually inspected from conversation file search on 2026-12-01 and installed from the approved asset archive on 2026-12-02. The reference images contain illustrative balances and events, not blockchain evidence.
 
 ## Verified design constraints
 
@@ -26,7 +26,7 @@ AGENTS.md and PACT_MASTER_PLAN.md require milestone-by-milestone approval. Front
 
 ## Next actions
 
-1. Obtain the two original image assets for checked-in reference files (or explicit approval to proceed without them).
+1. Render and compare the implementation against the installed original reference boards at desktop and mobile widths.
 2. Complete and approve the current M2 gate, then M3 as applicable.
 3. Implement the approved frontend in apps/web with real chain reads and authorized wallet writes.
 4. Verify desktop/mobile UI against the references, with no simulated product data.

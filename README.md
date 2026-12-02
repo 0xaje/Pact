@@ -76,14 +76,14 @@ Actual financial settlement has not yet been verified.
 - Qwen 3.5
 - Base Sepolia USDC
 
-Frontend dependencies remain subject to implementation
-and verification.
+The read-only browser workspace in `apps/web` uses a hosted ethers module.
+Its browser and network behavior still require release verification.
 
 ## Development Status
 
-Current milestone: M1 — Financial Commitment Engine (M1.01–M1.07 completed and locally approved at 96/100 with 201/201 Foundry tests across 16 suites; M2 Multi-chain Reactive integration pending M2 authorization).
+Current milestone: M2 / 5B.09 controlled replacement, with M3 AI financial integration and M4 frontend still incomplete. The latest owner-reported local regression is 286/286 Foundry tests; this is not live financial execution evidence.
 
-Live testnet USDC settlement and multi-chain Reactive financial integration remain pending M2.
+The original 600,000-gas callback failed at the destination. A replacement stack has not been deployed; live USDC settlement and a working financial AI journey remain pending. `apps/web` provides read-only accounting for the original treasury, with no write transactions.
 
 See [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for current status.
 

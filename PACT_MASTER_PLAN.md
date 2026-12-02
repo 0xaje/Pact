@@ -276,7 +276,9 @@ over unnecessary feature expansion.
 
 ## 16. Current Status
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-02.
+
+Current checkpoint: M2 / 5B.09 controlled replacement remains open. The original 600,000-gas callback failed at the destination and its dispatch is pending. The owner reported 286/286 local Foundry tests passing, but no replacement deployment, authenticated financial callback, or live USDC settlement is verified. A read-only browser workspace exists; financial AI and authorized frontend transactions remain incomplete. The M2.03 text below is preserved as a historical checkpoint. See `docs/CURRENT_STATUS.md` and `docs/CONTROLLED_REPLACEMENT_ARCHITECTURE_5B09.md` for the current execution boundary.
 
 Phase: M2 (In Progress — M2.03 Local Verification Complete)
 Current checkpoint: M2.03

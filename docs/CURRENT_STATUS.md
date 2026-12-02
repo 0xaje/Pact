@@ -1,9 +1,13 @@
 # Pact - Current Project Status
 
-Last updated: 2026-11-30
-Current milestone: M1
-Current checkpoint: M1.07 - Final financial engine audit (in progress)
-Implementation authorization: M1.06 APPROVED AT 98/100; M1.07 AUTHORIZED AND IN PROGRESS; M2+ pending approval
+Last updated: 2026-12-02
+Current milestone: M2 / 5B.09 controlled replacement (open)
+Current checkpoint: fresh replacement preparation; live callback and USDC settlement unverified
+Implementation authorization: local repository corrections authorized; deployment, funding, and signing require separate approval
+
+## Current checkpoint override
+
+The historical milestone narrative below records earlier states and is not a current deployment claim. The owner reported 286/286 passing local Foundry tests across 21 suites on the recovery branch; this checkout has not independently rerun Foundry. The original 600,000-gas callback failed at the destination, and the original dispatch remains pending. The fresh coordinator, receiver, and treasury are not deployed. `apps/web` now exists with read-only Base accounting and the approved artwork installed, but no write journey or financial AI endpoint. The Python agent still reads probe contracts. The remaining submission blockers are genuine callback/USDC execution, a running financial AI assessment, a repeatable public app journey, and verified release evidence. Do not treat the older M1/M2.03 status below as the present checkpoint.
 
 ## 1. Project Identity
 
