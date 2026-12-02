@@ -9,6 +9,8 @@ import json
 import os
 import subprocess
 import sys
+import time
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -27,13 +29,20 @@ def rpc(url, method, params=None):
                        "params": [] if params is None else params}).encode()
     req = Request(url, body, {"Content-Type": "application/json",
                               "User-Agent": "Pact-readonly-preflight/1.0"})
-    try:
-        with urlopen(req, timeout=25) as response:
-            result = json.load(response)
-    except HTTPError as exc:
-        network = "Base Sepolia" if url == BASE else "Reactive Lasna" if url == LASNA else "configured RPC"
-        raise RuntimeError(f"{network} {method}: HTTP {exc.code} from RPC; "
-                           "try an accessible RPC via BASE_RPC or LASNA_RPC") from exc
+    network = "Base Sepolia" if url == BASE else "Reactive Lasna" if url == LASNA else "configured RPC"
+    for attempt in range(2):
+        try:
+            with urlopen(req, timeout=20) as response:
+                result = json.load(response)
+            break
+        except HTTPError as exc:
+            raise RuntimeError(f"{network} {method}: HTTP {exc.code} from RPC; "
+                               "try an accessible RPC via BASE_RPC or LASNA_RPC") from exc
+        except (TimeoutError, URLError) as exc:
+            if attempt:
+                raise RuntimeError(f"{network} {method}: RPC timed out twice; "
+                                   "try another endpoint via BASE_RPC or LASNA_RPC") from exc
+            time.sleep(1)
     if "error" in result or "result" not in result:
         raise RuntimeError(f"{method}: {result.get('error', 'missing result')}")
     return result["result"]
