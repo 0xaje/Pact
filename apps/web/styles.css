@@ -39,3 +39,26 @@ html,body{max-width:100%;overflow-x:clip}
  .evidence-row a{overflow-wrap:anywhere}
  .landing h1{font-size:clamp(49px,11vw,78px)}
 }
+
+/* Reference-aligned layout: original artwork is supplied separately as PNG assets. */
+:root{font-family:Inter,system-ui,sans-serif}
+.sidebar{background:#20201e;color:#fff;border-color:#20201e}
+.brand-logo{object-fit:contain;max-width:100%;height:auto}
+.sidebar nav a{color:#f5f2ec}
+.sidebar nav a.selected{background:#a7431c;color:#fff}
+.sidebar-foot,.nav-label{color:#d0c7bc}
+.heading h1,.route-title,.panel h2{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.035em}
+.main-stat{background:#f0f4e8;color:#234b20;border-color:#dce5d0}
+.main-stat span,.main-stat small{color:#48633d}
+.landing{max-width:1280px;padding:0}
+.landing-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0 35px}
+.landing-nav img{object-fit:contain}
+.landing-nav nav{display:flex;gap:24px;font-size:13px;font-weight:600}
+.landing-nav nav a{text-decoration:none}
+.landing-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:28px;padding:55px 0}
+.landing h1{font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:clamp(42px,5vw,76px);line-height:1.06;letter-spacing:-.055em}
+.landing h1 em{font-style:normal;font-weight:800}
+.hero-art{width:100%;height:auto;display:block;border-radius:12px}
+.shell:has(#home:not([hidden])){display:block}
+.shell:has(#home:not([hidden]))>.sidebar,.shell:has(#home:not([hidden])) .topbar{display:none}
+@media(max-width:720px){.landing-grid{grid-template-columns:1fr;padding:20px 0}.landing-nav nav{display:none}.landing-nav{padding:0 0 20px}.landing-nav img{width:110px;height:auto}.landing h1{font-size:clamp(38px,10vw,60px)}.sidebar nav{flex-wrap:wrap;overflow-x:visible}.sidebar nav a{white-space:normal}.landing-foot{margin-top:30px}}
