@@ -278,7 +278,7 @@ over unnecessary feature expansion.
 
 Last updated: 2026-12-02.
 
-Current checkpoint: M2 / 5B.09 controlled replacement remains open. The original 600,000-gas callback failed at the destination and its dispatch is pending. The owner reported 286/286 local Foundry tests passing, but no replacement deployment, authenticated financial callback, or live USDC settlement is verified. A read-only browser workspace exists; financial AI and authorized frontend transactions remain incomplete. The M2.03 text below is preserved as a historical checkpoint. See `docs/CURRENT_STATUS.md` and `docs/CONTROLLED_REPLACEMENT_ARCHITECTURE_5B09.md` for the current execution boundary.
+Current checkpoint: M2 / 5B.09 controlled replacement remains open. The original 600,000-gas callback failed at the destination and its dispatch is pending. Recovery evidence and local Foundry regression have been preserved; no replacement deployment, authenticated financial callback, or live USDC settlement is verified. A read-only browser workspace exists, and a loopback-only Ollama financial endpoint has isolated safety tests but no verified live Base-plus-Ollama or public judge run. Authorized frontend transactions and independent multi-organization journeys remain incomplete. The M2.03 text below is a historical checkpoint, not the current milestone. See `docs/CURRENT_STATUS.md`, `docs/CONTROLLED_REPLACEMENT_ARCHITECTURE_5B09.md`, and `docs/5B09_CAPPED_EXECUTION_REVIEW_20261202.md`.
 
 Phase: M2 (In Progress — M2.03 Local Verification Complete)
 Current checkpoint: M2.03

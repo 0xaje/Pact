@@ -84,12 +84,12 @@ Failed execution must not be reported as success.
 
 ## TD-007: AI Provider
 
-Status: Read-only AI integration verified
+Status: Probe-level AI tooling verified; financial product integration pending live verification
 
 Primary provider: Ollama.
 Primary model: qwen3.5:4b-q4_K_M.
 
-AI evaluates financial commitments using real data.
+The new loopback-only endpoint reads pinned Base treasury state and checks token custody before calling Ollama; isolated validation tests pass. A real Base-plus-Ollama assessment, judge access, and approval workflow integration are not yet verified. Older probe tooling reads separate probe contracts and does not establish financial product integration.
 
 Deterministic smart contracts enforce all
 financial restrictions independently of AI.

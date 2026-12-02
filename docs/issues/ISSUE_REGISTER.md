@@ -1,6 +1,6 @@
 # Pact Technical Issue Register
 
-Updated: 2026-11-29
+Updated: 2026-12-02
 
 | ID | Issue | Status | Required action |
 |---|---|---|---|
@@ -14,6 +14,9 @@ Updated: 2026-11-29
 | PACT-008 | Callback gas consumption differences | Observation | Measure production execution costs |
 | PACT-009 | Unsupported AI financial interpretation | Mitigated and tested | Enforce structured deterministic validation |
 | PACT-010 | Zero cumulativeGasUsed | Reported | Await upstream clarification |
+| PACT-011 | Original 600,000-gas financial callback failed; dispatch pending | Confirmed live failure | Preserve original lineage; verify separate 5B.09 replacement without claiming recovery |
+| PACT-012 | Fresh replacement subscription, migration cutoff, and source-log ordering unverified live | Open deployment blocker | Freeze approvals, verify finalized boundaries and filters, then prove fresh event ingestion before governance action |
+| PACT-013 | Public frontend and financial AI workflow incomplete | Open product blocker | Verify real Base-plus-Ollama assessment and implement repeatable authorized browser journeys |
 
 ## Responsible disclosure
 
