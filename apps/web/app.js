@@ -11,12 +11,12 @@ const provider=new JsonRpcProvider(BASE_RPC,Number(CHAIN),{staticNetwork:true});
 let snapshot=null,loading=false;
 const set=(id,value)=>{$(id).textContent=value};
 function status(message,type=''){const el=$('notice');el.textContent=message;el.className='notice '+type}
-function money(raw){const value=formatUnits(raw,6);const [whole,frac='']=value.split('.');return Number(whole).toLocaleString('en-US')+'.'+(frac+'00').slice(0,2)+' USDC'}
+function money(raw){const value=formatUnits(raw,6);const [whole,frac='']=value.split('.');return BigInt(whole).toLocaleString('en-US')+'.'+(frac+'000000').slice(0,6)+' USDC'}
 function reset(){snapshot=null;for(const id of ['available','balance','reserved','paid'])set(id,'—');set('org-status','Unverified');set('org-name','—');set('org-epoch','');set('block-ref','No verified snapshot');set('evaluation','No verified chain state available.')}
 async function load(){
  if(loading)return;loading=true;$('refresh').disabled=true;reset();status('Reading Base Sepolia registry and treasury. No transaction will be sent.');
  try{
-  const network=await provider.getNetwork();if(network.chainId!==CHAIN)throw Error('RPC returned the wrong chain ID');
+  const chainId=BigInt(await provider.send('eth_chainId',[]));if(chainId!==CHAIN)throw Error('RPC returned the wrong chain ID');
   const block=await provider.getBlock('latest');if(!block||!block.hash)throw Error('Block identity unavailable');
   const registry=new Contract(REGISTRY,REGISTRY_ABI,provider);
   const treasury=new Contract(TREASURY,TREASURY_ABI,provider);
