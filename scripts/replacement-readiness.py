@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 BASE = os.environ.get("BASE_RPC", "https://sepolia.base.org")
 LASNA = os.environ.get("LASNA_RPC", "https://lasna-rpc.rnk.dev")
@@ -24,9 +25,15 @@ COORDINATOR = os.environ.get("PACT_COORDINATOR_ADDRESS")
 def rpc(url, method, params=None):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method,
                        "params": [] if params is None else params}).encode()
-    req = Request(url, body, {"Content-Type": "application/json"})
-    with urlopen(req, timeout=25) as response:
-        result = json.load(response)
+    req = Request(url, body, {"Content-Type": "application/json",
+                              "User-Agent": "Pact-readonly-preflight/1.0"})
+    try:
+        with urlopen(req, timeout=25) as response:
+            result = json.load(response)
+    except HTTPError as exc:
+        network = "Base Sepolia" if url == BASE else "Reactive Lasna" if url == LASNA else "configured RPC"
+        raise RuntimeError(f"{network} {method}: HTTP {exc.code} from RPC; "
+                           "try an accessible RPC via BASE_RPC or LASNA_RPC") from exc
     if "error" in result or "result" not in result:
         raise RuntimeError(f"{method}: {result.get('error', 'missing result')}")
     return result["result"]
@@ -40,6 +47,7 @@ def address(value):
 
 
 def check_chain(label, url, expected):
+    print(f"Checking {label} identity and finality...", flush=True)
     chain = int(rpc(url, "eth_chainId"), 16)
     if chain != expected:
         raise RuntimeError(f"{label} chain mismatch: {chain}")
@@ -54,6 +62,7 @@ def check_chain(label, url, expected):
 
 
 def fee_settings(label, url, contract):
+    print(f"Checking {label} fee settings...", flush=True)
     for name in ("_gasPriceCoeffPer1000", "_extraGas", "_maxChargeGas"):
         selector = subprocess.run(["cast", "sig", name + "()"], check=True,
                                   capture_output=True, text=True, timeout=10).stdout.strip()
