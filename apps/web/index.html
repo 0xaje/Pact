@@ -4,19 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f2ec">
 <title>Pact — Treasury Command</title>
-<link rel="stylesheet" href="./styles.css">
+<link rel="icon" href="./assets/pact-icon.png"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar">
-<a class="brand" href="#home"><span class="mark">P<span>·</span></span><span>Pact<small>Make commitments. Keep them.</small></span></a>
+<a class="brand" href="#home"><img class="brand-logo" src="./assets/pact-logo-dark.png" alt="Pact." width="120" height="44"></a>
 <div class="nav-label">WORKSPACE</div>
 <nav aria-label="Primary"><a data-route="home" href="#home">Home</a><a data-route="overview" href="#overview">Treasury dashboard</a><a data-route="evaluate" href="#evaluate">AI commitment workshop</a><a data-route="commitments" href="#commitments">Commitment details</a><a data-route="activity" href="#activity">Reactive activities</a><a data-route="settings" href="#settings">AI & agent settings</a></nav>
 <div class="sidebar-foot">TESTNET WORKSPACE <span class="network-dot"></span><br><small>Base Sepolia · 84532</small></div>
 </aside>
 <main>
 <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> Treasury</div><div class="actions"><div class="wallet-control"><button id="connect" class="secondary" type="button" aria-expanded="false" aria-controls="wallet-menu">Connect wallet</button><div id="wallet-menu" class="wallet-menu" hidden><div id="wallet-address" class="wallet-address"></div><div id="wallet-network" class="wallet-network"></div><button id="switch-network" class="secondary wide" type="button" hidden>Switch to Base Sepolia</button><button id="disconnect" class="secondary wide" type="button">Disconnect</button></div></div></div></header>
-<section id="home" class="content route-view" hidden><div class="landing"><span class="eyebrow">PACT / COMMITMENT INFRASTRUCTURE</span><h1>Make commitments.<br><em>Keep them.</em></h1><p>AI evaluates. Governance authorizes. Reactive coordinates. Smart contracts enforce. A treasury should never promise money it cannot safely reserve.</p><div class="landing-actions"><a class="primary link-button" href="#overview">Explore treasury</a><a class="secondary link-button" href="#evaluate">Commitment workshop</a></div><div class="landing-foot">BASE SEPOLIA / REACTIVE LASNA · TESTNET APPLICATION</div></div></section><section id="overview" class="content route-view">
+<section id="home" class="content route-view" hidden><div class="landing"><div class="landing-nav"><img src="./assets/pact-logo-light.png" alt="Pact." width="150" height="50"><nav aria-label="Public navigation"><a href="#overview">Product</a><a href="#evaluate">How it works</a><a href="#activity">Docs & evidence</a></nav><a class="primary link-button" href="#overview">Launch App</a></div><div class="landing-grid"><div><span class="eyebrow">PACT / COMMITMENT INFRASTRUCTURE</span><h1>Make commitments.<br><em>Keep them.</em></h1><p>AI evaluates. Governance authorizes. Reactive coordinates. Smart contracts enforce. A treasury should never promise money it cannot safely reserve.</p><div class="landing-actions"><a class="primary link-button" href="#overview">Explore treasury</a><a class="secondary link-button" href="#evaluate">Commitment workshop</a></div></div><img class="hero-art" src="./assets/pact-hero.png" alt="Pact commitment infrastructure illustration"></div><div class="landing-foot">BASE SEPOLIA / REACTIVE LASNA · TESTNET APPLICATION</div></div></section><section id="overview" class="content route-view">
 <div class="eyebrow">FINANCIAL OPERATIONS / LIVE CONTRACT READS</div>
 <div class="heading"><div><h1>Treasury overview<span class="accent">.</span></h1><p>Understand what your organization can safely commit.</p></div><button id="refresh" class="primary" type="button">Refresh chain state</button></div>
 <div class="notice" id="notice" role="status" aria-live="polite">Waiting for first verified chain read.</div>
