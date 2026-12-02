@@ -12,13 +12,15 @@ Role preflight on 2026-12-02: `checkRole(orgId, 0x3c771501BD95e96e8d68d2C2df66F8
 
 Follow-up user-run calls confirmed the admin account has `ORG_ADMIN=1` and a read-only `eth_estimateGas` for granting `MILESTONE_VERIFIER=4` to that same account returned **52,827 gas**. This simulation neither grants the role nor settles USDC. If a distinct verifier account is selected, estimate again with that exact account and verify its signer custody.
 
+The owner selected a separate intended verifier public address: `0xbf6301D7bca9F23A63A2d1Ed513d5120Dbb2288E`. Its key must stay with the owner. Code, current role, Base ETH balance, and the exact `grantRole` estimate for this address remain unverified. Do not reuse the 52,827-gas estimate measured for the admin as if it were measured for the verifier. A small Base ETH transfer to fund the verifier's milestone transaction, if required, counts against the same **0.002 ETH aggregate cap across both wallets** and must be estimated before authorization. No role has been granted yet.
+
 At observed gas prices of 6,000,000 wei on Base and 112,000,000,000 wei on Lasna, treasury creation is approximately **0.000019825092 Base ETH** and coordinator creation **0.587796384 REACT**. The sampled Base gas for the five listed Base actions sums to **4,680,989 gas** (3,304,182 + 1,278,321 + 22,562 + 38,777 + 37,147). These estimates omit USDC approval/deposit/settlement, subscription/system charges, coordinator configuration, operational funding, and failed attempts. Do not use the sample subtotal as a funding target.
 
 ## Proposed hard caps, subject to fresh preflight and owner authorization
 
 | Asset | Maximum from owner wallet for one controlled 5B.09 attempt | Use and stop condition |
 | --- | ---: | --- |
-| Base Sepolia ETH | 0.002 ETH total | All Base deployment and setup gas plus at most 0.001 ETH sent to the fresh receiver for the approval and milestone callbacks. Stop before any action that would exceed the total, including gas maximums. |
+| Base Sepolia ETH | 0.002 ETH total across deployer and verifier | All Base deployment and setup gas, any verifier transaction funding, plus at most 0.001 ETH sent to the fresh receiver for the approval and milestone callbacks. Stop before any action that would exceed the total, including gas maximums. |
 | Reactive Lasna REACT | 3 REACT total | Coordinator deployment, configuration, subscription/system charges and at most 1.5 REACT operational funding. Stop on debt, failed subscription, fee change beyond the gate, or exhaustion. Include both approval and milestone reactions. |
 | Base Sepolia USDC | 1 USDC total | One actual treasury deposit and one bounded settlement; no payment to an unverified recipient. Unspent amount remains in the treasury subject to its contract rules. |
 
