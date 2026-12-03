@@ -9,6 +9,12 @@ ORG = "0x" + "ab" * 32
 
 
 class FinancialServiceSafetyTest(unittest.TestCase):
+    def test_parses_real_cast_uint_annotations_without_losing_units(self):
+        self.assertEqual(service.decoded_uints("102000000 [1.02e8]\n30000000 [3e7]", 2),
+                         [102000000, 30000000])
+        with self.assertRaisesRegex(RuntimeError, "decoded uint"):
+            service.decoded_uints("102000000 garbage", 1)
+
     def test_rejects_invalid_amount_before_any_rpc(self):
         with patch.object(service, "cast", side_effect=AssertionError("unexpected RPC")):
             with self.assertRaises(ValueError):
@@ -24,8 +30,8 @@ class FinancialServiceSafetyTest(unittest.TestCase):
             return {"registry()(address)": service.REGISTRY,
                     "usdc()(address)": service.USDC,
                     "isActiveOrg(bytes32)(bool)": "true",
-                    "getOrgAccounting(bytes32)(uint256,uint256,uint256,uint256,uint256)": "100000000\n30000000\n70000000\n0\n0",
-                    "balanceOf(address)(uint256)": "99000000"}[signature]
+                    "getOrgAccounting(bytes32)(uint256,uint256,uint256,uint256,uint256)": "100000000 [1e8]\n30000000 [3e7]\n70000000 [7e7]\n0\n0",
+                    "balanceOf(address)(uint256)": "99000000 [9.9e7]"}[signature]
         with patch.object(service, "cast", side_effect=rpc):
             with self.assertRaisesRegex(RuntimeError, "custody"):
                 service.read_snapshot(ORG, "1")

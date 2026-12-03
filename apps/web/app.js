@@ -69,7 +69,7 @@ async function askAI(){
   if(!response.ok)throw Error(result.error||'Local assessment unavailable');
   const s=result.snapshot;
   if(s.chain_id!==84532||s.org_id.toLowerCase()!==ORG.toLowerCase()||s.treasury.toLowerCase()!==TREASURY.toLowerCase())throw Error('Assessment source mismatch');
-  el.classList.add(s.affordable_at_snapshot?'pass':'fail');
+  el.classList.add(s.affordable_at_snapshot&&result.ai.recommendation==='review'?'pass':'fail');
   el.textContent=`${result.ai.recommendation.toUpperCase()}: ${result.ai.reason} Verified at Base Sepolia block ${s.block} (${s.block_hash}). Model: ${result.model}. No funds were reserved and no authorization was granted.`;
  }catch(e){el.classList.add('fail');el.textContent='AI assessment unavailable: '+(e?.message||String(e))+'. No AI result was substituted.'}
  finally{button.disabled=false}

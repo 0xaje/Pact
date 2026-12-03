@@ -33,7 +33,7 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 - Reactive callback delivery and new 5B.09 replacement deployment.
 - On-chain end-to-end user flow. The optional local AI endpoint independently checks USDC custody at its pinned block; the browser-only dashboard does not.
 - Browser execution, RPC CORS and mobile screenshots have **not yet been verified**.
-- Approved visual design reference images have not been recovered; this is a requirements-aligned initial implementation, not claimed pixel-perfect.
+- The approved visual reference boards are tracked under `design/references/`, but a browser comparison against desktop/mobile renders is still open; this implementation is not claimed pixel-perfect.
 
 ## Security
 
@@ -45,5 +45,5 @@ Only public on-chain reads. Never enter a private key or seed phrase. All contra
 - Wallet header shows `Connected` with a menu containing account, network, Switch to Base Sepolia (when necessary), and Disconnect. Disconnect clears only Pact's local session; revoke dapp permission separately in the wallet extension.
 - Wallet switching requests chain ID `0x14a34` (84532) and asks the wallet to add Base Sepolia if missing; user approval required.
 - Responsive containment fixes applied; real browser tests at 360/390/768/1024/1440 remain open.
-- The current landing is an initial implementation, not the previously approved reference design. Approved reference images must still be recovered and matched.
+- The current landing is an initial implementation. The tracked approved reference boards still need a rendered desktop/mobile comparison and corrections.
 - No write actions, deployment, paid API, or live Reactive execution added.

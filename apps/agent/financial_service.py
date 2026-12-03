@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "apps" / "web"
-RPC = os.environ.get("PACT_BASE_RPC", "https://sepolia.base.org")
+RPC = os.environ.get("PACT_BASE_RPC", "https://base-sepolia-rpc.publicnode.com")
 REGISTRY = os.environ.get("PACT_REGISTRY_ADDRESS", "0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e")
 TREASURY = os.environ.get("PACT_TREASURY_ADDRESS", "0x416f8658554465c7E043bE0A2A477E1b4bed1adF")
 USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
@@ -31,6 +31,20 @@ def cast(*args):
     result = subprocess.run(["cast", *map(str, args), "--rpc-url", RPC], capture_output=True,
                             text=True, check=True, timeout=30)
     return result.stdout.strip()
+
+
+def decoded_uints(output, count):
+    """Parse one decimal integer per cast ABI output line, ignoring display annotations."""
+    lines = output.splitlines()
+    if len(lines) != count:
+        raise RuntimeError("Unexpected decoded uint output")
+    values = []
+    for line in lines:
+        match = re.fullmatch(r"([0-9]+)(?: \[[^\]\n]+\])?", line.strip())
+        if not match:
+            raise RuntimeError("Unexpected decoded uint output")
+        values.append(int(match.group(1)))
+    return values
 
 
 def read_snapshot(org_id, amount_text):
@@ -63,11 +77,8 @@ def read_snapshot(org_id, amount_text):
     if call(REGISTRY, "isActiveOrg(bytes32)(bool)", org_id).split()[0].lower() != "true":
         raise RuntimeError("Organization is not active")
     raw = call(TREASURY, "getOrgAccounting(bytes32)(uint256,uint256,uint256,uint256,uint256)", org_id)
-    values = raw.split()
-    if len(values) != 5 or any(not v.isdecimal() for v in values):
-        raise RuntimeError("Unexpected treasury accounting result")
-    balance, reserved, available, paid, released = map(int, values)
-    custody = int(call(USDC, "balanceOf(address)(uint256)", TREASURY).split()[0])
+    balance, reserved, available, paid, released = decoded_uints(raw, 5)
+    custody = decoded_uints(call(USDC, "balanceOf(address)(uint256)", TREASURY), 1)[0]
     if reserved > balance or available != balance - reserved or custody < balance:
         raise RuntimeError("Treasury accounting or token custody check failed")
     if cast("block", block, "--field", "hash").lower() != block_hash.lower():
