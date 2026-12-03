@@ -8,7 +8,7 @@ The [organizer's December 2 final checklist](https://blog.reactive.network/react
 - Lasna coordinator: `0x4793B123b4103980387224FaDC895e1f9eCFEe34`; Base treasury: `0x9ba8349dd1Ac3752dB41f6DA291d494F155c7B29`; Base receiver: `0xBbFc2926886C1563bd9CAF5C8Ac5CBa89E4fc64D`.
 - [Eight transaction full-loop evidence](5B09_LIVE_USDC_SETTLEMENT_20261203.md): approval source, Lasna dispatch, Base reservation callback, Lasna acknowledgment, verifier milestone source, Lasna dispatch, Base USDC settlement callback, Lasna acknowledgment. Actual testnet USDC balance increased by 1 for the verifier, with treasury totalPaid 1,000,000 base units and no reserved balance or Reactive debt.
 - Owner desktop browser recordings verify the replacement treasury dashboard's 1 USDC settled metric and the read-only commitment lookup. The first lookup exposed a decoding defect, which was fixed and verified in a subsequent screenshot.
-- [Real local financial AI assessment](AI_LOCAL_ASSESSMENT_20261203.md): Base Sepolia block 66,829,832, zero available/custody, proposed 1 USDC, `qwen2.5:1.5b` returned `hold` with no authorization. The model choice and loopback-only availability are explicit.
+- [Real local financial AI assessment](AI_LOCAL_ASSESSMENT_20261203.md): Base Sepolia block 66,829,832, zero available/custody, proposed 1 USDC, `qwen2.5:1.5b` returned `hold` with no authorization. A subsequent owner browser screenshot showed the workshop's real `HOLD` response and fresh block attribution. The model choice and loopback-only availability are explicit.
 
 ## Open before calling the product independently usable
 
