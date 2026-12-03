@@ -1,13 +1,13 @@
 # Pact - Current Project Status
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 Current milestone: M2 / 5B.09 controlled replacement (open)
 Current checkpoint: fresh replacement preparation; live callback and USDC settlement unverified
 Implementation authorization: local repository corrections authorized; deployment, funding, and signing require separate approval
 
 ## Current checkpoint override
 
-The historical milestone narrative below records earlier states and is not a current deployment claim. The owner reported 286/286 passing local Foundry tests across 21 suites on the recovery branch. GitHub CI later passed the corrected Solidity workflow on commit `abec437`; the latest AI integration commit requires its own completed check. The original 600,000-gas callback failed at the destination, and the original dispatch remains pending. The fresh coordinator, receiver, and treasury are not deployed. `apps/web` has read-only Base accounting, approved artwork, and an optional loopback-only financial AI endpoint with isolated safety tests; no live Base-plus-Ollama run or public judge access has been verified. The earlier Python agent tools still read probe contracts. The remaining submission blockers are genuine callback/USDC execution, a running verified financial AI assessment, a repeatable public app journey, and release evidence. Do not treat the older M1/M2.03 status below as the present checkpoint.
+The historical milestone narrative below records earlier states and is not a current deployment claim. The user-supplied recovery archive reports 287/287 post-cleanup Foundry tests; GitHub CI has separately passed earlier Solidity workflows, while the newest combined Solidity/Python workflow is awaiting confirmation. The original 600,000-gas callback failed at the destination, and the original dispatch remains pending. The fresh coordinator, receiver, and treasury are not deployed. `apps/web` has read-only Base accounting for a selectable existing organization, approved artwork, and an optional loopback-only financial AI endpoint that shares treasury configuration with the browser. Four isolated AI safety tests and a local configuration HTTP smoke check pass; a real Base-plus-Ollama run and public judge access remain unverified. The earlier Python agent tools still read probe contracts. Remaining blockers are genuine callback/USDC execution, a verified running financial AI assessment, authorized repeatable public app journeys, and release evidence. Do not treat older M1/M2.03 status below as the present checkpoint.
 
 ## 1. Project Identity
 
