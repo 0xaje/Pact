@@ -119,6 +119,21 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
 
+    def do_GET(self):
+        if self.path != "/api/config":
+            return super().do_GET()
+        if not ADDRESS.fullmatch(TREASURY) or not ADDRESS.fullmatch(REGISTRY):
+            self.send_error(503, "Invalid contract configuration")
+            return
+        encoded = json.dumps({"chain_id": 84532, "registry": REGISTRY,
+                              "treasury": TREASURY, "usdc": USDC}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
     def do_POST(self):
         if self.path != "/api/assess":
             self.send_error(404)

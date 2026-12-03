@@ -1,7 +1,7 @@
 import { JsonRpcProvider, BrowserProvider, Contract, formatUnits, parseUnits, isAddress } from 'https://cdn.jsdelivr.net/npm/ethers@6.13.5/+esm';
-const BASE_RPC='https://sepolia.base.org', CHAIN=84532n;
+const BASE_RPC='https://base-sepolia-rpc.publicnode.com', CHAIN=84532n;
 const REGISTRY='0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e';
-const TREASURY='0x416f8658554465c7E043bE0A2A477E1b4bed1adF';
+let treasuryAddress='0x416f8658554465c7E043bE0A2A477E1b4bed1adF';
 let orgId='0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3';
 const REGISTRY_ABI=['function getOrganization(bytes32) view returns ((bytes32 orgId,string name,address admin,bool active,uint64 createdAt))','function orgEpoch(bytes32) view returns (uint64)'];
 const TREASURY_ABI=['function getOrgAccounting(bytes32) view returns (uint256 balance,uint256 reserved,uint256 available,uint256 totalPaid,uint256 totalReleased)','function registry() view returns (address)','function usdc() view returns (address)'];
@@ -9,6 +9,16 @@ const USDC='0x036CbD53842c5426634e7929541eC2318f3dCF7e';
 const $=id=>document.getElementById(id);
 const provider=new JsonRpcProvider(BASE_RPC,Number(CHAIN),{staticNetwork:true});
 let snapshot=null,loading=false;
+async function configure(){
+ const response=await fetch('/api/config',{cache:'no-store'});
+ if(response.status===404)return;
+ if(!response.ok)throw Error('Financial service configuration unavailable');
+ const config=await response.json();
+ if(config.chain_id!==Number(CHAIN)||config.registry?.toLowerCase()!==REGISTRY.toLowerCase()||config.usdc?.toLowerCase()!==USDC.toLowerCase()||!isAddress(config.treasury))throw Error('Financial service configuration mismatch');
+ treasuryAddress=config.treasury;
+ $('treasury-link').href='https://sepolia.basescan.org/address/'+treasuryAddress;
+ $('treasury-doc-link').href='https://sepolia.basescan.org/address/'+treasuryAddress;
+}
 const set=(id,value)=>{$(id).textContent=value};
 function status(message,type=''){const el=$('notice');el.textContent=message;el.className='notice '+type}
 function money(raw){const value=formatUnits(raw,6);const [whole,frac='']=value.split('.');return BigInt(whole).toLocaleString('en-US')+'.'+(frac+'000000').slice(0,6)+' USDC'}
@@ -20,8 +30,8 @@ async function load(){
   const chainId=BigInt(await provider.send('eth_chainId',[]));if(chainId!==CHAIN)throw Error('RPC returned the wrong chain ID');
   const block=await provider.getBlock('latest');if(!block||!block.hash)throw Error('Block identity unavailable');
   const registry=new Contract(REGISTRY,REGISTRY_ABI,provider);
-  const treasury=new Contract(TREASURY,TREASURY_ABI,provider);
-  const [registryCode,treasuryCode]=await Promise.all([provider.getCode(REGISTRY,block.number),provider.getCode(TREASURY,block.number)]);
+  const treasury=new Contract(treasuryAddress,TREASURY_ABI,provider);
+  const [registryCode,treasuryCode]=await Promise.all([provider.getCode(REGISTRY,block.number),provider.getCode(treasuryAddress,block.number)]);
   if(registryCode==='0x'||treasuryCode==='0x')throw Error('Expected contract bytecode not found');
   const [org,epoch,account,linkedRegistry,token]=await Promise.all([
     registry.getOrganization(selectedOrg,{blockTag:block.number}),
@@ -75,7 +85,7 @@ async function askAI(){
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'Local assessment unavailable');
   const s=result.snapshot;
-  if(s.chain_id!==84532||s.org_id.toLowerCase()!==selectedOrg.toLowerCase()||s.treasury.toLowerCase()!==TREASURY.toLowerCase()||selectedOrg!==orgId)throw Error('Assessment source mismatch');
+  if(s.chain_id!==84532||s.org_id.toLowerCase()!==selectedOrg.toLowerCase()||s.treasury.toLowerCase()!==treasuryAddress.toLowerCase()||selectedOrg!==orgId)throw Error('Assessment source mismatch');
   el.classList.add(s.affordable_at_snapshot&&result.ai.recommendation==='review'?'pass':'fail');
   el.textContent=`${result.ai.recommendation.toUpperCase()}: ${result.ai.reason} Verified at Base Sepolia block ${s.block} (${s.block_hash}). Model: ${result.model}. No funds were reserved and no authorization was granted.`;
  }catch(e){el.classList.add('fail');el.textContent='AI assessment unavailable: '+(e?.message||String(e))+'. No AI result was substituted.'}
@@ -163,4 +173,4 @@ if(window.ethereum){
 }
 window.addEventListener('hashchange',route);
 $('mobile-menu').addEventListener('click',()=>{$('mobile-menu').setAttribute('aria-expanded',String(document.body.classList.toggle('nav-open')))});
-$('organization-id').value=orgId;walletRender();route();load();
+$('organization-id').value=orgId;walletRender();route();configure().then(load).catch(e=>{reset();status('Unable to verify app configuration: '+e.message,'error')});

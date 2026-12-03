@@ -13,7 +13,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open `http://127.0.0.1:4173` in your browser. Requires internet access to load ethers from jsDelivr and to query the public Base Sepolia RPC. If the browser blocks RPC CORS or the RPC rate-limits, the interface displays an error and no fabricated financial figures.
 
-For the optional local AI assessment, run `python3 apps/agent/financial_service.py` from the repository root instead. Install Foundry `cast` and run Ollama locally with `qwen3.5:4b-q4_K_M`. This serves the same frontend and `/api/assess` at `http://127.0.0.1:4173`, bound to loopback. Configure `PACT_BASE_RPC`, `PACT_REGISTRY_ADDRESS`, `PACT_TREASURY_ADDRESS`, `PACT_OLLAMA_URL`, and `PACT_OLLAMA_MODEL` as needed. The treasury address must match the address in `apps/web/app.js`; after replacement deployment update both before public use. AI errors fail closed, and no transaction is signed.
+For the optional local AI assessment, run `python3 apps/agent/financial_service.py` from the repository root instead. Install Foundry `cast` and run Ollama locally with `qwen3.5:4b-q4_K_M`. This serves the same frontend, `/api/config`, and `/api/assess` at `http://127.0.0.1:4173`, bound to loopback. Configure `PACT_BASE_RPC`, `PACT_REGISTRY_ADDRESS`, `PACT_TREASURY_ADDRESS`, `PACT_OLLAMA_URL`, and `PACT_OLLAMA_MODEL` as needed. The browser checks the same-origin configuration before reading the configured treasury, so replacement deployment does not require editing the browser source. With a static server, it uses the documented older treasury until a verified replacement address is published in the static build. AI errors fail closed, and no transaction is signed.
 
 ## Implemented
 
