@@ -13,7 +13,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open `http://127.0.0.1:4173` in your browser. Requires internet access to load ethers from jsDelivr and to query the public Base Sepolia RPC. If the browser blocks RPC CORS or the RPC rate-limits, the interface displays an error and no fabricated financial figures.
 
-For the optional local AI assessment, run `python3 apps/agent/financial_service.py` from the repository root instead. Install Foundry `cast` and run Ollama locally with `qwen3.5:4b-q4_K_M`. This serves the same frontend, `/api/config`, and `/api/assess` at `http://127.0.0.1:4173`, bound to loopback. Configure `PACT_BASE_RPC`, `PACT_REGISTRY_ADDRESS`, `PACT_TREASURY_ADDRESS`, `PACT_OLLAMA_URL`, and `PACT_OLLAMA_MODEL` as needed. The browser checks the same-origin configuration before reading the configured treasury, so replacement deployment does not require editing the browser source. With a static server, it uses the documented older treasury until a verified replacement address is published in the static build. AI errors fail closed, and no transaction is signed.
+For the optional local AI assessment, run `python3 apps/agent/financial_service.py` from the repository root instead. Install Foundry `cast` and run Ollama locally with `qwen3.5:4b-q4_K_M`. This serves the same frontend, `/api/config`, and `/api/assess` at `http://127.0.0.1:4173`, bound to loopback. Configure `PACT_BASE_RPC`, `PACT_REGISTRY_ADDRESS`, `PACT_TREASURY_ADDRESS`, `PACT_OLLAMA_URL`, and `PACT_OLLAMA_MODEL` as needed. The browser checks the same-origin configuration before reading the configured treasury, so replacement deployment does not require editing the browser source. The static build now defaults to the verified replacement treasury. AI errors fail closed, and no transaction is signed.
 
 ## Implemented
 
@@ -31,8 +31,8 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 
 - Public judge-accessible AI provider; the optional local financial AI endpoint has only isolated tests, not a verified end-to-end Ollama and Base run.
 - Commitment creation, governance voting, funding or settlement transaction UI.
-- Reactive callback delivery and new 5B.09 replacement deployment.
-- On-chain end-to-end user flow. The optional local AI endpoint independently checks USDC custody at its pinned block; the browser-only dashboard does not.
+- Repeatable public Reactive callback journeys; one replacement approval and milestone payment are verified onchain in `docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md`.
+- On-chain end-to-end flow initiated by an independent user through the product UI. A manually executed live 1 testnet USDC flow is evidenced; the optional local AI endpoint independently checks USDC custody at its pinned block, while the browser-only dashboard does not.
 - Browser execution, RPC CORS and mobile screenshots have **not yet been verified**.
 - The approved visual reference boards are tracked under `design/references/`, but a browser comparison against desktop/mobile renders is still open; this implementation is not claimed pixel-perfect.
 
@@ -47,4 +47,4 @@ Only public on-chain reads. Never enter a private key or seed phrase. All contra
 - Wallet switching requests chain ID `0x14a34` (84532) and asks the wallet to add Base Sepolia if missing; user approval required.
 - Responsive containment fixes applied; real browser tests at 360/390/768/1024/1440 remain open.
 - The current landing is an initial implementation. The tracked approved reference boards still need a rendered desktop/mobile comparison and corrections.
-- No write actions, deployment, paid API, or live Reactive execution added.
+- No write actions or paid API added to this frontend; one separate live replacement execution is evidenced in the repository.

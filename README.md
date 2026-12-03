@@ -86,7 +86,7 @@ From the repository root, run `python3 apps/agent/financial_service.py` and open
 
 Current milestone: M2 / 5B.09 controlled replacement, with M3 AI financial integration and M4 frontend still incomplete. The user-supplied recovery evidence reports 287/287 local Foundry tests after cleanup; this is not live financial execution evidence. GitHub Actions independently checks Solidity and the isolated financial AI safety tests.
 
-The original 600,000-gas callback failed at the destination. A replacement stack has not been deployed; live USDC settlement and a publicly verified financial AI journey remain pending. `apps/web` provides read-only accounting, with no write transactions. Its local agent can be configured for a replacement treasury after that address is verified.
+The original 600,000-gas callback failed at the destination. The replacement stack completed one live governance-to-Reactive-to-treasury 1 testnet USDC settlement; see [the transaction evidence](docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md). The historical failed execution and public financial AI journey remain unresolved. `apps/web` provides read-only accounting, with no write transactions. Both the static frontend and local AI service now default to the verified replacement treasury.
 
 See [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for current status.
 

@@ -1,7 +1,7 @@
 import { JsonRpcProvider, BrowserProvider, Contract, formatUnits, parseUnits, isAddress } from 'https://cdn.jsdelivr.net/npm/ethers@6.13.5/+esm';
 const BASE_RPC='https://base-sepolia-rpc.publicnode.com', CHAIN=84532n;
 const REGISTRY='0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e';
-let treasuryAddress='0x416f8658554465c7E043bE0A2A477E1b4bed1adF';
+let treasuryAddress='0x9ba8349dd1Ac3752dB41f6DA291d494F155c7B29';
 let orgId='0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3';
 const REGISTRY_ABI=['function getOrganization(bytes32) view returns ((bytes32 orgId,string name,address admin,bool active,uint64 createdAt))','function orgEpoch(bytes32) view returns (uint64)'];
 const TREASURY_ABI=['function getOrgAccounting(bytes32) view returns (uint256 balance,uint256 reserved,uint256 available,uint256 totalPaid,uint256 totalReleased)','function registry() view returns (address)','function usdc() view returns (address)'];
