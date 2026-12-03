@@ -33,3 +33,6 @@ jobs:
         env:
           FOUNDRY_INVARIANT_FAIL_ON_REVERT: 'true'
         run: forge test --offline --match-path 'test/invariant/*' -vv
+      - name: Financial AI safety checks
+        working-directory: apps/agent
+        run: python3 -m unittest discover -s . -p 'test_financial_service.py'
