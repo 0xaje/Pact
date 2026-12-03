@@ -33,7 +33,7 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 - Governance voting UI, independent public write-flow browser verification, and a repeatable settlement status view that correlates both Reactive lineages. A source transaction receipt does not prove callback settlement.
 - Repeatable public Reactive callback journeys; one replacement approval and milestone payment are verified onchain in `docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md`.
 - On-chain end-to-end flow initiated by an independent user through the product UI. A manually executed live 1 testnet USDC flow is evidenced; the optional local AI endpoint independently checks USDC custody at its pinned block, while the browser-only dashboard does not.
-- Browser execution, RPC CORS and mobile screenshots have **not yet been verified**.
+- The dashboard and commitment read journey have been checked in a browser; browser-initiated write transactions and mobile screenshots have **not yet been verified**. RPC access should be checked again from each judge environment.
 - The approved visual reference boards are tracked under `design/references/`, but a browser comparison against desktop/mobile renders is still open; this implementation is not claimed pixel-perfect.
 
 ## Security

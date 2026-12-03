@@ -276,9 +276,9 @@ over unnecessary feature expansion.
 
 ## 16. Current Status
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-03.
 
-Current checkpoint: M2 / 5B.09 controlled replacement remains open. The original 600,000-gas callback failed at the destination and its dispatch is pending. Recovery evidence and local Foundry regression have been preserved; no replacement deployment, authenticated financial callback, or live USDC settlement is verified. A read-only browser workspace exists, and a loopback-only Ollama financial endpoint has isolated safety tests but no verified live Base-plus-Ollama or public judge run. Authorized frontend transactions and independent multi-organization journeys remain incomplete. The M2.03 text below is a historical checkpoint, not the current milestone. See `docs/CURRENT_STATUS.md`, `docs/CONTROLLED_REPLACEMENT_ARCHITECTURE_5B09.md`, and `docs/5B09_CAPPED_EXECUTION_REVIEW_20261202.md`.
+Current checkpoint: M2 / 5B.09 has one verified replacement flow through a real 1 testnet USDC payment. The replacement treasury, coordinator, and receiver are deployed; governance approval, Reactive reservation, verifier milestone, and settlement completed with receipts. The original 600,000-gas callback remains failed and its dispatch pending. The web dashboard and commitment read journey have been checked in a browser, and a loopback Ollama assessment against a pinned live Base block returned HOLD for an unaffordable proposal. Browser-initiated write transactions, independent multi-organization journeys, the planned primary AI model, public judge access, and the remaining M2 scenarios are not yet verified. The M2.03 text below is a historical checkpoint, not the current milestone. See `docs/CURRENT_STATUS.md`, `docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md`, and `docs/AI_LOCAL_ASSESSMENT_20261203.md`.
 
 Phase: M2 (In Progress — M2.03 Local Verification Complete)
 Current checkpoint: M2.03
