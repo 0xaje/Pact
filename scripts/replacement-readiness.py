@@ -24,6 +24,21 @@ REGISTRY = "0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e"
 ORIGIN = "0x0A15E453E588e3948b1435f83CED8F1D80223F50"
 TREASURY = os.environ.get("PACT_TREASURY_ADDRESS")
 COORDINATOR = os.environ.get("PACT_COORDINATOR_ADDRESS")
+RECEIVER = os.environ.get("PACT_RECEIVER_ADDRESS")
+
+STARTUP_FILTERS = {
+    REGISTRY: (
+        "OrgLifecycleSnapshot(bytes32,address,uint64,bool)",
+        "OriginConfigurationSnapshot(bytes32,uint256,address,bool,uint64)",
+        "RemoteScopeAuthorized(bytes32,uint256,address,address,uint64,uint64)",
+    ),
+    ORIGIN: ("ExistingOrgSynced(bytes32,address,uint64,bool)",),
+}
+TREASURY_FILTERS = (
+    "LiquidityAvailable(bytes32,uint256)",
+    "ReconsiderationContinuationRequired(bytes32,uint256,uint256)",
+)
+ACK_FILTER = "CallbackExecutionAcknowledged(bytes32,bytes32,uint8,uint8)"
 
 
 def rpc(url, method, params=None):
@@ -96,6 +111,8 @@ def subscriptions():
         print("UNVERIFIED: set PACT_COORDINATOR_ADDRESS after deployment to inspect live filters")
         return
     coordinator = address(COORDINATOR)
+    if not TREASURY:
+        raise RuntimeError("Set PACT_TREASURY_ADDRESS to check all startup subscriptions")
     result = rpc(LASNA, "rnk_getFilters")
     filters = result.get("topicFilters") if isinstance(result, dict) else None
     if not isinstance(filters, list):
@@ -105,17 +122,23 @@ def subscriptions():
         str(c.get("Contract", "")).lower() == coordinator
         for c in f.get("Configs", []))]
     print(f"Coordinator {coordinator}: {len(active)} active filters (index version {result.get('version')})")
-    expected = [address(REGISTRY), address(ORIGIN)]
-    if TREASURY:
-        expected.append(address(TREASURY))
+    expected = {address(emitter): signatures for emitter, signatures in STARTUP_FILTERS.items()}
+    expected[address(TREASURY)] = TREASURY_FILTERS
+    if RECEIVER:
+        expected[address(RECEIVER)] = (ACK_FILTER,)
     else:
-        print("UNVERIFIED: set PACT_TREASURY_ADDRESS to check its event filters")
-    for emitter in expected:
-        matches = [f for f in active if int(f.get("ChainId", -1)) == 84532 and
-                   str(f.get("Contract", "")).lower() == emitter]
-        if not matches:
-            raise RuntimeError(f"Missing active Base Sepolia filter for {emitter}")
-        print(f"  PASS Base emitter {emitter}: {len(matches)} active filter(s)")
+        print("UNVERIFIED: set PACT_RECEIVER_ADDRESS after destination configuration to check acknowledgment filter")
+    for emitter, signatures in expected.items():
+        for signature in signatures:
+            topic = subprocess.run(["cast", "keccak", signature], check=True,
+                                   capture_output=True, text=True, timeout=10).stdout.strip().lower()
+            matches = [f for f in active if int(f.get("ChainId", -1)) == 84532 and
+                       str(f.get("Contract", "")).lower() == emitter and
+                       isinstance(f.get("Topics"), list) and f["Topics"] and
+                       str(f["Topics"][0]).lower() == topic]
+            if not matches:
+                raise RuntimeError(f"Missing active Base Sepolia filter for {emitter}, event {signature}")
+            print(f"  PASS Base emitter {emitter}, event {signature}")
     print("Filter presence does not prove delivery, log ordering, or callback success")
 
 
