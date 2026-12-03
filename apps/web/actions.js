@@ -145,7 +145,9 @@ export function setupActions({currentOrg,currentTreasury,refresh,onCreated}){
   if(!isAddress(recipient))throw Error('Enter a valid recipient address');
   if(!await c.registry.checkRole(orgId,c.account,3))throw Error('Wallet lacks governance executor permission');
   const accounting=await c.treasury.getOrgAccounting(orgId);
-  if(accounting.available<units)throw Error('Available treasury funds are below this commitment amount');
+  if(accounting.available<units&&!window.confirm('Available treasury funds are below this amount. Governance may approve an unfunded commitment, but no USDC will be reserved or paid unless funds become available and Reactive processes it. Continue to your wallet?')){
+   output('approval-result','Approval cancelled. No transaction requested.');return;
+  }
   const id=await c.treasury.computeCommitmentId(CHAIN,ORIGIN,orgId,proposal);
   const existing=await c.treasury.getCommitment(orgId,id);
   if(existing[0]!=='0x0000000000000000000000000000000000000000')throw Error('This commitment already exists; inspect it before another approval');
