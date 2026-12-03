@@ -22,6 +22,21 @@ Date: 2026-12-03. Evidence: owner-supplied transaction receipts and read-only Ba
 8. The separate settlement execution ID `0x7b72c6ed4fb2c7d3716f5cb07a6472c5b8104bcdb68800ff613b97d5f1dd4f26` subsequently read `lineageCompleted=true`, receiver `executedPayload=0xfda9a9fd3507b22fce21adfaac7f5e997bdf070930bbab679772b7e49ea488d9`, `executedAction=2`, debt 0. Independent RPC log filtering by USDC `Transfer` from treasury to verifier located the Base callback-proxy transaction [`0xecbfc375edd76404172ad79490a662e13084e3bf6af7a6c6617c39ba0a60f5f2`](https://sepolia.basescan.org/tx/0xecbfc375edd76404172ad79490a662e13084e3bf6af7a6c6617c39ba0a60f5f2) in block `0x3fa30a3`: receipt `status=0x1`, proxy `to=0x476f44b11f5c942c58f4c8e3d0300e5710743585`, USDC `Transfer` exactly 1,000,000 units from treasury to verifier, treasury settlement event for the commitment, and receiver acknowledgment for the settlement execution ID with action 2/result 2. Receiver balance was 0.0000949470136 ETH and coordinator balance 0.2856104 REACT.
 9. Final Base state: `getOrgAccounting` returned balance 0, reserved 0, available 0, totalPaid **1,000,000**, totalReleased 0. `getCommitment` returned the verifier recipient, original 1,000,000, paid 1,000,000, outstanding 0, released 0, status 4, funded true. USDC `balanceOf(verifier)` returned **1,000,000** and `balanceOf(treasury)` returned **0**. Pre-attempt verifier balance was 0. This confirms actual testnet USDC payment, not merely source approval or callback scheduling.
 
+## Full Reactive transaction trail
+
+Read-only Lasna RPC log queries filtered by the coordinator address and the two exact execution IDs returned four coordinator logs. Independent Lasna receipt queries returned `status=0x1` for all four transactions. Lasna routes these system-mediated transactions to `0x8888888888888888888888888888888888888888`, while the logs are emitted by the coordinator address. The linked Base callbacks below each have independent `status=0x1` receipts and receiver acknowledgment events.
+
+| Stage | Origin / Reactive / callback transaction |
+| --- | --- |
+| Approval source | [Base governance approval](https://sepolia.basescan.org/tx/0x0dcf7e0dd3bbca349c64385a157b9c32b9e9c952eef0c814a646fd7ca8ccaf9d) |
+| Approval dispatch | [Lasna coordinator dispatch](https://lasna.reactscan.net/tx/0xd6b6980fcc3182719cad2a9d71b1ad52e0838d1bdb33ba8340eb0cb425f626c7), block `0x95e1e4` |
+| Approval callback | [Base reservation and receiver acknowledgment](https://sepolia.basescan.org/tx/0xf10b7c07eba1c9ce482d61e0222cb45b18a0d598b88843ac32e10a6d5ec88f47) |
+| Approval acknowledgment | [Lasna coordinator acknowledgment](https://lasna.reactscan.net/tx/0x396d002a4d7c8bb9d9a80df004b4bea4a9f8190e1fd9058a65e230c0c2a392e1), block `0x95e1e5` |
+| Milestone source | [Base verifier authorization](https://sepolia.basescan.org/tx/0xeabe1a98e0412e9a34324e2cded1ee0ae141b40890c2d043e862e77cdfdd26b7) |
+| Settlement dispatch | [Lasna coordinator dispatch](https://lasna.reactscan.net/tx/0x9767f0598c64d58565919bb2c5edfa417eb02c2582c8f8551cf094e3118f03fa), block `0x95e40e` |
+| Settlement callback | [Base USDC transfer, treasury settlement and receiver acknowledgment](https://sepolia.basescan.org/tx/0xecbfc375edd76404172ad79490a662e13084e3bf6af7a6c6617c39ba0a60f5f2) |
+| Settlement acknowledgment | [Lasna coordinator acknowledgment](https://lasna.reactscan.net/tx/0xc850e4ce3a32fb6260f339e8b65706fb4dcaae0a1a59ad71523971c73e65562f), block `0x95e40f` |
+
 ## Remaining evidence and product work
 
-The exact Base approval and settlement callback receipts and USDC `Transfer` hash are captured above. Locate the corresponding Lasna dispatch and acknowledgment transaction hashes for a complete four-chain explorer trail. Preserve the old 5B.08 pending failure as a separate issue. The frontend still needs authorized write journeys and public judge-accessible AI setup; one live payment does not complete those submission gates. No additional live approval or milestone is implied by this evidence.
+The complete Base and Lasna loop is linked above. Preserve the old 5B.08 pending failure as a separate issue. Frontend wallet actions are implemented but their independent browser write journey is not yet verified; public judge-accessible AI setup remains open. One live payment does not complete those submission gates. No additional live approval or milestone is implied by this evidence.
