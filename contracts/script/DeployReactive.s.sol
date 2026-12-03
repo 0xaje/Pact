@@ -48,8 +48,13 @@ contract ConfigureReactiveDestination {
         address deployer = vm.envAddress("PACT_DEPLOYER_ADDRESS");
         address coordinator = vm.envAddress("PACT_COORDINATOR_ADDRESS");
         address receiver = vm.envAddress("PACT_RECEIVER_ADDRESS");
+        require(deployer != address(0), "deployer missing");
         require(coordinator.code.length != 0, "coordinator not deployed");
         require(receiver != address(0), "receiver missing");
+        require(PactReactiveCoordinator(payable(coordinator)).administrator() == deployer,
+            "coordinator admin mismatch");
+        require(PactReactiveCoordinator(payable(coordinator)).destination() == address(0),
+            "destination already configured");
         vm.startBroadcast(deployer);
         PactReactiveCoordinator(payable(coordinator)).configureDestination(receiver);
         vm.stopBroadcast();
