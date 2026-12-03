@@ -119,7 +119,19 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
 
+    def _local_request(self):
+        host = self.headers.get("Host", "").lower()
+        origin = self.headers.get("Origin")
+        if host not in {"127.0.0.1:4173", "localhost:4173"} or (
+                origin is not None and origin.lower() not in
+                {"http://127.0.0.1:4173", "http://localhost:4173"}):
+            self.send_error(403, "Local Pact origin required")
+            return False
+        return True
+
     def do_GET(self):
+        if not self._local_request():
+            return
         if self.path != "/api/config":
             return super().do_GET()
         if not ADDRESS.fullmatch(TREASURY) or not ADDRESS.fullmatch(REGISTRY):
@@ -135,8 +147,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(encoded)
 
     def do_POST(self):
+        if not self._local_request():
+            return
         if self.path != "/api/assess":
             self.send_error(404)
+            return
+        if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "application/json":
+            self.send_error(415, "JSON content type required")
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
