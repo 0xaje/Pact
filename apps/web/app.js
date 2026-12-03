@@ -1,3 +1,4 @@
+import { setupActions } from './actions.js';
 import { JsonRpcProvider, BrowserProvider, Contract, formatUnits, parseUnits, isAddress } from 'https://cdn.jsdelivr.net/npm/ethers@6.13.5/+esm';
 const BASE_RPC='https://base-sepolia-rpc.publicnode.com', CHAIN=84532n;
 const REGISTRY='0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e';
@@ -174,3 +175,5 @@ if(window.ethereum){
 window.addEventListener('hashchange',route);
 $('mobile-menu').addEventListener('click',()=>{$('mobile-menu').setAttribute('aria-expanded',String(document.body.classList.toggle('nav-open')))});
 $('organization-id').value=orgId;walletRender();route();configure().then(load).catch(e=>{reset();status('Unable to verify app configuration: '+e.message,'error')});
+
+setupActions({currentOrg:()=>orgId,currentTreasury:()=>treasuryAddress,refresh:load});

@@ -1,6 +1,6 @@
-# Pact read-only treasury workspace
+# Pact treasury workspace
 
-This is the first implemented browser workspace for Pact, **not** a completed submission or proof of live Reactive execution.
+This browser workspace reads the replacement treasury and offers connected-wallet Base Sepolia actions. One manually initiated Reactive settlement is independently recorded in `docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md`. Browser write journeys are not yet independently verified.
 
 ## Run locally (no npm or paid API keys)
 
@@ -13,7 +13,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open `http://127.0.0.1:4173` in your browser. Requires internet access to load ethers from jsDelivr and to query the public Base Sepolia RPC. If the browser blocks RPC CORS or the RPC rate-limits, the interface displays an error and no fabricated financial figures.
 
-For the optional local AI assessment, run `python3 apps/agent/financial_service.py` from the repository root instead. Install Foundry `cast` and run Ollama locally with `qwen3.5:4b-q4_K_M`. This serves the same frontend, `/api/config`, and `/api/assess` at `http://127.0.0.1:4173`, bound to loopback. Configure `PACT_BASE_RPC`, `PACT_REGISTRY_ADDRESS`, `PACT_TREASURY_ADDRESS`, `PACT_OLLAMA_URL`, and `PACT_OLLAMA_MODEL` as needed. The browser checks the same-origin configuration before reading the configured treasury, so replacement deployment does not require editing the browser source. The static build now defaults to the verified replacement treasury. AI errors fail closed, and no transaction is signed.
+For the optional local AI assessment, run `python3 apps/agent/financial_service.py` from the repository root instead. Install Foundry `cast` and run Ollama locally with `qwen3.5:4b-q4_K_M`. This serves the same frontend, `/api/config`, and `/api/assess` at `http://127.0.0.1:4173`, bound to loopback. Configure `PACT_BASE_RPC`, `PACT_REGISTRY_ADDRESS`, `PACT_TREASURY_ADDRESS`, `PACT_OLLAMA_URL`, and `PACT_OLLAMA_MODEL` as needed. The browser checks the same-origin configuration before reading the configured treasury. The static build now defaults to the verified replacement treasury. AI errors fail closed; AI never signs a transaction.
 
 ## Implemented
 
@@ -24,13 +24,13 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 - Contract bytecode and treasury registry/USDC-link checks; available = balance - reserved invariant; block hash re-check.
 - Explicit fail-closed errors and no cached balances if verification fails.
 - Read-only proposed-commitment affordability comparison against actual contract accounting (not AI, not governance approval).
-- Optional injected-wallet connection; no transaction methods, no signing, no spending.
+- Injected-wallet connection and Base Sepolia role/authority checks for separate USDC allowance, treasury deposit, governance approval, commitment lookup and milestone authorization actions. The wallet asks for each transaction confirmation; the browser does not hold keys.
 - Explorer links to source contracts and verified organization creation receipt.
 
 ## Not yet implemented or verified
 
 - Public judge-accessible AI provider; the optional local financial AI endpoint has only isolated tests, not a verified end-to-end Ollama and Base run.
-- Commitment creation, governance voting, funding or settlement transaction UI.
+- Organization creation and governance voting UI, independent public write-flow browser verification, and a repeatable settlement status view that correlates both Reactive lineages. A source transaction receipt does not prove callback settlement.
 - Repeatable public Reactive callback journeys; one replacement approval and milestone payment are verified onchain in `docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md`.
 - On-chain end-to-end flow initiated by an independent user through the product UI. A manually executed live 1 testnet USDC flow is evidenced; the optional local AI endpoint independently checks USDC custody at its pinned block, while the browser-only dashboard does not.
 - Browser execution, RPC CORS and mobile screenshots have **not yet been verified**.
@@ -38,7 +38,7 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 
 ## Security
 
-Only public on-chain reads. Never enter a private key or seed phrase. All contract addresses are testnet. No synthetic data is substituted for unavailable chain state.
+Never enter a private key or seed phrase. All configured contract addresses are testnet. Wallet writes require Base Sepolia, an active organization, correct registry/token/origin links, and appropriate on-chain roles. USDC approval, deposit, governance approval and milestone authorization are separate confirmations. No synthetic data is substituted for unavailable chain state. Users must independently inspect wallet transaction details and callback outcomes.
 
 ## Navigation and wallet update (2026-12-02)
 
@@ -47,4 +47,4 @@ Only public on-chain reads. Never enter a private key or seed phrase. All contra
 - Wallet switching requests chain ID `0x14a34` (84532) and asks the wallet to add Base Sepolia if missing; user approval required.
 - Responsive containment fixes applied; real browser tests at 360/390/768/1024/1440 remain open.
 - The current landing is an initial implementation. The tracked approved reference boards still need a rendered desktop/mobile comparison and corrections.
-- No write actions or paid API added to this frontend; one separate live replacement execution is evidenced in the repository.
+- Wallet write actions have been added, but still require a real browser test with independent accounts. One separate live replacement execution is evidenced in the repository.
