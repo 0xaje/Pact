@@ -1,6 +1,10 @@
 # Pact 5B.09 — capped execution review
 
-Date: 2026-12-02. Updated 2026-12-03. Status: **Base replacement treasury deployed; later stages pending verification**.
+Date: 2026-12-02. Updated 2026-12-03. Status: **Base treasury verified; Lasna coordinator broadcast reported; later stages pending**.
+
+## Second live replacement transaction — Lasna coordinator
+
+The owner retried the Lasna constructor at a 140 gwei maximum fee (6,767,410-gas ceiling, 0.9474374 REACT maximum reserved fee) after the RPC rejected the higher fee cap. Foundry reported successful transaction `0xa58a902c403c959691edd62b71a3a6a5d69359cb0a6cdd417d3cea627ab3c1d9`, new coordinator `0x4793B123b4103980387224FaDC895e1f9eCFEe34`, block **9,820,623**, gas used **5,205,700**, effective gas price **101 gwei**, and paid **0.5257757 REACT**. This matches the nonce-10 dry-run candidate address. The combined reported owner-wallet spend is **0.000019662042 Base ETH** and **0.5257757 Lasna REACT** against the respective proposed 0.002 and 3 caps. Verify this Lasna receipt, code, registry/treasury/origin/admin immutables, debt, balance, and all six actual active filters before cutoffs or new source events. No callback, Base receiver, verifier role grant, USDC deposit, approval, milestone or settlement is claimed. Foundry's generic output labels the Lasna native asset `ETH`; the network uses REACT.
 
 ## First live replacement transaction — Base treasury
 
