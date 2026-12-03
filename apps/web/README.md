@@ -19,7 +19,7 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 
 - Responsive Pact financial dashboard using documented ivory / burnt-orange / ink palette.
 - Live, pinned-block Base Sepolia registry reads: organization name, active state and epoch.
-- Read-only selection of an existing organization ID; invalid or inactive IDs fail closed. Organization creation and management remain pending.
+- Selection of an existing organization ID; invalid or inactive IDs fail closed. Connected wallets can create isolated organizations, and their admins can publish Base origin configuration and grant executor/verifier roles in separate transactions.
 - Live, pinned-block PactTreasury `getOrgAccounting` reads: balance, reserved, available, paid.
 - Contract bytecode and treasury registry/USDC-link checks; available = balance - reserved invariant; block hash re-check.
 - Explicit fail-closed errors and no cached balances if verification fails.
@@ -30,7 +30,7 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 ## Not yet implemented or verified
 
 - Public judge-accessible AI provider; the optional local financial AI endpoint has only isolated tests, not a verified end-to-end Ollama and Base run.
-- Organization creation and governance voting UI, independent public write-flow browser verification, and a repeatable settlement status view that correlates both Reactive lineages. A source transaction receipt does not prove callback settlement.
+- Governance voting UI, independent public write-flow browser verification, and a repeatable settlement status view that correlates both Reactive lineages. A source transaction receipt does not prove callback settlement.
 - Repeatable public Reactive callback journeys; one replacement approval and milestone payment are verified onchain in `docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md`.
 - On-chain end-to-end flow initiated by an independent user through the product UI. A manually executed live 1 testnet USDC flow is evidenced; the optional local AI endpoint independently checks USDC custody at its pinned block, while the browser-only dashboard does not.
 - Browser execution, RPC CORS and mobile screenshots have **not yet been verified**.
@@ -47,4 +47,4 @@ Never enter a private key or seed phrase. All configured contract addresses are 
 - Wallet switching requests chain ID `0x14a34` (84532) and asks the wallet to add Base Sepolia if missing; user approval required.
 - Responsive containment fixes applied; real browser tests at 360/390/768/1024/1440 remain open.
 - The current landing is an initial implementation. The tracked approved reference boards still need a rendered desktop/mobile comparison and corrections.
-- Wallet write actions have been added, but still require a real browser test with independent accounts. One separate live replacement execution is evidenced in the repository.
+- Wallet write actions and organization setup have been added, but still require a real browser test with independent accounts and a funded Reactive coordinator. One separate live replacement execution is evidenced in the repository.

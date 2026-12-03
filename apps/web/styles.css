@@ -73,3 +73,5 @@ html,body{max-width:100%;overflow-x:clip}
 .action-panel .action-buttons{display:flex;gap:10px;flex-wrap:wrap}
 .action-panel .evaluation{overflow-wrap:anywhere}
 .action-panel button:disabled{opacity:.55;cursor:wait}
+
+.action-panel select{width:100%;padding:11px;border:1px solid #dcd4ca;border-radius:8px;background:#fff;color:#20201e;font:inherit}

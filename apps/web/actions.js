@@ -5,10 +5,15 @@ const REGISTRY = '0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e';
 const ORIGIN = '0x0A15E453E588e3948b1435f83CED8F1D80223F50';
 const USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
 const registryAbi = [
+ 'function createOrganization(string,address) returns (bytes32)',
+ 'event OrganizationCreated(bytes32 indexed orgId,address indexed admin,string name,uint256 nonce)',
  'function getOrganization(bytes32) view returns ((bytes32 orgId,string name,address admin,bool active,uint64 createdAt))',
  'function orgEpoch(bytes32) view returns (uint64)',
  'function checkRole(bytes32,address,uint8) view returns (bool)',
- 'function isAuthorizedOrigin(bytes32,uint256,address) view returns (bool)'
+ 'function isAuthorizedOrigin(bytes32,uint256,address) view returns (bool)',
+ 'function getOriginConfig(bytes32,uint256) view returns ((address emitter,bool active))',
+ 'function configureOrigin(bytes32,uint256,address,bool)',
+ 'function grantRole(bytes32,address,uint8)'
 ];
 const treasuryAbi = [
  'function registry() view returns (address)',
@@ -40,7 +45,7 @@ function output(id,message,href){
  const target=el(id);target.replaceChildren(document.createTextNode(message));
  if(href){const link=document.createElement('a');link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=' View transaction ↗';target.append(link)}
 }
-async function context(orgId,treasuryAddress){
+async function connectedWallet(){
  if(!window.ethereum)throw Error('Connect a browser wallet first');
  const provider=new BrowserProvider(window.ethereum);
  const network=await provider.getNetwork();
@@ -50,6 +55,10 @@ async function context(orgId,treasuryAddress){
  const signer=await provider.getSigner();
  const account=await signer.getAddress();
  if(!same(accounts[0],account))throw Error('Wallet account changed during preparation');
+ return {provider,signer,account};
+}
+async function context(orgId,treasuryAddress,requireOrigin=true){
+ const {provider,signer,account}=await connectedWallet();
  if(!ref(orgId))throw Error('Select a valid organization ID');
  const registry=new Contract(REGISTRY,registryAbi,signer);
  const treasury=new Contract(treasuryAddress,treasuryAbi,signer);
@@ -59,7 +68,7 @@ async function context(orgId,treasuryAddress){
   registry.getOrganization(orgId),registry.orgEpoch(orgId),treasury.registry(),treasury.usdc(),registry.isAuthorizedOrigin(orgId,CHAIN,ORIGIN)
  ]);
  if(!same(org.orgId,orgId)||!org.active)throw Error('Organization is unavailable or inactive');
- if(!same(linkedRegistry,REGISTRY)||!same(linkedToken,USDC)||!authorized)throw Error('Contract authority or token link mismatch');
+ if(!same(linkedRegistry,REGISTRY)||!same(linkedToken,USDC)||(requireOrigin&&!authorized))throw Error('Contract authority or token link mismatch');
  if(epoch===0n)throw Error('Organization epoch is unavailable');
  return {provider,signer,account,registry,treasury,token,origin,org,epoch};
 }
@@ -83,23 +92,49 @@ async function submit(call,args,statusId,refresh,expectedAccount){
  if(receipt?.status!==1)throw Error('Transaction reverted: '+tx.hash);
  output(statusId,'Source transaction confirmed at block '+receipt.blockNumber+'. Reactive delivery and payment require separate on-chain checks.','https://sepolia.basescan.org/tx/'+tx.hash);
  await refresh();
+ return receipt;
 }
-export function setupActions({currentOrg,currentTreasury,refresh}){
+export function setupActions({currentOrg,currentTreasury,refresh,onCreated}){
  const prepare=()=>context(currentOrg(),currentTreasury());
+ el('create-organization').addEventListener('click',()=>run('create-organization','organization-result',async()=>{
+  const {signer,account}=await connectedWallet(),name=el('new-org-name').value.trim();
+  if(name.length<2||name.length>100)throw Error('Enter an organization name of 2 to 100 characters');
+  const registry=new Contract(REGISTRY,registryAbi,signer);
+  const receipt=await submit(registry.createOrganization,[name,account],'organization-result',async()=>{},account);
+  const event=receipt.logs.map(log=>{try{return registry.interface.parseLog(log)}catch{return null}}).find(log=>log?.name==='OrganizationCreated');
+  if(!event||!same(event.args.admin,account))throw Error('Creation receipt lacked the expected organization event; inspect the transaction');
+  const id=event.args.orgId;
+  onCreated(id);
+  output('organization-result','Created organization '+id+'. Configure its Base governance origin and roles before approving commitments.','https://sepolia.basescan.org/tx/'+receipt.hash);
+ }));
+ el('configure-origin').addEventListener('click',()=>run('configure-origin','organization-result',async()=>{
+  const c=await context(currentOrg(),currentTreasury(),false),orgId=currentOrg();
+  if(!same(c.org.admin,c.account)||!await c.registry.checkRole(orgId,c.account,1))throw Error('Only the organization admin can configure its origin');
+  const existing=await c.registry.getOriginConfig(orgId,CHAIN);
+  if(existing.emitter!=='0x0000000000000000000000000000000000000000'&&!same(existing.emitter,ORIGIN))throw Error('Another Base origin is configured; review it before changing authority');
+  await submit(c.registry.configureOrigin,[orgId,CHAIN,ORIGIN,true],'organization-result',refresh,c.account);
+ }));
+ el('grant-organization-role').addEventListener('click',()=>run('grant-organization-role','organization-result',async()=>{
+  const c=await context(currentOrg(),currentTreasury(),false),orgId=currentOrg(),recipient=el('role-recipient').value.trim(),role=Number(el('role-kind').value);
+  if(!same(c.org.admin,c.account)||!await c.registry.checkRole(orgId,c.account,1))throw Error('Only the organization admin can grant roles');
+  if(!isAddress(recipient)||![3,4].includes(role))throw Error('Choose an executor or verifier and a valid wallet address');
+  if(await c.registry.checkRole(orgId,recipient,role))throw Error('This role is already granted');
+  await submit(c.registry.grantRole,[orgId,recipient,role],'organization-result',refresh,c.account);
+ }));
  el('new-proposal').addEventListener('click',()=>{
   const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
   el('proposal-ref').value='0x'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   output('approval-result','New proposal reference generated locally. Keep it to inspect and authorize this commitment later.');
  });
  el('usdc-approve').addEventListener('click',()=>run('usdc-approve','funding-result',async()=>{
-  const c=await prepare(),units=amount(el('deposit-amount').value.trim());
+  const c=await context(currentOrg(),currentTreasury(),false),units=amount(el('deposit-amount').value.trim());
   if(await c.token.balanceOf(c.account)<units)throw Error('Wallet USDC balance is too low');
   const existing=await c.token.allowance(c.account,await c.treasury.getAddress());
   if(existing!==0n)throw Error('An allowance already exists ('+existing+'). Inspect it before changing approval');
   await submit(c.token.approve,[await c.treasury.getAddress(),units],'funding-result',refresh,c.account);
  }));
  el('usdc-deposit').addEventListener('click',()=>run('usdc-deposit','funding-result',async()=>{
-  const c=await prepare(),units=amount(el('deposit-amount').value.trim());
+  const c=await context(currentOrg(),currentTreasury(),false),units=amount(el('deposit-amount').value.trim());
   if(await c.token.balanceOf(c.account)<units)throw Error('Wallet USDC balance is too low');
   if(await c.token.allowance(c.account,await c.treasury.getAddress())<units)throw Error('Approve this USDC amount before depositing');
   await submit(c.treasury.deposit,[currentOrg(),units],'funding-result',refresh,c.account);

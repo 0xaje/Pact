@@ -176,4 +176,4 @@ window.addEventListener('hashchange',route);
 $('mobile-menu').addEventListener('click',()=>{$('mobile-menu').setAttribute('aria-expanded',String(document.body.classList.toggle('nav-open')))});
 $('organization-id').value=orgId;walletRender();route();configure().then(load).catch(e=>{reset();status('Unable to verify app configuration: '+e.message,'error')});
 
-setupActions({currentOrg:()=>orgId,currentTreasury:()=>treasuryAddress,refresh:load});
+setupActions({currentOrg:()=>orgId,currentTreasury:()=>treasuryAddress,refresh:load,onCreated:id=>{$('organization-id').value=id;selectOrg();}});
