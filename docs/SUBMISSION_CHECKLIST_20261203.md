@@ -8,11 +8,12 @@ The [organizer's December 2 final checklist](https://blog.reactive.network/react
 - Lasna coordinator: `0x4793B123b4103980387224FaDC895e1f9eCFEe34`; Base treasury: `0x9ba8349dd1Ac3752dB41f6DA291d494F155c7B29`; Base receiver: `0xBbFc2926886C1563bd9CAF5C8Ac5CBa89E4fc64D`.
 - [Eight transaction full-loop evidence](5B09_LIVE_USDC_SETTLEMENT_20261203.md): approval source, Lasna dispatch, Base reservation callback, Lasna acknowledgment, verifier milestone source, Lasna dispatch, Base USDC settlement callback, Lasna acknowledgment. Actual testnet USDC balance increased by 1 for the verifier, with treasury totalPaid 1,000,000 base units and no reserved balance or Reactive debt.
 - Owner desktop browser recordings verify the replacement treasury dashboard's 1 USDC settled metric and the read-only commitment lookup. The first lookup exposed a decoding defect, which was fixed and verified in a subsequent screenshot.
+- [Real local financial AI assessment](AI_LOCAL_ASSESSMENT_20261203.md): Base Sepolia block 66,829,832, zero available/custody, proposed 1 USDC, `qwen2.5:1.5b` returned `hold` with no authorization. The model choice and loopback-only availability are explicit.
 
 ## Open before calling the product independently usable
 
 - The new browser transaction forms have not been verified with independent wallet writes. Avoid claiming judges can complete the entire flow through the UI until a fresh user journey succeeds. The historical 5B.08 pending execution remains open and separate from the successful replacement.
-- The primary Ollama model and local financial assessment service have isolated safety tests, but a real Base-plus-Ollama run and public judge-accessible endpoint are not yet verified. Do not present a local-only AI assessment as publicly available.
+- The real local AI assessment passed only the unaffordable case with `qwen2.5:1.5b`. The planned primary `qwen3.5:4b-q4_K_M`, an affordable-case model response and a public judge-accessible endpoint remain unverified. Do not present the loopback-only assessment as publicly available.
 - The current Lasna coordinator balance was last observed as 0.2856104 REACT and the Base receiver as 0.0000949470136 ETH after the payment. Those are point-in-time readings, not guarantees for another callback. Check both balances, fee settings and debt before another live journey; never silently repeat or exceed the earlier cap.
 - A final demo video and DoraHacks submission URL have not been provided or verified.
 

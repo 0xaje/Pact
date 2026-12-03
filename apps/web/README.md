@@ -29,7 +29,7 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 
 ## Not yet implemented or verified
 
-- Public judge-accessible AI provider; the optional local financial AI endpoint has only isolated tests, not a verified end-to-end Ollama and Base run.
+- Public judge-accessible AI provider and the planned primary qwen3.5 model. One real loopback-only Base-plus-Ollama unaffordable-case assessment using `qwen2.5:1.5b` is recorded in `docs/AI_LOCAL_ASSESSMENT_20261203.md`.
 - Governance voting UI, independent public write-flow browser verification, and a repeatable settlement status view that correlates both Reactive lineages. A source transaction receipt does not prove callback settlement.
 - Repeatable public Reactive callback journeys; one replacement approval and milestone payment are verified onchain in `docs/5B09_LIVE_USDC_SETTLEMENT_20261203.md`.
 - On-chain end-to-end flow initiated by an independent user through the product UI. A manually executed live 1 testnet USDC flow is evidenced; the optional local AI endpoint independently checks USDC custody at its pinned block, while the browser-only dashboard does not.

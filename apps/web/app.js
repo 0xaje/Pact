@@ -12,10 +12,11 @@ const provider=new JsonRpcProvider(BASE_RPC,Number(CHAIN),{staticNetwork:true});
 let snapshot=null,loading=false;
 async function configure(){
  const response=await fetch('/api/config',{cache:'no-store'});
- if(response.status===404)return;
+ if(response.status===404){set('ai-settings-status','Local AI service is not running on this site. Treasury reads and wallet actions remain available.');return}
  if(!response.ok)throw Error('Financial service configuration unavailable');
  const config=await response.json();
  if(config.chain_id!==Number(CHAIN)||config.registry?.toLowerCase()!==REGISTRY.toLowerCase()||config.usdc?.toLowerCase()!==USDC.toLowerCase()||!isAddress(config.treasury))throw Error('Financial service configuration mismatch');
+ set('ai-settings-status','Local assessment service configured for '+(config.model||'an unspecified model')+'. A genuine assessment response must still be checked.');
  treasuryAddress=config.treasury;
  $('treasury-link').href='https://sepolia.basescan.org/address/'+treasuryAddress;
  $('treasury-doc-link').href='https://sepolia.basescan.org/address/'+treasuryAddress;
@@ -89,6 +90,7 @@ async function askAI(){
   if(s.chain_id!==84532||s.org_id.toLowerCase()!==selectedOrg.toLowerCase()||s.treasury.toLowerCase()!==treasuryAddress.toLowerCase()||selectedOrg!==orgId)throw Error('Assessment source mismatch');
   el.classList.add(s.affordable_at_snapshot&&result.ai.recommendation==='review'?'pass':'fail');
   el.textContent=`${result.ai.recommendation.toUpperCase()}: ${result.ai.reason} Verified at Base Sepolia block ${s.block} (${s.block_hash}). Model: ${result.model}. No funds were reserved and no authorization was granted.`;
+  set('ai-settings-status','Local AI assessment returned '+result.ai.recommendation+' from '+result.model+' using Base Sepolia block '+s.block+'. This service is available only from the host running it.');
  }catch(e){el.classList.add('fail');el.textContent='AI assessment unavailable: '+(e?.message||String(e))+'. No AI result was substituted.'}
  finally{button.disabled=false}
 }
@@ -174,6 +176,6 @@ if(window.ethereum){
 }
 window.addEventListener('hashchange',route);
 $('mobile-menu').addEventListener('click',()=>{$('mobile-menu').setAttribute('aria-expanded',String(document.body.classList.toggle('nav-open')))});
-$('organization-id').value=orgId;walletRender();route();configure().then(load).catch(e=>{reset();status('Unable to verify app configuration: '+e.message,'error')});
+$('organization-id').value=orgId;walletRender();route();configure().then(load).catch(e=>{reset();set('ai-settings-status','Configuration check failed: '+e.message);status('Unable to verify app configuration: '+e.message,'error')});
 
 setupActions({currentOrg:()=>orgId,currentTreasury:()=>treasuryAddress,refresh:load,onCreated:id=>{$('organization-id').value=id;selectOrg();}});

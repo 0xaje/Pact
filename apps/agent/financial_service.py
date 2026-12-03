@@ -138,7 +138,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(503, "Invalid contract configuration")
             return
         encoded = json.dumps({"chain_id": 84532, "registry": REGISTRY,
-                              "treasury": TREASURY, "usdc": USDC}).encode()
+                              "treasury": TREASURY, "usdc": USDC,
+                              "assessment_scope": "local_only", "model": MODEL}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
