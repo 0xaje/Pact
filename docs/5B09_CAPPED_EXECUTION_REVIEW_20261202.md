@@ -1,6 +1,10 @@
 # Pact 5B.09 — capped execution review
 
-Date: 2026-12-02. Status: **prepared for owner review; no deployment authorized**.
+Date: 2026-12-02. Updated 2026-12-03. Status: **Base replacement treasury deployed; later stages pending verification**.
+
+## First live replacement transaction — Base treasury
+
+The owner ran the guarded Foundry deployment from the encrypted `pact-deployer` account on Base Sepolia. Foundry reported successful transaction `0xefa8a5bdf1fe6d055847f450dab2262f53259d0bdd3f1f1cfaa1abe37a3e5aab`, new treasury `0x9ba8349dd1Ac3752dB41f6DA291d494F155c7B29`, block **66,711,477**, gas used **3,277,007**, effective price **6,000,000 wei**, and paid **0.000019662042 ETH**. The transaction matched the earlier nonce-17 dry-run address. This is the owner's Foundry broadcast output; independent receipt, deployed code, constructor immutables, gateway, and empty-accounting reads remain to be checked before Lasna deployment. Against the proposed 0.002 ETH aggregate cap, this transaction has consumed 0.000019662042 ETH; do not assume other costs are included. No coordinator, receiver, role grant or USDC transfer is claimed from this receipt.
 
 ## December 3 owner and chain checkpoint
 
