@@ -19,7 +19,7 @@ const treasuryAbi = [
  'function registry() view returns (address)',
  'function usdc() view returns (address)',
  'function getOrgAccounting(bytes32) view returns (uint256 balance,uint256 reserved,uint256 available,uint256 totalPaid,uint256 totalReleased)',
- 'function getCommitment(bytes32,bytes32) view returns (address,uint256,uint256,uint256,uint256,uint8,bool)',
+ 'function getCommitment(bytes32,bytes32) view returns (address recipient,uint256 originalAmount,uint256 paidAmount,uint256 outstandingAmount,uint256 releasedAmount,uint8 status,bool wasFunded)',
  'function computeCommitmentId(uint256,address,bytes32,bytes32) pure returns (bytes32)',
  'function deposit(bytes32,uint256)'
 ];
@@ -148,7 +148,7 @@ export function setupActions({currentOrg,currentTreasury,refresh,onCreated}){
   if(accounting.available<units)throw Error('Available treasury funds are below this commitment amount');
   const id=await c.treasury.computeCommitmentId(CHAIN,ORIGIN,orgId,proposal);
   const existing=await c.treasury.getCommitment(orgId,id);
-  if(existing.recipient!=='0x0000000000000000000000000000000000000000')throw Error('This commitment already exists; inspect it before another approval');
+  if(existing[0]!=='0x0000000000000000000000000000000000000000')throw Error('This commitment already exists; inspect it before another approval');
   await submit(c.origin.approveCommitment,[orgId,c.org.admin,c.epoch,proposal,recipient,units],'approval-result',refresh,c.account);
  }));
  el('commitment-lookup').addEventListener('click',()=>run('commitment-lookup','commitment-result',async()=>{
@@ -156,7 +156,7 @@ export function setupActions({currentOrg,currentTreasury,refresh,onCreated}){
   if(!ref(proposal))throw Error('Enter a nonzero 32-byte proposal reference');
   const id=await c.treasury.computeCommitmentId(CHAIN,ORIGIN,currentOrg(),proposal);
   const result=await c.treasury.getCommitment(currentOrg(),id);
-  output('commitment-result','Commitment '+id+' · recipient '+result.recipient+' · original '+result.originalAmount+' · paid '+result.paidAmount+' · outstanding '+result.outstandingAmount+' · status '+result.status+' · funded '+result.wasFunded+'. All token values are USDC base units.');
+  output('commitment-result','Commitment '+id+' · recipient '+result[0]+' · original '+result[1]+' · paid '+result[2]+' · outstanding '+result[3]+' · released '+result[4]+' · status '+result[5]+' · funded '+result[6]+'. All token values are USDC base units.');
  }));
  el('milestone-authorize').addEventListener('click',()=>run('milestone-authorize','milestone-result',async()=>{
   const c=await prepare(),orgId=currentOrg(),proposal=el('lookup-proposal').value.trim(),beneficiary=el('milestone-beneficiary').value.trim(),units=amount(el('milestone-amount').value.trim());
@@ -165,7 +165,7 @@ export function setupActions({currentOrg,currentTreasury,refresh,onCreated}){
   if(!await c.registry.checkRole(orgId,c.account,4))throw Error('Wallet lacks milestone verifier permission');
   const id=await c.treasury.computeCommitmentId(CHAIN,ORIGIN,orgId,proposal);
   const commitment=await c.treasury.getCommitment(orgId,id);
-  if(!commitment.wasFunded||commitment.outstandingAmount<units)throw Error('Commitment is not funded for this milestone amount');
+  if(!commitment[6]||commitment[3]<units)throw Error('Commitment is not funded for this milestone amount');
   await submit(c.origin.authorizeMilestone,[orgId,c.org.admin,c.epoch,CHAIN,ORIGIN,proposal,BigInt(sequenceText),beneficiary,units],'milestone-result',refresh,c.account);
  }));
 }
