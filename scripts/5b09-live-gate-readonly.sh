@@ -28,7 +28,7 @@ done
 printf 'Base and Lasna gas price (wei):\n'
 cast gas-price --rpc-url "$BASE_RPC"
 cast gas-price --rpc-url "$LASNA_RPC"
-printf 'Admin Base ETH, Lasna REACT, Base USDC raw balance and allowance to old treasury (observation):\n'
+printf 'Admin Base ETH, Lasna REACT and Base USDC raw balance (observation):\n'
 cast balance "$ADMIN" --rpc-url "$BASE_RPC" --ether
 cast balance "$ADMIN" --rpc-url "$LASNA_RPC" --ether
 cast call "$USDC" 'balanceOf(address)(uint256)' "$ADMIN" --rpc-url "$BASE_RPC"
