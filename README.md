@@ -36,7 +36,7 @@ Direct user validation remains in progress.
 | Unichain Sepolia | 1301 | Governance origin |
 | Reactive Lasna | 5318007 | Cross-chain coordination |
 
-## Planned Functionality
+## Product Scope
 
 - Organization-level treasury management.
 - AI-assisted financial evaluation.
@@ -49,7 +49,7 @@ Direct user validation remains in progress.
 - Autonomous commitment reconsideration.
 - Reactive execution monitoring.
 
-These features remain implementation requirements.
+The financial contracts implement core accounting, reservation, settlement, cancellation and reconsideration logic with local tests. The browser does not yet expose those authorized write journeys, and live Reactive-driven USDC settlement remains unverified.
 
 ## Verified Technical Progress
 
@@ -76,14 +76,17 @@ Actual financial settlement has not yet been verified.
 - Qwen 3.5
 - Base Sepolia USDC
 
-The read-only browser workspace in `apps/web` uses a hosted ethers module.
-Its browser and network behavior still require release verification.
+The read-only browser workspace in `apps/web` uses a hosted ethers module. It can select an existing organization and read its Base Sepolia accounting. The optional local agent serves a same-origin financial AI assessment with Ollama. Its browser and network behavior still require release verification.
+
+## Run the read-only workspace
+
+From the repository root, run `python3 apps/agent/financial_service.py` and open `http://127.0.0.1:4173`. Install Foundry `cast` and run Ollama with `qwen3.5:4b-q4_K_M` to use the optional AI assessment. See [apps/web/README.md](apps/web/README.md) for the static-server alternative and current limitations. No wallet transaction is enabled in this workspace.
 
 ## Development Status
 
-Current milestone: M2 / 5B.09 controlled replacement, with M3 AI financial integration and M4 frontend still incomplete. The latest owner-reported local regression is 286/286 Foundry tests; this is not live financial execution evidence.
+Current milestone: M2 / 5B.09 controlled replacement, with M3 AI financial integration and M4 frontend still incomplete. The user-supplied recovery evidence reports 287/287 local Foundry tests after cleanup; this is not live financial execution evidence. GitHub Actions independently checks Solidity and the isolated financial AI safety tests.
 
-The original 600,000-gas callback failed at the destination. A replacement stack has not been deployed; live USDC settlement and a working financial AI journey remain pending. `apps/web` provides read-only accounting for the original treasury, with no write transactions.
+The original 600,000-gas callback failed at the destination. A replacement stack has not been deployed; live USDC settlement and a publicly verified financial AI journey remain pending. `apps/web` provides read-only accounting, with no write transactions. Its local agent can be configured for a replacement treasury after that address is verified.
 
 See [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for current status.
 
@@ -103,7 +106,7 @@ See [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for current status.
 
 ## Evidence
 
-Technical validation evidence is maintained in evidence/m0/.
+Technical validation evidence is maintained in `evidence/m0/`; seven user-produced replacement preparation files are preserved in `evidence/recovery/`.
 
 Deployment configuration is maintained in deployments/.
 
