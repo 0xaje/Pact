@@ -114,14 +114,16 @@ def subscriptions():
     if not TREASURY:
         raise RuntimeError("Set PACT_TREASURY_ADDRESS to check all startup subscriptions")
     result = rpc(LASNA, "rnk_getFilters")
-    filters = result.get("topicFilters") if isinstance(result, dict) else None
+    filters = (result.get("TopicFilters", result.get("topicFilters"))
+               if isinstance(result, dict) else None)
     if not isinstance(filters, list):
         raise RuntimeError("Unexpected rnk_getFilters structure")
     active = [f for f in filters if any(
         isinstance(c, dict) and c.get("Active") is True and
         str(c.get("Contract", "")).lower() == coordinator
         for c in f.get("Configs", []))]
-    print(f"Coordinator {coordinator}: {len(active)} active filters (index version {result.get('version')})")
+    print(f"Coordinator {coordinator}: {len(active)} active filters "
+          f"(index version {result.get('Version', result.get('version'))})")
     expected = {address(emitter): signatures for emitter, signatures in STARTUP_FILTERS.items()}
     expected[address(TREASURY)] = TREASURY_FILTERS
     if RECEIVER:
