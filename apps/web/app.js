@@ -2,7 +2,7 @@ import { JsonRpcProvider, BrowserProvider, Contract, formatUnits, parseUnits, is
 const BASE_RPC='https://sepolia.base.org', CHAIN=84532n;
 const REGISTRY='0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e';
 const TREASURY='0x416f8658554465c7E043bE0A2A477E1b4bed1adF';
-const ORG='0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3';
+let orgId='0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3';
 const REGISTRY_ABI=['function getOrganization(bytes32) view returns ((bytes32 orgId,string name,address admin,bool active,uint64 createdAt))','function orgEpoch(bytes32) view returns (uint64)'];
 const TREASURY_ABI=['function getOrgAccounting(bytes32) view returns (uint256 balance,uint256 reserved,uint256 available,uint256 totalPaid,uint256 totalReleased)','function registry() view returns (address)','function usdc() view returns (address)'];
 const USDC='0x036CbD53842c5426634e7929541eC2318f3dCF7e';
@@ -14,7 +14,8 @@ function status(message,type=''){const el=$('notice');el.textContent=message;el.
 function money(raw){const value=formatUnits(raw,6);const [whole,frac='']=value.split('.');return BigInt(whole).toLocaleString('en-US')+'.'+(frac+'000000').slice(0,6)+' USDC'}
 function reset(){snapshot=null;for(const id of ['available','balance','reserved','paid'])set(id,'—');set('org-status','Unverified');set('org-name','—');set('org-epoch','');set('block-ref','No verified snapshot');set('evaluation','No verified chain state available.')}
 async function load(){
- if(loading)return;loading=true;$('refresh').disabled=true;reset();status('Reading Base Sepolia registry and treasury. No transaction will be sent.');
+ if(loading)return;loading=true;$('refresh').disabled=true;$('select-org').disabled=true;reset();status('Reading Base Sepolia registry and treasury. No transaction will be sent.');
+ const selectedOrg=orgId;
  try{
   const chainId=BigInt(await provider.send('eth_chainId',[]));if(chainId!==CHAIN)throw Error('RPC returned the wrong chain ID');
   const block=await provider.getBlock('latest');if(!block||!block.hash)throw Error('Block identity unavailable');
@@ -23,21 +24,21 @@ async function load(){
   const [registryCode,treasuryCode]=await Promise.all([provider.getCode(REGISTRY,block.number),provider.getCode(TREASURY,block.number)]);
   if(registryCode==='0x'||treasuryCode==='0x')throw Error('Expected contract bytecode not found');
   const [org,epoch,account,linkedRegistry,token]=await Promise.all([
-    registry.getOrganization(ORG,{blockTag:block.number}),
-    registry.orgEpoch(ORG,{blockTag:block.number}),
-    treasury.getOrgAccounting(ORG,{blockTag:block.number}),
+    registry.getOrganization(selectedOrg,{blockTag:block.number}),
+    registry.orgEpoch(selectedOrg,{blockTag:block.number}),
+    treasury.getOrgAccounting(selectedOrg,{blockTag:block.number}),
     treasury.registry({blockTag:block.number}),
     treasury.usdc({blockTag:block.number})
   ]);
   if(!isAddress(linkedRegistry)||linkedRegistry.toLowerCase()!==REGISTRY.toLowerCase())throw Error('Treasury registry link does not match expected registry');
   if(token.toLowerCase()!==USDC.toLowerCase())throw Error('Treasury token address does not match expected Base Sepolia USDC');
-  if(org.orgId.toLowerCase()!==ORG.toLowerCase())throw Error('Organization ID mismatch');
+  if(org.orgId.toLowerCase()!==selectedOrg.toLowerCase())throw Error('Organization ID mismatch');
   if(account.available!==account.balance-account.reserved)throw Error('Accounting invariant failed: available != balance - reserved');
   if(!org.active)throw Error('Organization is inactive; financial check disabled');
   const confirm=await provider.getBlock(block.number);
   if(!confirm||confirm.hash!==block.hash)throw Error('Block hash changed during snapshot verification');
-  snapshot={block:block.number,hash:block.hash,available:account.available,active:org.active};
-  set('org-name',org.name);set('org-address',ORG);
+  snapshot={block:block.number,hash:block.hash,available:account.available,active:org.active,orgId:selectedOrg};
+  set('org-name',org.name);set('org-address',selectedOrg);
   set('org-status','Active');set('org-epoch','Epoch '+epoch.toString());
   set('available',money(account.available));set('balance',money(account.balance));
   set('reserved',money(account.reserved));set('paid',money(account.totalPaid));
@@ -45,7 +46,12 @@ async function load(){
   status('Verified contract reads at Base Sepolia block '+block.number+'. These are contract accounting values, not independent token-balance reconciliation.','ok');
   set('evaluation','Chain state loaded. Enter a proposed amount to check affordability.');
  }catch(e){reset();status('Unable to verify treasury state: '+(e?.shortMessage||e?.message||String(e))+'. No financial values will be displayed.','error')}
- finally{loading=false;$('refresh').disabled=false}
+ finally{loading=false;$('refresh').disabled=false;$('select-org').disabled=false}
+}
+function selectOrg(){
+ const candidate=$('organization-id').value.trim();
+ if(!/^0x[0-9a-fA-F]{64}$/.test(candidate)||BigInt(candidate)===0n){status('Enter a nonzero 32-byte organization ID.','error');return}
+ orgId=candidate;set('ai-result','AI assessment will use the selected organization.');load();
 }
 function evaluate(){
  const el=$('evaluation');el.className='evaluation';
@@ -64,11 +70,12 @@ async function askAI(){
  el.className='evaluation';el.textContent='Requesting a fresh Base Sepolia snapshot and local Ollama assessment.';
  button.disabled=true;
  try{
-  const response=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({org_id:ORG,amount:$('amount').value.trim()}),cache:'no-store'});
+  const selectedOrg=orgId;
+  const response=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({org_id:selectedOrg,amount:$('amount').value.trim()}),cache:'no-store'});
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'Local assessment unavailable');
   const s=result.snapshot;
-  if(s.chain_id!==84532||s.org_id.toLowerCase()!==ORG.toLowerCase()||s.treasury.toLowerCase()!==TREASURY.toLowerCase())throw Error('Assessment source mismatch');
+  if(s.chain_id!==84532||s.org_id.toLowerCase()!==selectedOrg.toLowerCase()||s.treasury.toLowerCase()!==TREASURY.toLowerCase()||selectedOrg!==orgId)throw Error('Assessment source mismatch');
   el.classList.add(s.affordable_at_snapshot&&result.ai.recommendation==='review'?'pass':'fail');
   el.textContent=`${result.ai.recommendation.toUpperCase()}: ${result.ai.reason} Verified at Base Sepolia block ${s.block} (${s.block_hash}). Model: ${result.model}. No funds were reserved and no authorization was granted.`;
  }catch(e){el.classList.add('fail');el.textContent='AI assessment unavailable: '+(e?.message||String(e))+'. No AI result was substituted.'}
@@ -137,6 +144,8 @@ function route(){
  window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 $('refresh').addEventListener('click',load);
+$('select-org').addEventListener('click',selectOrg);
+$('organization-id').addEventListener('keydown',event=>{if(event.key==='Enter')selectOrg()});
 $('evaluate-button').addEventListener('click',evaluate);
 $('ai-button').addEventListener('click',askAI);
 walletButton.addEventListener('click',connect);
@@ -154,4 +163,4 @@ if(window.ethereum){
 }
 window.addEventListener('hashchange',route);
 $('mobile-menu').addEventListener('click',()=>{$('mobile-menu').setAttribute('aria-expanded',String(document.body.classList.toggle('nav-open')))});
-walletRender();route();load();
+$('organization-id').value=orgId;walletRender();route();load();

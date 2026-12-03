@@ -19,6 +19,7 @@ For the optional local AI assessment, run `python3 apps/agent/financial_service.
 
 - Responsive Pact financial dashboard using documented ivory / burnt-orange / ink palette.
 - Live, pinned-block Base Sepolia registry reads: organization name, active state and epoch.
+- Read-only selection of an existing organization ID; invalid or inactive IDs fail closed. Organization creation and management remain pending.
 - Live, pinned-block PactTreasury `getOrgAccounting` reads: balance, reserved, available, paid.
 - Contract bytecode and treasury registry/USDC-link checks; available = balance - reserved invariant; block hash re-check.
 - Explicit fail-closed errors and no cached balances if verification fails.
