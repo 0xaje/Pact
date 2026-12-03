@@ -151,7 +151,9 @@ export function setupActions({currentOrg,currentTreasury,refresh,onCreated}){
   const id=await c.treasury.computeCommitmentId(CHAIN,ORIGIN,orgId,proposal);
   const existing=await c.treasury.getCommitment(orgId,id);
   if(existing[0]!=='0x0000000000000000000000000000000000000000')throw Error('This commitment already exists; inspect it before another approval');
-  await submit(c.origin.approveCommitment,[orgId,c.org.admin,c.epoch,proposal,recipient,units],'approval-result',refresh,c.account);
+  const receipt=await submit(c.origin.approveCommitment,[orgId,c.org.admin,c.epoch,proposal,recipient,units],'approval-result',refresh,c.account);
+  el('lookup-proposal').value=proposal;
+  output('approval-result','Governance source confirmed. Commitment '+id+' is ready to inspect in Commitment details. Its funded or unfunded state depends on the separate Reactive callback; check that state before authorizing a milestone.','https://sepolia.basescan.org/tx/'+receipt.hash);
  }));
  el('commitment-lookup').addEventListener('click',()=>run('commitment-lookup','commitment-result',async()=>{
   const c=await prepare(),proposal=el('lookup-proposal').value.trim();

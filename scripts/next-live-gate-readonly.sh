@@ -48,4 +48,11 @@ cast balance "$RECEIVER" --ether --rpc-url "$BASE_RPC"
 cast balance "$COORD" --ether --rpc-url "$LASNA_RPC"
 cast call "$COORD" 'outstandingDebt()(uint256)' --rpc-url "$LASNA_RPC"
 cast call "$COORD" 'destination()(address)' --rpc-url "$LASNA_RPC"
+echo 'Admin executor role and 1 USDC source-only gas estimates (no broadcast):'
+cast call "$REGISTRY" 'checkRole(bytes32,address,uint8)(bool)' "$ORG" "$ADMIN" 3 --rpc-url "$BASE_RPC"
+cast estimate "$USDC" 'approve(address,uint256)' "$TREASURY" 1000000 --from "$ADMIN" --rpc-url "$BASE_RPC"
+PROPOSAL=$(cast keccak 'PACT-NEXT-GATE-READONLY-ESTIMATE-DO-NOT-REUSE')
+cast estimate "$ORIGIN" 'approveCommitment(bytes32,address,uint64,bytes32,address,uint256)' \
+  "$ORG" "$ADMIN" 1 "$PROPOSAL" "$VERIFIER" 1000000 --from "$ADMIN" --rpc-url "$BASE_RPC"
+echo 'Deposit cannot be gas-estimated until a new allowance exists; milestone cannot be estimated until a new funded commitment exists.'
 echo 'READ-ONLY COMPLETE. No fee budget, remote deployment, signer control or new transaction approved.'
