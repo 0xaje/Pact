@@ -17,7 +17,11 @@ The [organizer's December 2 final checklist](https://blog.reactive.network/react
 - The current Lasna coordinator balance was last observed as 0.2856104 REACT and the Base receiver as 0.0000949470136 ETH after the payment. Those are point-in-time readings, not guarantees for another callback. Check both balances, fee settings and debt before another live journey; never silently repeat or exceed the earlier cap.
 - A final demo video and DoraHacks submission URL have not been provided or verified.
 
-## Suggested video sequence (target below 2:45)
+## Demo video
+
+Use the [shot-by-shot script](DEMO_VIDEO_SCRIPT_20261203.md) to record a verified journey under three minutes. The sequence below is a condensed outline.
+
+### Suggested sequence (target below 2:45)
 
 1. Explain the financial problem and Pact's division of responsibility: AI evaluates, governance authorizes, Reactive coordinates and the treasury enforces (20–30 seconds).
 2. Show the live dashboard and commitment lookup: 1 USDC paid, zero outstanding and the recipient address. Identify these as live Base Sepolia reads (25–35 seconds).
