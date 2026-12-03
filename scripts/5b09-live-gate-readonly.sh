@@ -7,6 +7,7 @@ LASNA_RPC="${LASNA_RPC:-https://lasna-rpc.rnk.dev}"
 ORG=0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3
 ADMIN=0x3c771501BD95e96e8d68d2C2df66F828A120B52e
 VERIFIER=0xbf6301D7bca9F23A63A2d1Ed513d5120Dbb2288E
+BENEFICIARY=0xbf6301D7bca9F23A63A2d1Ed513d5120Dbb2288E
 REGISTRY=0xe487F30345B3Ebe9f77a07d0f012Ad4f50E5Cb3e
 ORIGIN=0x0A15E453E588e3948b1435f83CED8F1D80223F50
 USDC=0x036CbD53842c5426634e7929541eC2318f3dCF7e
@@ -48,10 +49,6 @@ for entry in "admin|$ADMIN|1" "executor|$ADMIN|3" "verifier|$VERIFIER|4"; do
 done
 printf 'Verifier role grant estimate from admin (gas, no transaction):\n'
 cast estimate "$REGISTRY" 'grantRole(bytes32,address,uint8)' "$ORG" "$VERIFIER" 4 --from "$ADMIN" --rpc-url "$BASE_RPC"
-if [[ -n "${PACT_BENEFICIARY_ADDRESS:-}" ]]; then
-  printf 'Beneficiary USDC raw balance before test payment:\n'
-  cast call "$USDC" 'balanceOf(address)(uint256)' "$PACT_BENEFICIARY_ADDRESS" --rpc-url "$BASE_RPC"
-else
-  echo 'UNVERIFIED beneficiary: set PACT_BENEFICIARY_ADDRESS after owner chooses recipient'
-fi
+printf 'Owner-confirmed beneficiary %s USDC raw balance before test payment:\n' "$BENEFICIARY"
+cast call "$USDC" 'balanceOf(address)(uint256)' "$BENEFICIARY" --rpc-url "$BASE_RPC"
 echo 'OBSERVATION ONLY: no signer control, cutoff freeze, subscription delivery, deployment or USDC settlement proved.'

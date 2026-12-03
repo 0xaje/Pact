@@ -2,6 +2,12 @@
 
 Date: 2026-12-02. Status: **prepared for owner review; no deployment authorized**.
 
+## December 3 owner and chain checkpoint
+
+The owner confirmed that the single testnet milestone payment beneficiary is `0xbf6301D7bca9F23A63A2d1Ed513d5120Dbb2288E`, the separately controlled verifier wallet. The owner reports wallet access to this account; the admin/deployer account is a project wallet on Ubuntu, but local signing access has not yet been demonstrated. No recovery phrase or private key is required in review evidence. Do not substitute the admin or a different beneficiary without a new owner decision.
+
+The owner ran `scripts/5b09-live-gate-readonly.sh` against Base Sepolia and Lasna. It reported Base finalized block `0x3f9bf7f` with hash `0xa17fbd25333f452354e550cbed3e62e6304c19c39cacfc031acfc63e21178143`, Lasna finalized block `0x95d404` with hash `0xc95f29c0c75e36e5aded7787d0978ca931aecdcbd26925fdfc0b855a199c1211`, Base/Lasna gas prices 6,000,000/112,000,000,000 wei, admin nonces and balances (Base nonce 17, 1.298872408366736841 ETH; Lasna 7.784223999997864316 REACT), and admin Base USDC balance 102000000 raw units. Organization `0xaa6d579f8a73696005257938e2da0e67b74de31df18ebaaf1eb13baec729afa3` was active at epoch 1 with admin and executor roles true, Base origin authorized, verifier role false; verifier Base nonce 131 and balance 3.515673202651676245 ETH. Granting the verifier role from the admin estimated 52,827 gas. These are one-provider historical observations, not independently agreed cutoff selections, transaction receipts, signer proof, or settlement. Ethereum and Unichain finality were not supplied in this run. The role grant is still pending.
+
 ## Evidence inspected
 
 Seven user-produced, previously uncommitted files are preserved under `evidence/recovery/`. They are observations and rehearsals, not transaction receipts. The fork rehearsal passes with a new treasury and receiver, gateway configured once, and exact immutable links; it uses `vm.prank` and a local coordinator address, so it is not live delivery. The source origin table has **only Base Sepolia (84532) configured** for the existing organization. Ethereum Sepolia and Unichain Sepolia origin configurations are empty and inactive. A single Base-origin journey is therefore the limited live target; no remote-origin approval is claimed.
