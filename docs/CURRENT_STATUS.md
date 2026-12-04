@@ -3,6 +3,8 @@
 Last updated: 2026-12-03
 Current milestone: M2 / 5B.09 controlled replacement (open)
 Current checkpoint: one live 5B.09 Base governance approval → Lasna dispatch → Base receiver reservation → verifier milestone → actual 1 testnet USDC payment is evidenced; all eight Base/Lasna loop receipts are linked. Frontend wallet write actions are implemented but have not passed an independent browser write journey. A real local Base-plus-Ollama unaffordable-case assessment passed; public judge AI access remains open
+
+**2026-12-04 AI safety gate:** After the owner deposited a second 1 testnet USDC (receipt `0xd35fd9500210d04ce9bc062ddcc591771f5883ba668b7c327b7e5b658c09fd7a`), a local assessment at Base block 66,845,422 correctly read 1,000,000 available units and `affordable_at_snapshot=true`, but `qwen2.5:1.5b` falsely claimed 100,000,000 units and recommended hold because it was supposedly unaffordable. That result is invalid. The service now accepts only constrained reason codes, rejects a code inconsistent with verified affordability, and constructs any displayed amounts from the pinned on-chain snapshot. Six focused safety tests pass; a real Ollama rerun with the new service remains mandatory before treating the affordable case as verified. The deposited 1 USDC is not yet reserved or paid.
 Implementation authorization: owner executed the bounded replacement deployment, setup and single 1 USDC settlement; no further live proposal or spending is implied
 
 ## Current checkpoint override

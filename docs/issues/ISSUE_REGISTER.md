@@ -1,6 +1,6 @@
 # Pact Technical Issue Register
 
-Updated: 2026-12-02
+Updated: 2026-12-04
 
 | ID | Issue | Status | Required action |
 |---|---|---|---|
@@ -17,6 +17,7 @@ Updated: 2026-12-02
 | PACT-011 | Original 600,000-gas financial callback failed; dispatch pending | Confirmed live failure | Preserve original lineage; verify separate 5B.09 replacement without claiming recovery |
 | PACT-012 | Fresh replacement subscription, migration cutoff, and source-log ordering unverified live | Open deployment blocker | Freeze approvals, verify finalized boundaries and filters, then prove fresh event ingestion before governance action |
 | PACT-013 | Public frontend and financial AI workflow incomplete | Open product blocker | Verify real Base-plus-Ollama assessment and implement repeatable authorized browser journeys |
+| PACT-014 | Local AI hallucinated 100,000,000 units and called an affordable 1 USDC proposal unaffordable | Corrected locally; live rerun pending | Model now selects a bounded reason code; server validates it against deterministic affordability and constructs financial figures from verified chain state. Restart service and rerun funded and unfunded cases before trusting AI display. |
 
 ## Responsible disclosure
 

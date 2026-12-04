@@ -1,3 +1,4 @@
+import io
 import json
 import unittest
 from unittest.mock import patch
@@ -37,14 +38,23 @@ class FinancialServiceSafetyTest(unittest.TestCase):
                 service.read_snapshot(ORG, "1")
 
     def test_rejects_ai_override_of_unaffordable_request(self):
-        class Response:
-            def __enter__(self): return self
-            def __exit__(self, *_): return False
-        response = Response()
-        response.read = lambda: json.dumps({"message": {"content": json.dumps({"recommendation": "review", "reason": "Proceed"})}}).encode()
+        response = io.BytesIO(json.dumps({"message": {"content": json.dumps({"recommendation": "review", "reason_code": "funds_available"})}}).encode())
         with patch.object(service, "urlopen", return_value=response):
             with self.assertRaisesRegex(RuntimeError, "solvency"):
                 service.assess({"affordable_at_snapshot": False})
+
+    def test_rejects_false_unaffordable_claim_on_funded_snapshot(self):
+        response = io.BytesIO(json.dumps({"message": {"content": json.dumps({"recommendation": "hold", "reason_code": "funds_insufficient"})}}).encode())
+        with patch.object(service, "urlopen", return_value=response):
+            with self.assertRaisesRegex(RuntimeError, "solvency"):
+                service.assess({"affordable_at_snapshot": True, "available_units": 1000000, "proposed_units": 1000000})
+
+    def test_funded_ai_response_uses_verified_amounts(self):
+        response = io.BytesIO(json.dumps({"message": {"content": json.dumps({"recommendation": "review", "reason_code": "funds_available"})}}).encode())
+        with patch.object(service, "urlopen", return_value=response):
+            result = service.assess({"affordable_at_snapshot": True, "available_units": 1000000, "proposed_units": 1000000})
+        self.assertIn("1 USDC", result["ai"]["reason"])
+        self.assertNotIn("100,000,000", result["ai"]["reason"])
 
 
 if __name__ == "__main__":
